@@ -1,41 +1,48 @@
-import { useState as state, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open } from "@tauri-apps/plugin-dialog";
 import { check } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { launch } from "./launch.ts";
 import {
+  ArrowUp,
+  BookOpen,
+  Check,
+  ChevronRight,
+  Clock3,
+  FileCode2,
+  FilePlus2,
+  Files,
+  Folder,
   FolderOpen,
   FolderPlus,
-  CloudDownload,
-  Settings,
-  History,
   GitBranch,
-  Files,
-  House,
-  RefreshCw,
-  Folder,
-  File,
-  Sun,
-  Moon,
-  ArrowLeft,
-  Search,
-  Activity,
   GitCommitHorizontal,
-  Tags,
-  Users,
-  Cloud,
-  GitCompare,
+  GitPullRequest,
+  House,
+  Maximize2,
+  Minus,
+  Moon,
+  Plus,
+  RefreshCw,
+  Save,
+  Search,
+  Settings,
+  Sun,
   X,
-  HardDrive,
-  Clock3,
+  Star,
+  Keyboard,
+  Flag,
 } from "lucide-react";
-import "@fontsource-variable/vazirmatn";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/press-start-2p/latin.css";
 import "./style.css";
 import logo from "../assets/brand/dark.svg";
-import lightLogo from "../assets/brand/light.svg";
-type Entry = [string, boolean];
+import { Scene } from "./Scene";
+const Editor = lazy(() => import("./Editor"));
+import { launch } from "./launch.ts";
 type Project = {
   path: string;
   repo: boolean;
@@ -43,227 +50,343 @@ type Project = {
   changes: [string, string][];
   branches: string[];
   history: string[];
-  entries: Entry[];
   tracking: string;
 };
 type Recent = { path: string; branch: string; time: number };
-const routes = [
-  "نمای کلی",
-  "فایل‌ها",
-  "تاریخچه",
-  "شاخه‌ها",
-  "مقایسه",
-  "نسخه‌ها",
-  "ریموت‌ها",
-  "همکاری",
-  "تنظیمات پروژه",
-];
-const icons = [
-  Activity,
-  Files,
-  History,
-  GitBranch,
-  GitCompare,
-  Tags,
-  Cloud,
-  Users,
-  Settings,
-];
+type Entry = [string, boolean];
+type Doc = { path: string; raw: string; draft: string };
+const native = isTauri();
+const win = native ? getCurrentWindow() : null;
 const base = (path: string) => path.split(/[\\/]/).pop() || path;
-const later = "در دست ساخت";
-function Orb() {
-  return (
-    <div className="sky" aria-hidden="true">
-      <svg viewBox="0 0 960 240" width="100%" height="100%">
-        {Array.from({ length: 145 }, (_, i) => (
-          <circle
-            key={i}
-            cx={(i * 383) % 960}
-            cy={(i * i * 73) % 239}
-            r={i % 8 === 0 ? 1.6 : 0.8}
-            fill="currentColor"
-            opacity={0.1 + (i % 6) * 0.1}
-          />
-        ))}
-        {[-1, 1].map((n) => (
-          <g
-            key={n}
-            transform={"translate(480 120) scale(" + n + " " + n + ")"}
-            fill="none"
-            stroke="currentColor"
-          >
-            <path
-              opacity=".36"
-              d="M0 0H142q24 0 48 -24l22 -22q20 -20 48 -20h220M142 0h338"
-            />
-            <path
-              opacity=".19"
-              d="M88 0q28 0 48 20l22 22q20 20 48 20h274M260 -66q24 0 46 -22l28 -28"
-            />
-            {[
-              [142, 0],
-              [259, -66],
-              [217, 62],
-              [353, 0],
-            ].map(([x, y]) => (
-              <circle
-                key={x}
-                cx={x}
-                cy={y}
-                r={x === 142 ? 5 : 3}
-                fill="var(--bg)"
-              />
-            ))}
-          </g>
-        ))}
-      </svg>
-      <div className="planet">
-        <i />
-        <i />
-        <i />
-      </div>
-    </div>
-  );
+const join = (dir: string, name: string) => (dir ? dir + "/" + name : name);
+const normal = (s: string) => s.replace(/\r\n?/g, "\n");
+const disk = <T,>(
+  op: string,
+  relative: string,
+  text?: string,
+  original?: string,
+) => invoke<T>("disk", { op, relative, text, original });
+const pages = ["Files", "Changes", "History", "Branches"];
+const icons = [Files, GitPullRequest, GitCommitHorizontal, GitBranch];
+const steps = ["Open a project", "Create a file", "Save your first edit"];
+const hints = [
+  "Open a folder or start a new project.",
+  "Click New file in the explorer. Try hello.md.",
+  "Write a line in your new file. Press Ctrl + S to save.",
+  "You did it! Open Changes to see your work in Git.",
+];
+function recentList(): Recent[] {
+  try {
+    return JSON.parse(localStorage.recent || "[]");
+  } catch {
+    return [];
+  }
 }
 function App() {
-  const [light, theme] = state(localStorage.theme === "light"),
-    [reduce, motion] = state(localStorage.motion === "off");
-  const [loading, status] = state("راه‌اندازی گوی"),
-    [percent, progress] = state<number>(),
-    [error, warn] = state(""),
-    [p, set] = state<Project>(),
-    [page, go] = state(0),
-    [dialog, show] = state(""),
-    [name, rename] = state(""),
-    [q, search] = state(""),
-    [patch, diff] = state(""),
-    [recent, remember] = state<Recent[]>(
-      JSON.parse(localStorage.recent || "[]"),
-    );
-  const [dir, cd] = state(""),
-    [items, list] = state<Entry[]>([]);
-  function navigate(i: number) {
-    go(i);
-    search("");
-    diff("");
-    cd("");
-    list(p?.entries || []);
+  const [light, theme] = useState(localStorage.theme === "light"),
+    [reduce, motion] = useState(localStorage.motion === "off"),
+    [title, rename] = useState(localStorage.title || "GUOI");
+  const [boot, start] = useState("Starting GUOI"),
+    [pct, progress] = useState<number>(),
+    [busy, setBusy] = useState(""),
+    [error, warn] = useState(""),
+    [notice, tell] = useState(""),
+    [dialog, show] = useState(""),
+    [name, input] = useState(""),
+    [p, setProject] = useState<Project>(),
+    [recent, remember] = useState(recentList),
+    [page, go] = useState(0),
+    [dir, cd] = useState(""),
+    [items, list] = useState<Entry[] | null>(null),
+    [query, filter] = useState(""),
+    [doc, edit] = useState<Doc>(),
+    [patch, setPatch] = useState(""),
+    [step, level] = useState(Number(localStorage.step || 0)),
+    [limit, more] = useState(120);
+  const dirty = doc !== undefined && doc.draft !== normal(doc.raw);
+  const allowed = async () =>
+    !dirty ||
+    (await window.confirm("Discard unsaved changes to " + doc?.path + "?"));
+  const lock = useRef(false),
+    pending = useRef(false);
+  pending.current = dirty;
+  const label = (title.trim() || "GUOI") + (p ? "  /  " + base(p.path) : "");
+  useEffect(() => {
+    document.title = label;
+    void win?.setTitle(label);
+  }, [label]);
+  useEffect(() => {
+    if (!native) {
+      start("");
+      return;
+    }
+    void launch(
+      check,
+      (s, n) => {
+        start(s);
+        progress(n);
+      },
+      relaunch,
+    ).then((msg) => {
+      warn(msg);
+      start("");
+    });
+    const remove = win!.onCloseRequested(async (ev) => {
+      if (
+        lock.current ||
+        (pending.current &&
+          !(await window.confirm("Discard unsaved changes and close GUOI?")))
+      )
+        ev.preventDefault();
+    });
+    return () => {
+      void remove.then((f) => f());
+    };
+  }, []);
+  useEffect(() => {
+    if (notice) {
+      const id = setTimeout(() => tell(""), 3200);
+      return () => clearTimeout(id);
+    }
+  }, [notice]);
+  function advance(n: number) {
+    if (step === n - 1) {
+      level(n);
+      localStorage.step = n;
+      tell("Quest complete · " + steps[n - 1]);
+    }
   }
-  function save(r: Recent[]) {
+  function saveRecent(r: Recent[]) {
     remember(r);
     localStorage.recent = JSON.stringify(r);
   }
-  async function start() {
+  function modal(s: string) {
+    input("");
     warn("");
-    progress(undefined);
-    if (isTauri())
-      warn(
-        await launch(
-          check,
-          (m, n) => {
-            status(m);
-            progress(n);
-          },
-          relaunch,
-        ),
-      );
-    status("");
+    show(s);
   }
-  useEffect(() => {
-    void start();
-  }, []);
-  async function load(path = "", action = "open") {
+  async function run(msg: string, fn: () => Promise<void>) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(msg);
     warn("");
+    tell("");
     try {
-      if (!isTauri()) throw "برای انتخاب پوشه نسخهٔ دسکتاپ را اجرا کنید.";
-      const folder =
+      await fn();
+    } catch (e) {
+      warn(String(e));
+    } finally {
+      lock.current = false;
+      setBusy("");
+    }
+  }
+  async function browse(folder: string, reset = true) {
+    const entries = await disk<Entry[]>("list", folder);
+    cd(folder);
+    list(entries);
+    if (reset) {
+      filter("");
+      more(120);
+    }
+  }
+  async function load(path = "", action = "open") {
+    if (!(await allowed())) return;
+    await run("Opening project", async () => {
+      if (!native) throw "Open the desktop app to work with local files.";
+      const selected =
         path ||
         (await open({
           directory: true,
-          title: action === "new" ? "پوشهٔ والد را انتخاب کنید" : "انتخاب پروژه",
+          title: action === "new" ? "Choose parent folder" : "Open project",
         }));
-      if (!folder) return;
-      status("در حال بررسی Git و خواندن فایل‌ها");
-      progress(undefined);
-      const project = await invoke<Project>("inspect", {
-        path: folder,
-        action,
-        name,
-      });
-      set(project);
-      navigate(0);
-      list(project.entries);
-      rename("");
+      if (!selected) return;
+      setBusy("Reading workspace");
+      let project: Project;
+      try {
+        project = await invoke<Project>("inspect", {
+          path: selected,
+          action,
+          name,
+        });
+      } catch (e) {
+        if (
+          action !== "open" ||
+          !(await window.confirm(String(e) + " Open files without Git?"))
+        )
+          throw e;
+        project = await invoke<Project>("inspect", {
+          path: selected,
+          action: "browse",
+          name,
+        });
+      }
+      setProject(project);
+      edit(undefined);
+      go(0);
       show("");
-      save(
+      cd("");
+      list(null);
+      filter("");
+      saveRecent(
         [
           { path: project.path, branch: project.branch, time: Date.now() },
           ...recent.filter((r) => r.path !== project.path),
         ].slice(0, 8),
       );
-    } catch (e) {
-      warn(String(e));
-    } finally {
-      status("");
+      advance(1);
+      await browse("");
+    });
+  }
+  async function refreshGit() {
+    if (!p?.repo) return;
+    setProject(
+      await invoke<Project>("inspect", {
+        path: p.path,
+        name: "",
+        action: "open",
+      }),
+    );
+  }
+  function refresh() {
+    void run("Refreshing", async () => {
+      await browse(dir, false);
+      await refreshGit();
+    });
+  }
+  useEffect(() => {
+    if (!p) return;
+    let live = true;
+    const focus = async () => {
+      if (lock.current || dialog || page !== 0) return;
+      try {
+        const entries = await disk<Entry[]>("list", dir);
+        if (live && !lock.current) list(entries);
+      } catch (e) {
+        if (live && !lock.current) warn(String(e));
+      }
+    };
+    window.addEventListener("focus", focus);
+    return () => {
+      live = false;
+      window.removeEventListener("focus", focus);
+    };
+  }, [p, dir, dialog, page]);
+  async function openFile(path: string) {
+    if (doc?.path === path) {
+      go(0);
+      return;
+    }
+    if (!(await allowed())) return;
+    void run("Opening file", async () => {
+      const raw = await disk<string>("read", path);
+      edit({ path, raw, draft: normal(raw) });
+      go(0);
+    });
+  }
+  async function create() {
+    if (dialog === "New project") {
+      void load("", "new");
+      return;
+    }
+    const file = dialog === "New file";
+    if (file && !(await allowed())) return;
+    void run("Creating " + (file ? "file" : "folder"), async () => {
+      if (!name.trim() || /[\\/]/.test(name))
+        throw "Enter a single file or folder name.";
+      const path = join(dir, name);
+      await disk(file ? "file" : "folder", path);
+      show("");
+      go(0);
+      if (file) {
+        edit({ path, raw: "", draft: "" });
+        advance(2);
+      }
+      await browse(dir);
+      await refreshGit();
+    });
+  }
+  function save() {
+    if (!doc || !dirty) return;
+    void run("Saving file", async () => {
+      const raw = doc.raw.includes("\r\n")
+        ? doc.draft.replaceAll("\n", "\r\n")
+        : doc.draft;
+      await disk("save", doc.path, raw, doc.raw);
+      edit({ ...doc, raw });
+      tell("Saved " + base(doc.path));
+      advance(3);
+      await refreshGit();
+    });
+  }
+  async function home() {
+    if (await allowed()) {
+      setProject(undefined);
+      edit(undefined);
+      filter("");
+      warn("");
     }
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
+      if (
+        e.key === "F5" ||
+        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r")
+      ) {
+        e.preventDefault();
+        if (!lock.current && p && !dialog) refresh();
+        return;
+      }
+      if (lock.current || boot) return;
       if (e.key === "Escape") {
         show("");
-        diff("");
+        warn("");
+        return;
       }
-      if (loading || dialog || !e.ctrlKey) return;
-      if (e.key === "o") {
-        e.preventDefault();
-        void load();
-      }
-      if (e.key === "n") {
-        e.preventDefault();
-        show("پروژهٔ جدید");
-      }
-      if (e.key === ",") {
-        e.preventDefault();
-        show("تنظیمات");
+      if (dialog || !(e.ctrlKey || e.metaKey)) return;
+      switch (e.key.toLowerCase()) {
+        case "o":
+          e.preventDefault();
+          void load();
+          break;
+        case "n":
+          e.preventDefault();
+          modal(p ? "New file" : "New project");
+          break;
+        case "s":
+          e.preventDefault();
+          save();
+          break;
+        case ",":
+          e.preventDefault();
+          modal("Settings");
+          break;
       }
     }
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [loading, dialog, p, recent]);
-  async function folder(next: string) {
-    try {
-      list(await invoke<Entry[]>("browse", { path: p!.path + next }));
-      cd(next);
-      search("");
-    } catch (e) {
-      warn(String(e));
-    }
-  }
-  const match = (s: string) => s.toLowerCase().includes(q.toLowerCase());
-  const actions = [
-    {
-      title: "باز کردن پروژه",
-      sub: "انتخاب پوشه از دستگاه",
-      icon: FolderOpen,
-      click: () => load(),
-      key: "Ctrl + O",
-    },
-    {
-      title: "ساخت پروژه",
-      sub: "ایجاد یک مخزن Git جدید",
-      icon: FolderPlus,
-      click: () => show("پروژهٔ جدید"),
-      key: "Ctrl + N",
-    },
-    { title: "کلون پروژه", sub: later, icon: CloudDownload },
-  ];
-  const notice = error && (
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  });
+  const matches = (s: string) => s.toLowerCase().includes(query.toLowerCase());
+  const entries = items?.filter(([n]) => matches(n)) || [];
+  const search = (
+    <label className="search">
+      <Search />
+      <input
+        value={query}
+        aria-label="Filter"
+        placeholder={
+          p ? "Filter " + pages[page].toLowerCase() : "Find a project"
+        }
+        onChange={(e) => {
+          filter(e.target.value);
+          more(120);
+        }}
+      />
+    </label>
+  );
+  const alert = error && (
     <div role="alert">
       {error}
-      {error.includes("نسخهٔ فعلی") && (
-        <button onClick={start}>تلاش مجدد</button>
-      )}
-      <button aria-label="بستن" onClick={() => warn("")}>
+      <button title="Dismiss" onClick={() => warn("")}>
         <X />
       </button>
     </div>
@@ -272,358 +395,627 @@ function App() {
     localStorage.theme = light ? "dark" : "light";
     theme(!light);
   };
-  const filter = (
-    <label className="filter">
-      <Search />
-      <input
-        placeholder="جست‌وجو…"
-        value={q}
-        onChange={(e) => search(e.target.value)}
-      />
-    </label>
+  const quest = (
+    <button className="quest" onClick={() => modal("First steps")}>
+      <Star />
+      First steps <b>{step}/3</b>
+      <ChevronRight />
+    </button>
   );
   return (
-    <div className={(light ? "light " : "") + (reduce ? "still " : "") + "app"}>
-      {loading ? (
-        <section className="launch" role="status">
-          <Orb />
-          <h1>GUOI</h1>
-          {loading} {percent != null && percent + "٪"}
-          <progress max="100" value={percent} />
-        </section>
-      ) : (
-        <>
-          <header>
-            <button
-              title="شروع"
-              onClick={() => {
-                set(undefined);
-                search("");
-              }}
-            >
-              <img src={light ? lightLogo : logo} width="34" />
-              GUOI
+    <div className={"app " + (light ? "light " : "") + (reduce ? "still" : "")}>
+      <header data-tauri-drag-region>
+        {win && (
+          <div className="traffic">
+            <button title="Close" onClick={() => win.close()}>
+              <X />
             </button>
-            {p && (
-              <>
-                <bdi>{base(p.path)}</bdi>
-                <GitBranch />
-                <bdi>{p.branch || "—"}</bdi>
-              </>
-            )}
-            <span />
-            <button onClick={toggle} title="تغییر پوسته">
+            <button title="Minimize" onClick={() => win.minimize()}>
+              <Minus />
+            </button>
+            <button
+              title="Maximize or restore"
+              onClick={() => win.toggleMaximize()}
+            >
+              <Maximize2 />
+            </button>
+          </div>
+        )}
+        <button
+          className="word"
+          title="Go home"
+          disabled={!!boot || !!busy}
+          onClick={home}
+        >
+          <img src={logo} />
+          {title.trim() || "GUOI"}
+        </button>
+        <div className="caption" data-tauri-drag-region>
+          {p ? base(p.path) : "Project hub"}
+        </div>
+        <i />
+        {!boot && (
+          <>
+            <button
+              title="First steps"
+              disabled={!!busy}
+              onClick={() => modal("First steps")}
+            >
+              <BookOpen />
+            </button>
+            <button title="Switch theme" onClick={toggle}>
               {light ? <Moon /> : <Sun />}
             </button>
-            <button title="تنظیمات (Ctrl + ,)" onClick={() => show("تنظیمات")}>
+            <button
+              disabled={!!busy}
+              title="Settings (Ctrl + ,)"
+              onClick={() => modal("Settings")}
+            >
               <Settings />
             </button>
-          </header>
-          {!dialog && notice}
-          {!p ? (
-            <main>
-              <section className="hero">
-                <Orb />
-                <h1>GUOI</h1>
-                <p>شکل‌گیری پروژه‌ات را ببین.</p>
-              </section>
-              <div className="actions">
-                {actions.map((a) => (
-                  <button
-                    key={a.title}
-                    disabled={!a.click}
-                    onClick={a.click}
-                    title={a.key || a.sub}
-                  >
-                    <i>
-                      <a.icon />
-                    </i>
-                    <div>
-                      {a.title}
-                      <small>{a.sub}</small>
+          </>
+        )}
+      </header>
+      {boot ? (
+        <div className="launch" role="status">
+          <img src={logo} />
+          <strong>GUOI</strong>
+          <progress max="100" value={pct} />
+          {boot} {pct != null && pct + "%"}
+        </div>
+      ) : (
+        <>
+          {!dialog && alert}
+          <div className="body" inert={!!dialog || !!busy}>
+            {!p ? (
+              <main>
+                <section className="hero">
+                  <Scene />
+                  <div className="intro">
+                    <div className="eyebrow">
+                      <span /> LOCAL WORKSPACE
                     </div>
-                    {a.click && <ArrowLeft />}
-                  </button>
-                ))}
-              </div>
-              <h3>
-                <Clock3 />
-                پروژه‌های اخیر
-                <span />
-                {recent.length > 0 && filter}
-              </h3>
-              {!recent.length ? (
-                <div className="empty">
-                  <History />
-                  هنوز پروژه‌ای باز نکرده‌اید.
-                </div>
-              ) : (
-                recent
-                  .filter((r) => match(r.path))
-                  .map((r) => (
-                    <button
-                      className="row"
-                      key={r.path}
-                      onClick={() => load(r.path)}
-                    >
-                      <Folder />
-                      <bdi>{base(r.path)}</bdi>
-                      <code>{r.path}</code>
-                      <span />
-                      <bdi>{r.branch}</bdi>
-                      {new Date(r.time).toLocaleString("fa-IR")}
-                    </button>
-                  ))
-              )}
-            </main>
-          ) : (
-            <div className="workspace">
-              <aside>
-                <button
-                  onClick={() => {
-                    set(undefined);
-                    search("");
-                  }}
-                >
-                  <House />
-                  شروع
-                </button>
-                {routes.map((label, i) => {
-                  const Icon = icons[i];
-                  return (
-                    <button
-                      key={label}
-                      className={page === i ? "active" : ""}
-                      onClick={() => navigate(i)}
-                    >
-                      <Icon />
-                      {label}
-                    </button>
-                  );
-                })}
-              </aside>
-              <article>
-                <h2>
-                  {routes[page]}
-                  <span />
-                  {page > 0 && page < 4 && filter}
-                  <button title="بازخوانی پروژه" onClick={() => load(p.path)}>
-                    <RefreshCw />
-                  </button>
-                </h2>
-                {page === 0 && (
-                  <>
-                    <code>{p.path}</code>
-                    {!p.repo ? (
-                      <>
-                        <p>این پوشه مخزن Git ندارد.</p>
-                        <button
-                          className="primary"
-                          onClick={() => load(p.path, "init")}
-                        >
-                          تبدیل به مخزن Git
-                        </button>
-                        <button onClick={() => navigate(1)}>
-                          فقط نمایش فایل‌ها
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <h3>
-                          <GitBranch />
-                          {p.branch}
-                        </h3>
-                        <p>
-                          {p.tracking ? (
-                            <bdi>↑ {p.tracking}</bdi>
-                          ) : (
-                            "اطلاعات شاخهٔ بالادست در دسترس نیست."
-                          )}
-                        </p>
-                        <h3>تغییرات ({p.changes.length})</h3>
-                        {!p.changes.length && <p>تغییری پیدا نشد.</p>}
-                        {p.changes.map(([s, f]) => (
-                          <button
-                            className="row"
-                            key={f}
-                            onClick={async () => {
-                              try {
-                                diff(
-                                  await invoke<string>("patch", {
-                                    path: p.path,
-                                    file: f,
-                                  }),
-                                );
-                              } catch (e) {
-                                warn(String(e));
-                              }
-                            }}
-                          >
-                            <code className="badge">{s}</code>
-                            <bdi>{f}</bdi>
-                          </button>
-                        ))}
-                        <small>
-                          ستون اول وضعیت Stage و ستون دوم تغییرات محلی است. ??
-                          یعنی فایل جدید. Stage و Commit در دست ساخت هستند.
-                        </small>
-                      </>
-                    )}
-                  </>
-                )}
-                {page === 1 && (
-                  <>
-                    <code>{dir || "/"}</code>
-                    {dir && (
+                    <h1>Project hub</h1>
+                    <p>Pick up where you left off or start something new.</p>
+                    <div className="buttons">
                       <button
-                        onClick={() =>
-                          folder(dir.slice(0, dir.lastIndexOf("/")))
-                        }
+                        className="primary"
+                        title="Open project (Ctrl + O)"
+                        onClick={() => load()}
                       >
-                        بازگشت به پوشهٔ والد
+                        <FolderOpen />
+                        Open project
                       </button>
-                    )}
-                    {items.length > 2000 && (
-                      <p>فقط ۲۰۰۰ مورد اول نمایش داده می‌شود.</p>
-                    )}
-                    {items
-                      .slice(0, 2000)
-                      .filter(([f]) => match(f))
-                      .map(([f, d]) =>
-                        d ? (
-                          <button
-                            key={f}
-                            className="row"
-                            onClick={() => folder(dir + "/" + f)}
-                          >
-                            <Folder />
-                            <bdi>{f}</bdi>
-                          </button>
-                        ) : (
-                          <div className="row" key={f}>
-                            <File />
-                            <bdi>{f}</bdi>
+                      <button
+                        className="secondary"
+                        title="New project (Ctrl + N)"
+                        onClick={() => modal("New project")}
+                      >
+                        <Plus />
+                        New project
+                      </button>
+                    </div>
+                  </div>
+                </section>
+                <div className="columns">
+                  <section>
+                    <h2>
+                      <Clock3 />
+                      Recent projects
+                      <i />
+                      {recent.length > 0 && search}
+                    </h2>
+                    {!recent.length ? (
+                      <div className="empty">
+                        <Folder />
+                        <h3>No projects yet</h3>
+                        <p>Folders you open will appear here.</p>
+                        <button className="link" onClick={() => load()}>
+                          Browse folders <ChevronRight />
+                        </button>
+                      </div>
+                    ) : (
+                      recent
+                        .filter((r) => matches(r.path))
+                        .map((r) => (
+                          <div className="recent" key={r.path}>
+                            <button onClick={() => load(r.path)}>
+                              <Folder />
+                              <div>
+                                <b>{base(r.path)}</b>
+                                <small>{r.path}</small>
+                              </div>
+                              <i />
+                              {r.branch && (
+                                <em>
+                                  <GitBranch />
+                                  {r.branch}
+                                </em>
+                              )}
+                              <small>
+                                {new Date(r.time).toLocaleDateString("en-US", {
+                                  month: "short",
+                                  day: "numeric",
+                                })}
+                              </small>
+                            </button>
+                            <button
+                              title="Forget project"
+                              onClick={() =>
+                                saveRecent(
+                                  recent.filter((x) => x.path !== r.path),
+                                )
+                              }
+                            >
+                              <X />
+                            </button>
                           </div>
-                        ),
-                      )}
-                    {!items.length && <p>پوشه خالی است.</p>}
-                  </>
-                )}
-                {(page === 2 || page === 3) && (
-                  <>
-                    {(page === 2 ? p.history : p.branches)
-                      .filter(match)
-                      .map((s) => (
-                        <div className="row" key={s}>
-                          {page === 2 ? <GitCommitHorizontal /> : <GitBranch />}
-                          <code>{s}</code>
-                        </div>
-                      ))}
-                    {!(page === 2 ? p.history : p.branches).length && (
-                      <p>هنوز موردی ثبت نشده است.</p>
+                        ))
                     )}
-                  </>
-                )}
-                {page >= 4 && page < 8 && <div className="empty">{later}</div>}
-                {page === 8 && (
-                  <>
-                    <code>{p.path}</code>
+                    {recent.length > 0 &&
+                      !recent.some((r) => matches(r.path)) && (
+                        <p>No matching projects.</p>
+                      )}
+                  </section>
+                  <section>
+                    <h2>
+                      <Flag />
+                      First steps
+                      <i />
+                      <small>{step} / 3</small>
+                    </h2>
+                    <div className="guide">
+                      <div className="track">
+                        <div style={{ width: (step / 3) * 100 + "%" }} />
+                      </div>
+                      {steps.map((s, n) => (
+                        <button
+                          key={s}
+                          className={step === n ? "current" : ""}
+                          onClick={() =>
+                            n === 0 ? load() : modal("First steps")
+                          }
+                        >
+                          <b>{step > n ? <Check /> : n + 1}</b>
+                          {s}
+                          <i />
+                          {step === n && <ChevronRight />}
+                        </button>
+                      ))}
+                      <div className="hint">
+                        <img src={logo} />
+                        {hints[step]}
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </main>
+            ) : (
+              <div className="workspace">
+                <nav>
+                  <button title="Project hub" onClick={home}>
+                    <House />
+                  </button>
+                  {icons.map((Icon, n) => (
                     <button
+                      title={pages[n]}
+                      key={n}
+                      className={page === n ? "active" : ""}
                       onClick={() => {
-                        save(recent.filter((r) => r.path !== p.path));
-                        set(undefined);
+                        go(n);
+                        filter("");
+                        if (n === 0)
+                          void run("Reading folder", () => browse(dir));
+                        else void run("Reading Git", refreshGit);
                       }}
                     >
-                      حذف از فهرست اخیر و بستن پروژه
+                      <Icon />
                     </button>
-                  </>
+                  ))}
+                </nav>
+                <div className="explorer" hidden={page !== 0}>
+                  <aside>
+                    <div className="bar">
+                      <b>Explorer</b>
+                      <i />
+                      <button
+                        title="New file (Ctrl + N)"
+                        onClick={() => modal("New file")}
+                      >
+                        <FilePlus2 />
+                      </button>
+                      <button
+                        title="New folder"
+                        onClick={() => modal("New folder")}
+                      >
+                        <FolderPlus />
+                      </button>
+                      <button title="Refresh" onClick={refresh}>
+                        <RefreshCw />
+                      </button>
+                    </div>
+                    {search}
+                    <div className="crumb">
+                      {dir && (
+                        <button
+                          title="Parent folder"
+                          onClick={() =>
+                            run("Reading folder", () =>
+                              browse(dir.split("/").slice(0, -1).join("/")),
+                            )
+                          }
+                        >
+                          <ArrowUp />
+                        </button>
+                      )}
+                      <code title={dir || p.path}>{dir || base(p.path)}</code>
+                    </div>
+                    <div className="tree">
+                      {entries.slice(0, limit).map(([n, d]) => (
+                        <button
+                          key={n}
+                          title={n}
+                          className={doc?.path === join(dir, n) ? "active" : ""}
+                          onClick={() =>
+                            d
+                              ? run("Reading folder", () =>
+                                  browse(join(dir, n)),
+                                )
+                              : openFile(join(dir, n))
+                          }
+                        >
+                          {d ? <Folder /> : <FileCode2 />}
+                          <span>{n}</span>
+                          {d && <ChevronRight />}
+                        </button>
+                      ))}
+                      {entries.length > limit && (
+                        <button onClick={() => more(limit + 120)}>
+                          Show more
+                        </button>
+                      )}
+                      {items && !items.length && (
+                        <div className="blank">
+                          This folder is empty.
+                          <button
+                            className="link"
+                            onClick={() => modal("New file")}
+                          >
+                            <Plus />
+                            New file
+                          </button>
+                        </div>
+                      )}
+                      {!!items?.length && !entries.length && (
+                        <p>No matches in this folder.</p>
+                      )}
+                    </div>
+                    {!p.repo && (
+                      <button
+                        className="link"
+                        onClick={() => load(p.path, "init")}
+                      >
+                        <GitBranch />
+                        Initialize Git
+                      </button>
+                    )}
+                  </aside>
+                  <section className="editor">
+                    {doc ? (
+                      <>
+                        <div className="bar">
+                          <FileCode2 />
+                          <code>{doc.path}</code>
+                          {dirty && (
+                            <span className="dot" title="Unsaved changes" />
+                          )}
+                          <i />
+                          <button
+                            className="primary"
+                            title="Save (Ctrl + S)"
+                            disabled={!dirty}
+                            onClick={save}
+                          >
+                            <Save />
+                            Save
+                          </button>
+                          <button
+                            title="Close file"
+                            onClick={async () => {
+                              if (await allowed()) edit(undefined);
+                            }}
+                          >
+                            <X />
+                          </button>
+                        </div>
+                        <Suspense fallback={<p>Loading editor…</p>}>
+                          <Editor
+                            key={doc.path}
+                            path={doc.path}
+                            value={doc.draft}
+                            light={light}
+                            locked={!!busy}
+                            change={(draft) =>
+                              edit((prev) => prev && { ...prev, draft })
+                            }
+                          />
+                        </Suspense>
+                      </>
+                    ) : (
+                      <div className="welcome">
+                        <img src={logo} />
+                        <h2>
+                          {items?.length
+                            ? "Pick a file to edit"
+                            : "Start with a file"}
+                        </h2>
+                        <p>{hints[step]}</p>
+                        <div className="buttons">
+                          <button
+                            className="primary"
+                            onClick={() => modal("New file")}
+                          >
+                            <FilePlus2 />
+                            New file
+                          </button>
+                          <button onClick={() => modal("New folder")}>
+                            <FolderPlus />
+                            New folder
+                          </button>
+                        </div>
+                        <small>Ctrl + N　New file　　 Ctrl + S　Save</small>
+                      </div>
+                    )}
+                  </section>
+                </div>
+                {page > 0 && (
+                  <article>
+                    <h2>
+                      {pages[page]}
+                      <i />
+                      {search}
+                      <button title="Refresh" onClick={refresh}>
+                        <RefreshCw />
+                      </button>
+                    </h2>
+                    {!p.repo ? (
+                      <button
+                        className="primary"
+                        onClick={() => load(p.path, "init")}
+                      >
+                        Initialize Git
+                      </button>
+                    ) : page === 1 ? (
+                      <>
+                        <p>
+                          Git status · first column: index · second: working
+                          tree · ?? new file
+                        </p>
+                        {p.changes
+                          .filter(([, f]) => matches(f))
+                          .map(([s, f]) => (
+                            <button
+                              className="row"
+                              key={f}
+                              onClick={() =>
+                                s === "??"
+                                  ? f.endsWith("/")
+                                    ? run("Reading folder", async () => {
+                                        await browse(f.slice(0, -1));
+                                        go(0);
+                                      })
+                                    : openFile(f)
+                                  : run("Reading changes", async () => {
+                                      setPatch(
+                                        await invoke("patch", {
+                                          path: p.path,
+                                          file: f,
+                                        }),
+                                      );
+                                      modal("Diff");
+                                    })
+                              }
+                            >
+                              <code>{s}</code>
+                              {f}
+                            </button>
+                          ))}
+                        {!p.changes.length && <p>Working tree clean.</p>}
+                      </>
+                    ) : (
+                      (page === 2 ? p.history : p.branches)
+                        .filter(matches)
+                        .map((s) => (
+                          <div className="row" key={s}>
+                            {page === 2 ? (
+                              <GitCommitHorizontal />
+                            ) : (
+                              <GitBranch />
+                            )}
+                            <code>{s}</code>
+                          </div>
+                        ))
+                    )}
+                    {p.repo &&
+                      page > 1 &&
+                      !(page === 2 ? p.history : p.branches).length && (
+                        <p>No commits yet.</p>
+                      )}
+                  </article>
                 )}
-              </article>
+              </div>
+            )}
+          </div>
+          <footer>
+            {p?.branch ? (
+              <>
+                <GitBranch />
+                {p.branch} {p.tracking && " ↑ " + p.tracking}
+              </>
+            ) : (
+              <>
+                <span />
+                Local workspace
+              </>
+            )}
+            {doc && (
+              <small>
+                {doc.path.split(".").pop()?.toUpperCase()} · UTF-8 ·{" "}
+                {dirty ? "Unsaved" : "Saved"}
+              </small>
+            )}
+            <i />
+            <div role="status">{notice}</div>
+            {p && quest}
+            <button title="Shortcuts" onClick={() => modal("Shortcuts")}>
+              <Keyboard />
+            </button>
+            v0.2.0
+          </footer>
+          {busy && (
+            <div className="loading" role="status">
+              {busy}…
             </div>
           )}
-          <footer>
-            <HardDrive />
-            فضای کار محلی
-            <span />
-            <bdi>GUOI　•　v0.1.0</bdi>
-          </footer>
-          {(dialog || patch) && (
+          {dialog && (
             <div className="shade">
-              <section role="dialog" aria-modal="true">
-                <h3>
-                  {dialog || "تغییرات فایل"}
-                  <span />
-                  <button
-                    title="بستن"
-                    onClick={() => {
-                      show("");
-                      diff("");
-                    }}
-                  >
+              <section
+                role="dialog"
+                aria-modal="true"
+                aria-label={dialog}
+                className={dialog === "Diff" ? "wide" : ""}
+              >
+                <h2>
+                  {dialog}
+                  <i />
+                  <button title="Close dialog" onClick={() => show("")}>
                     <X />
                   </button>
-                </h3>
-                {dialog && notice}
-                {patch ? (
-                  <pre dir="ltr">
-                    {patch.split("\n").map((line, i) => (
-                      <div
-                        className={
-                          line.startsWith("+")
-                            ? "add"
-                            : line.startsWith("-")
-                              ? "del"
-                              : ""
-                        }
-                        key={i}
-                      >
-                        {line || " "}
-                      </div>
-                    ))}
-                  </pre>
-                ) : dialog === "تنظیمات" ? (
+                </h2>
+                {alert}
+                {dialog === "Settings" ? (
                   <>
                     <label>
+                      Window name
+                      <input
+                        maxLength={20}
+                        value={title}
+                        onChange={(e) => {
+                          rename(e.target.value);
+                          localStorage.title = e.target.value;
+                        }}
+                      />
+                    </label>
+                    <label>
+                      Light theme
                       <input
                         type="checkbox"
                         checked={light}
                         onChange={toggle}
                       />
-                      پوستهٔ روشن
                     </label>
                     <label>
+                      Reduce motion
                       <input
                         type="checkbox"
                         checked={reduce}
                         onChange={() => {
-                          motion(!reduce);
                           localStorage.motion = reduce ? "on" : "off";
+                          motion(!reduce);
                         }}
                       />
-                      کاهش حرکت
                     </label>
-                    <p dir="ltr">
-                      Ctrl + O　باز کردن پروژه
-                      <br />
-                      Ctrl + N　ساخت پروژه
-                    </p>
-                    <small>حساب‌ها و انتخاب زبان • {later}</small>
+                    <button onClick={() => show("Shortcuts")}>
+                      <Keyboard />
+                      Keyboard shortcuts
+                    </button>
+                  </>
+                ) : dialog === "Shortcuts" ? (
+                  [
+                    "Ctrl + O     Open project",
+                    "Ctrl + N     New file or project",
+                    "Ctrl + S     Save file",
+                    "Ctrl + F     Find in editor",
+                    "Ctrl + Z     Undo",
+                    "Ctrl + ,     Settings",
+                    "Esc          Close dialog",
+                  ].map((s) => <pre key={s}>{s}</pre>)
+                ) : dialog === "Diff" ? (
+                  <pre>
+                    {patch.split("\n").map((l, i) => (
+                      <div
+                        key={i}
+                        className={
+                          l.startsWith("+")
+                            ? "add"
+                            : l.startsWith("-")
+                              ? "del"
+                              : ""
+                        }
+                      >
+                        {l || " "}
+                      </div>
+                    ))}
+                  </pre>
+                ) : dialog === "First steps" ? (
+                  <>
+                    {steps.map((s, i) => (
+                      <div key={s}>
+                        <h3>
+                          {step > i ? "✓ " : i + 1 + ". "}
+                          {s}
+                        </h3>
+                        <p>{hints[i]}</p>
+                      </div>
+                    ))}
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        show("");
+                        if (!p) void load();
+                        else if (!doc) modal("New file");
+                        else go(0);
+                      }}
+                    >
+                      {!p
+                        ? "Open project"
+                        : doc
+                          ? "Back to editor"
+                          : "New file"}
+                    </button>
                   </>
                 ) : (
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
-                      void load("", "new");
+                      create();
                     }}
                   >
-                    <input
-                      autoFocus
-                      placeholder="نام پروژه"
-                      value={name}
-                      onChange={(e) => rename(e.target.value)}
-                    />
-                    <button className="primary" disabled={!name.trim()}>
-                      انتخاب پوشهٔ والد و ساخت
+                    <label>
+                      {dialog.slice(4)} name
+                      <input
+                        autoFocus
+                        placeholder={
+                          dialog === "New file"
+                            ? "hello.md"
+                            : dialog === "New folder"
+                              ? "src"
+                              : "my-project"
+                        }
+                        value={name}
+                        onChange={(e) => input(e.target.value)}
+                      />
+                    </label>
+                    <p>
+                      {dialog === "New project"
+                        ? "Choose a parent folder next. A new Git repository will be created inside it."
+                        : "In " + join(p?.path || "", dir)}
+                    </p>
+                    <button
+                      className="primary"
+                      disabled={!name.trim() || !!busy}
+                    >
+                      {dialog === "New project" ? "Choose location" : "Create"}
                     </button>
                   </form>
                 )}

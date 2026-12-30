@@ -1,4 +1,5 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
+mod files;
 mod git;
 use git::read;
 use std::{
@@ -14,42 +15,33 @@ struct Project {
     history: Vec<String>,
     branches: Vec<String>,
     tracking: String,
-    entries: Vec<(String, bool)>,
-}
-fn listing(root: &Path) -> Result<Vec<(String, bool)>, String> {
-    let mut files = Vec::new();
-    for item in fs::read_dir(root).map_err(|e| e.to_string())?.take(2001) {
-        let entry = item.map_err(|e| e.to_string())?;
-        if entry.file_name() == ".git" {
-            continue;
-        }
-        files.push((
-            entry.file_name().to_string_lossy().to_string(),
-            entry.file_type().map(|t| t.is_dir()).unwrap_or(false),
-        ));
-    }
-    files.sort_by_key(|(name, dir)| (!dir, name.to_lowercase()));
-    Ok(files)
 }
 #[tauri::command]
-async fn inspect(path: String, action: String, name: String) -> Result<Project, String> {
-    tauri::async_runtime::spawn_blocking(move || inspect_sync(path, action, name))
+async fn inspect(
+    active: tauri::State<'_, Active>,
+    path: String,
+    action: String,
+    name: String,
+) -> Result<Project, String> {
+    let project = tauri::async_runtime::spawn_blocking(move || inspect_sync(path, action, name))
         .await
-        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())??;
+    *active.lock().unwrap() = Some(PathBuf::from(&project.path));
+    Ok(project)
 }
 fn inspect_sync(path: String, action: String, name: String) -> Result<Project, String> {
     let mut root = PathBuf::from(path);
     if !root.is_dir() {
-        return Err("پوشه در دسترس نیست.".into());
+        return Err("Folder unavailable.".into());
     }
     if action == "new" {
         if !matches!(Path::new(&name).components().next(), Some(Component::Normal(n)) if n == std::ffi::OsStr::new(&name))
             || name.contains(['/', '\\', ':'])
         {
-            return Err("نام پوشه معتبر نیست.".into());
+            return Err("Invalid project name.".into());
         }
         if git::repository(&root)? {
-            return Err("پوشه‌ای بیرون از مخزن فعلی انتخاب کنید.".into());
+            return Err("Choose a folder outside this repository.".into());
         }
         root.push(name);
         fs::create_dir(&root).map_err(|e| e.to_string())?;
@@ -58,7 +50,7 @@ fn inspect_sync(path: String, action: String, name: String) -> Result<Project, S
         git::init(&root)?
     }
     let mut p = Project::default();
-    if git::repository(&root)? {
+    if action != "browse" && git::repository(&root)? {
         root = PathBuf::from(read(&root, &["rev-parse", "--show-toplevel"])?);
         p.repo = true;
         p.branch = read(&root, &["symbolic-ref", "--short", "HEAD"])
@@ -81,15 +73,29 @@ fn inspect_sync(path: String, action: String, name: String) -> Result<Project, S
             p.tracking = count.replace('\t', "   ↓ ");
         }
     }
-    p.entries = listing(&root)?;
+    fs::read_dir(&root).map_err(|e| e.to_string())?;
     p.path = root.to_string_lossy().into_owned();
     Ok(p)
 }
+type Active = std::sync::Mutex<Option<PathBuf>>;
 #[tauri::command]
-async fn browse(path: String) -> Result<Vec<(String, bool)>, String> {
-    tauri::async_runtime::spawn_blocking(move || listing(Path::new(&path)))
-        .await
-        .map_err(|e| e.to_string())?
+async fn disk(
+    active: tauri::State<'_, Active>,
+    op: String,
+    relative: String,
+    text: Option<String>,
+    original: Option<String>,
+) -> Result<serde_json::Value, String> {
+    let root = active
+        .lock()
+        .unwrap()
+        .clone()
+        .ok_or("Open a project first.")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        files::operate(&root, &op, &relative, text, original)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 #[tauri::command]
 async fn patch(path: String, file: String) -> Result<String, String> {
@@ -99,10 +105,10 @@ async fn patch(path: String, file: String) -> Result<String, String> {
             .iter()
             .any(|(s, f)| f == &file && s != "??")
         {
-            return Err("برای فایل جدید هنوز مقایسه‌ای وجود ندارد.".into());
+            return Err("New files have no previous revision.".into());
         }
         if fs::metadata(root.join(&file)).is_ok_and(|m| m.len() > 2_000_000) {
-            return Err("فایل برای پیش‌نمایش بزرگ است.".into());
+            return Err("File too large for preview.".into());
         }
         let a = read(
             root,
@@ -129,10 +135,11 @@ async fn patch(path: String, file: String) -> Result<String, String> {
 }
 fn main() {
     tauri::Builder::default()
+        .manage(Active::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
-        .invoke_handler(tauri::generate_handler![inspect, browse, patch])
+        .invoke_handler(tauri::generate_handler![inspect, disk, patch])
         .run(tauri::generate_context!())
         .expect("GUOI");
 }

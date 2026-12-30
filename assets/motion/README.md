@@ -1,1 +1,1 @@
-The orbital loader and resting animation are implemented in src/style.css and the Orb component. See docs/design-system.md for the event vocabulary.
+See the bob animation in src/style.css and the canvas scene in src/Scene.tsx. The mascot is shared by the startup view, project hub and editor.

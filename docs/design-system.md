@@ -1,3 +1,7 @@
-# Design
-Deep navy and porcelain surfaces, cyan focus, amber work, mint success and coral error. Vazirmatn for prose, monospace LTR for identifiers. Use 4/8/12/16/24/32 spacing and thin rounded vector strokes. Reference 1440×900, 56 top, 240 navigation, optional 296 details, 40 footer. Collapse details first. Keep native frame for Windows Snap, keyboard and resize.
-Loading satellites converge on the core, then the header takes over. Rest breathes. Errors stop motion. Honor system and local reduced motion. Later transitions require confirmed events: commit emits a node, branch forks, merge joins, push advances toward remote, peers connect after handshake. Target 60 fps.
+# Visual language
+
+A pixel cat leads the three introductory tasks. The hub landscape is drawn on a deterministic 480 × 152 canvas. Use mint for available actions, lavender for secondary file details and coral for errors. Space Grotesk is the main typeface, JetBrains Mono is used for code, and Press Start 2P is reserved for the startup wordmark.
+
+The title bar keeps window controls at the left edge. Its central drag area shows the current project. The editor gets the remaining width after the navigation rail and resizable explorer. The hub collapses its columns below 710 CSS pixels.
+
+The mascot moves vertically by four pixels on a single cycle. Startup progress follows the updater. In-project operations leave the workspace mounted. The motion setting and system reduced-motion preference disable the mascot animation.

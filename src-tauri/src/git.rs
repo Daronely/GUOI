@@ -16,7 +16,7 @@ pub fn run(root: &Path, args: &[&str]) -> Result<Output, String> {
         .args(["-c", "core.fsmonitor=false", "--literal-pathspecs"])
         .args(args)
         .output()
-        .map_err(|_| "Git for Windows را نصب کنید و دسترسی به پوشه را بررسی کنید.".into())
+        .map_err(|_| "Install Git for Windows and check folder permissions.".into())
 }
 pub fn read(root: &Path, args: &[&str]) -> Result<String, String> {
     let out = run(root, args)?;
@@ -33,7 +33,7 @@ pub fn repository(root: &Path) -> Result<bool, String> {
         if out.stdout.starts_with(b"true") {
             return Ok(true);
         }
-        return Err("پوشهٔ اصلی پروژه را باز کنید.".into());
+        return Err("Open the project root.".into());
     }
     if root.ancestors().any(|p| p.join(".git").exists()) {
         return Err(String::from_utf8_lossy(&out.stderr).into_owned());
@@ -42,7 +42,7 @@ pub fn repository(root: &Path) -> Result<bool, String> {
 }
 pub fn init(root: &Path) -> Result<(), String> {
     if repository(root)? || root.join(".git").symlink_metadata().is_ok() {
-        return Err("مخزن از قبل وجود دارد.".into());
+        return Err("This folder already belongs to a repository.".into());
     }
     read(root, &["init", "-b", "main"])?;
     Ok(())
