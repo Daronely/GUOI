@@ -38,6 +38,23 @@ jobs:
         run: |
           $env:GUOI_CAPTURE_DIR=(New-Item -ItemType Directory -Path screenshots).FullName
           ./tests/windows-mouse.ps1
+      - name: Include application previews in visual test report
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($file in (Get-ChildItem screenshots/*.png)) {
+            $picture=[System.Drawing.Image]::FromFile($file.FullName)
+            $preview=[System.Drawing.Bitmap]::new($picture,1024,[int](1024*$picture.Height/$picture.Width))
+            $buffer=[System.IO.MemoryStream]::new()
+            $preview.Save($buffer,[System.Drawing.Imaging.ImageFormat]::Jpeg)
+            $bytes=[Convert]::ToBase64String($buffer.ToArray())
+            for ($i=0; $i -lt $bytes.Length; $i+=4000) {
+              Write-Host ("GUOIPREVIEW " + $file.BaseName + " " + $bytes.Substring($i,[Math]::Min(4000,$bytes.Length-$i)))
+            }
+            $buffer.Dispose()
+            $preview.Dispose()
+            $picture.Dispose()
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
