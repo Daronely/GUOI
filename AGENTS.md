@@ -1,0 +1,23 @@
+# GUOI project rules
+
+## Version numbers
+
+GUOI has three independent counters written as `major.feature.fix`. Increment only the relevant counter by one. Keep the other two numbers unchanged, even when the major or middle number increases.
+
+| Change | Command | Example |
+| --- | --- | --- |
+| The owner explicitly requests a major version | `npm run bump -- major` | 0.3.1 → 1.3.1 |
+| Each new user-facing capability | `npm run bump -- feature` | 1.3.1 → 1.4.1 |
+| Each bug fixed | `npm run bump -- fix` | 1.4.1 → 1.4.2 |
+
+- Count each distinct feature and bug fix once. Multiple commits for the same fix count once. For a batch, list the changes in order, for example `npm run bump -- feature fix fix` takes 1.3.1 to 1.4.3.
+- Keep the application version unchanged for documentation, tests and release tooling alone. Plugin packages have their own versions.
+- Run the command from the repository root. It updates package.json, package-lock.json, src-tauri/Cargo.toml, src-tauri/Cargo.lock, src-tauri/tauri.conf.json and the visible footer together. Avoid automatic version commands that reset the lower counters.
+- Record the changes under the resulting version in CHANGELOG.md. Check README.md and release notes for outdated instructions. Use the same number for the Git tag, installer, signed version and latest.json. Never move an existing public tag.
+
+## Release checks
+
+- Run `npm test`, `npm run build` and the Windows Rust tests in README.md. Keep private signing material and tokens outside Git.
+- After publishing, download the public installer again, verify its signature against the app's public key and check the version in latest.json.
+- Install the downloaded file in a clean Windows environment. Walk through the screens using the actual controls. Check window motion, both themes, reduced motion, keyboard navigation, hover details, the garden, plugin removal and reinstallation, file conflicts, Git views and reopening a project. Follow docs/qa.md.
+- Record which tests ran on the installed application and which used mocks. State any checks still outstanding.

@@ -36,14 +36,59 @@ function Hit([string]$name){
  [Pointer]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
  Start-Sleep -Milliseconds 500
 }
+function Capture([string]$name){
+  if (!$env:GUOI_CAPTURE_DIR) { return }
+  $box=$window.Current.BoundingRectangle
+  $image=[System.Drawing.Bitmap]::new([int]$box.Width,[int]$box.Height)
+  $graphics=[System.Drawing.Graphics]::FromImage($image)
+  try {
+    $graphics.CopyFromScreen([int]$box.Left,[int]$box.Top,0,0,$image.Size)
+    $image.Save((Join-Path $env:GUOI_CAPTURE_DIR "$name.png"),[System.Drawing.Imaging.ImageFormat]::Png)
+  } finally {
+    $graphics.Dispose()
+    $image.Dispose()
+  }
+}
+Hit 'Minimize'
+Start-Sleep -Seconds 1
+$pattern = $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern)
+if ($pattern.Current.WindowVisualState -ne 'Minimized') { throw 'Window did not minimize' }
+$pattern.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Normal)
+[Pointer]::SetForegroundWindow($app.MainWindowHandle)
+Start-Sleep -Seconds 1
+Write-Host 'PASS minimize and restore'
 Hit 'Maximize or restore'
+Capture 'hub'
+Hit 'Shortcuts'
+Capture 'shortcuts'
+Hit 'Close dialog'
+Hit 'Plugins'
+Hit 'Find plugins'
+$null=Locate 'Catalogue refreshed.'
+Capture 'plugins'
+Hit 'Remove'
+Hit 'Restore bundled copy offline'
+$null=Locate 'Remove'
+Hit 'Remove'
+Hit 'Install plugin'
+Start-Sleep -Seconds 3
+$null=Locate 'Remove'
+Hit 'Close dialog'
+Write-Host 'PASS GitHub plugin reinstall'
+Hit 'Settings (Ctrl + ,)'
+Capture 'settings'
+Hit 'Check for updates'
+$null=Locate 'GUOI is up to date'
+Write-Host 'PASS signed release check'
 Hit 'Settings (Ctrl + ,)'
 Hit 'Reduce motion'
 Hit 'Close dialog'
 Hit 'Switch theme'
+Capture 'day'
 Hit 'Switch theme'
 Hit 'Plant a flower'
 Hit 'First steps'
+Capture 'firstSteps'
 Hit 'Close dialog'
 Hit 'New project'
 [System.Windows.Forms.SendKeys]::SendWait('Meadow')
@@ -56,6 +101,15 @@ $main=$window
 $window=$desktop
 Hit 'Select Folder'
 $window=$main
+$null=Locate 'New file (Ctrl + N)'
+Capture 'workspace'
+Hit 'New folder'
+[System.Windows.Forms.SendKeys]::SendWait('notes')
+Hit 'Create'
+Hit 'notes'
+Hit 'Parent folder'
+if (!(Test-Path "$env:RUNNER_TEMP/Meadow/notes" -PathType Container)) { throw 'Missing folder' }
+Write-Host 'PASS folder navigation'
 Hit 'New file (Ctrl + N)'
 [System.Windows.Forms.SendKeys]::SendWait('hello.md')
 Hit 'Create'
@@ -64,7 +118,9 @@ Start-Sleep -Seconds 1
 Hit 'Save'
 if ((Get-Content "$env:RUNNER_TEMP\Meadow\hello.md") -ne 'A quiet morning') {throw 'Content mismatch'}
 Write-Host 'PASS saved text'
+Capture 'editor'
 Hit 'Quiet mode'
+Capture 'quiet'
 Hit 'Plant a flower'
 Hit 'Leave quiet mode'
 Write-Host 'PASS quiet mode and garden'
@@ -82,13 +138,27 @@ $null=Locate 'Close file'
 Write-Host 'PASS plain file named constructor'
 Hit 'Close file'
 Hit 'Changes'
+Capture 'changes'
 Hit 'History'
+Capture 'history'
 Hit 'Branches'
+Capture 'branches'
 Hit 'Project hub'
 Hit 'Meadow'
 Hit 'hello.md'
 $null=Locate 'The meadow is quiet'
 Write-Host 'PASS reopened from recent'
+[System.Windows.Forms.SendKeys]::SendWait('^{END} draft')
+Start-Sleep -Milliseconds 600
+[System.IO.File]::WriteAllText("$env:RUNNER_TEMP/Meadow/hello.md",'External version')
+Hit 'Refresh'
+Capture 'conflict'
+Hit 'Keep a copy'
+[System.Windows.Forms.SendKeys]::SendWait('draft.md')
+Hit 'Save copy'
+if ((Get-Content "$env:RUNNER_TEMP/Meadow/hello.md") -ne 'External version') { throw 'Disk version lost' }
+if ((Get-Content "$env:RUNNER_TEMP/Meadow/draft.md") -ne 'The meadow is quiet draft') { throw 'Draft lost' }
+Write-Host 'PASS conflicting edits preserved'
 Hit 'Close'
 if (!$app.WaitForExit(5500)) {throw 'Close failed'}
 Write-Host 'PASS exit'

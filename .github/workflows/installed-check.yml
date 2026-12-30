@@ -1,0 +1,46 @@
+name: Test downloaded Windows release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published version without the v prefix
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 of the signature-verified installer
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  installed:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Download the public installer and verify the exact build
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+          EXPECTED: ${{ inputs.sha256 }}
+        run: |
+          if ($env:VERSION -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$' -or $env:EXPECTED -notmatch '^[a-fA-F0-9]{64}$') {throw 'Invalid inputs'}
+          $url="https://github.com/Daronely/GUOI/releases/download/v$env:VERSION/GUOI_${env:VERSION}_x64-setup.exe"
+          $file=Join-Path $env:RUNNER_TEMP 'setup.exe'
+          Invoke-WebRequest -Uri $url -OutFile $file
+          if ((Get-FileHash $file).Hash -ne $env:EXPECTED) {throw 'Installer mismatch'}
+          $proc=Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) {throw 'Installation failed'}
+      - name: Walk through GUOI with Windows mouse input
+        shell: pwsh
+        run: |
+          $env:GUOI_CAPTURE_DIR=(New-Item -ItemType Directory -Path screenshots).FullName
+          ./tests/windows-mouse.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installed-windows
+          path: screenshots/*.png
+          retention-days: 7
