@@ -15,3 +15,10 @@ Use a disposable directory. Keep one instance of GUOI open at a time.
 The Windows pointer script in tests/windows-mouse.ps1 requires a fresh interactive Windows Actions runner with GUOI installed in the current account. It locates controls by their accessible names, moves the Windows cursor and sends left button events. SendKeys enters text and the temporary path only. Expect the test repository under RUNNER_TEMP/Meadow.
 
 Also verify that a filter without matches has a reset button, navigation stays disabled behind modal forms, and that saving a separate copy after an outside edit preserves both versions. Verify the garden after reloading. The editor must keep its document and unsaved state when quiet mode changes.
+
+## 0.3.0 acceptance checks
+
+- At 840×540 and 1300×820, switch between daylight and night with a draft open. Verify the draft, file list and current tab stay in place. Test the history timeline with a long subject.
+- From Plugins, remove Pets, restart and verify it stays removed. Restore the bundled copy offline. Remove it again, then use Find plugins and Install plugin online. Restart offline and check that Miso returns.
+- With Reduce motion selected, Miso stays still and the minimize button skips the transition. Otherwise, test minimizing from both halves of the monitor, restoring from the taskbar and using two monitors with different scale factors.
+- An unsaved draft must disable manual updates. Retry a failed check after restoring connectivity.

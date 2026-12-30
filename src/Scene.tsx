@@ -1,7 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useContext, createContext } from "react";
 import logo from "../assets/brand/dark.svg";
+export const Daylight = createContext(false);
 // A fixed pixel grid keeps edges aligned at any desktop scale.
 export function Scene() {
+  const day = useContext(Daylight);
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current!.getContext("2d")!;
@@ -12,12 +14,13 @@ export function Scene() {
       c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     }
     const sky = c.createLinearGradient(0, 0, 0, 114);
-    ["#181a42", "#353274", "#7752b0", "#ee87ac", "#ffc68f"].forEach(
-      (color, i) => sky.addColorStop(i / 4, color),
-    );
+    (day
+      ? ["#4978c5", "#7cb5eb", "#a2dbf7", "#ffe2c5", "#fff5d7"]
+      : ["#181a42", "#353274", "#7752b0", "#ee87ac", "#ffc68f"]
+    ).forEach((color, i) => sky.addColorStop(i / 4, color));
     c.fillStyle = sky;
     c.fillRect(0, 0, 480, 152);
-    for (let i = 0; i < 165; i++) {
+    for (let i = 0; i < (day ? 0 : 165); i++) {
       const x = rnd() * 480,
         y = rnd() * 79;
       block(x, y, 1, 1, i % 3 ? "#c5c6fa99" : "#fff");
@@ -26,7 +29,7 @@ export function Scene() {
         block(x, y - 2, 1, 5, "#fff3c9");
       }
     }
-    for (let i = 0; i < 24; i++)
+    for (let i = 0; i < (day ? 0 : 24); i++)
       block(
         282 + i,
         40 - Math.floor(i / 2),
@@ -54,7 +57,7 @@ export function Scene() {
           y + rnd() * 5,
           6 + rnd() * 29,
           1 + rnd() * 2,
-          "#ffb8d233",
+          day ? "#fffaf552" : "#ffb8d233",
         );
     }
     function pine(x: number, y: number, h: number, color: string, lit: string) {
@@ -80,26 +83,30 @@ export function Scene() {
             6 * Math.cos(0.096 * x + l) +
             drift,
         );
-        const col = ["#754d98", "#473a80", "#292756"][l];
+        const col = (
+          day
+            ? ["#9988bb", "#527c9a", "#2c5867"]
+            : ["#754d98", "#473a80", "#292756"]
+        )[l];
         block(x, h, 1, 152 - h, col);
         if (l > 0 && x % 4 === 0) pine(x, h + 4, 6 + rnd() * 10, col, col);
       }
     }
-    block(0, 116, 480, 38, "#564493");
+    block(0, 116, 480, 38, day ? "#569abc" : "#564493");
     for (let i = 0; i < 320; i++)
       block(
         rnd() * 480,
         116 + rnd() * 36,
         rnd() * 15,
         1,
-        i % 2 ? "#9470bf" : "#3a3479",
+        day ? (i % 2 ? "#a1def6" : "#5290b8") : i % 2 ? "#9470bf" : "#3a3479",
       );
     for (let i = 0; i < 46; i++)
       block(370 + rnd() * 18, 116 + rnd() * 35, rnd() * 10, 1, "#ffb0be");
     for (let x = 235; x < 480; x++) {
       const y = 112 + Math.max(0, 321 - x) * 0.48 + Math.sin(x * 0.1) * 2;
-      block(x, y, 1, 150, "#171831");
-      block(x, y, 1, 4, "#3d3568");
+      block(x, y, 1, 150, day ? "#193e46" : "#171831");
+      block(x, y, 1, 4, day ? "#50966f" : "#3d3568");
       if (x % 4 === 0) block(x, y - 1, 4, 2, "#8b60a0");
     }
     for (const [x, h] of [
@@ -112,7 +119,7 @@ export function Scene() {
       [467, 95],
       [478, 63],
     ])
-      pine(x, 116, h, "#1d2044", "#524780");
+      pine(x, 116, h, day ? "#1a434e" : "#1d2044", day ? "#417e74" : "#524780");
     // Cabin, lit windows, shingles and chimney
     block(350, 85, 51, 27, "#241c3f");
     block(352, 88, 23, 24, "#75405a");
@@ -145,7 +152,7 @@ export function Scene() {
     for (let x = 0; x < 480; x += 6)
       if (x < 255 || x > 430)
         pine(x, 164, 18 + rnd() * 50, "#11152b", "#222048");
-  }, []);
+  }, [day]);
   return (
     <div className="scene" aria-hidden>
       <canvas ref={ref} width={480} height={152} />
@@ -176,8 +183,8 @@ export function Garden() {
     <button
       className="garden"
       onClick={grow}
-      title={count >= 24 ? "Start a fresh garden" : "Plant a flower"}
-      aria-label="Plant a flower"
+      data-tip={count >= 24 ? "Start a fresh garden" : "Plant a flower"}
+      aria-label={count >= 24 ? "Start a fresh garden" : "Plant a flower"}
     >
       {Array.from({ length: count }, (_, i) => (
         <svg

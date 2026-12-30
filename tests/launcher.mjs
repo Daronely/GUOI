@@ -51,3 +51,38 @@ for (const mode of [
     if (events.length) assert.deepEqual(progress, [50]);
   });
 }
+test("A slow first check gets one longer attempt", async () => {
+  const calls = [];
+  assert.equal(
+    await launch(
+      async (opts) => {
+        calls.push(opts.timeout);
+        if (calls.length === 1) throw Error("timed out");
+        return null;
+      },
+      () => {},
+      async () => {},
+    ),
+    "",
+  );
+  assert.deepEqual(calls, [6000, 20000]);
+});
+test("Signature failures block installation and release the download", async () => {
+  let closed = false;
+  const message = await launch(
+    async () => ({
+      version: "0.3.0",
+      download: async () => {
+        throw Error("bad signature");
+      },
+      install: assert.fail,
+      close: async () => {
+        closed = true;
+      },
+    }),
+    () => {},
+    assert.fail,
+  );
+  assert.match(message, /signature/);
+  assert.ok(closed);
+});

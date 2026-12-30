@@ -1,0 +1,45 @@
+# Build a GUOI companion
+
+We’d love to meet your creature. Try a moth with glowing wings, a sleepy turtle or a walking teapot. Draw a few frames, test them on your machine and send a pull request.
+
+## Quick start
+
+1. Copy [pets/plugin.json](pets/plugin.json) to `plugins/firefly/plugin.json`. Set `id` to `firefly` and add `"firefly"` to [index.json](index.json).
+2. Replace the name, description and artwork. This complete example draws a blinking firefly.
+3. Run `npm ci`, `npm test` and `npm run dev` from the project root. In the Vite preview open **Plugins → Find plugins → Install plugin**. The preview reads your local plugin folder. The Windows app downloads from the public main branch.
+4. Test both themes, Reduce motion, removal and reinstallation. Open a pull request with a screenshot, art credits and the terms under which you offer your contribution. Use only work you have permission to share.
+
+```json
+{
+  "api": 1,
+  "id": "firefly",
+  "kind": "walker",
+  "name": "Firefly",
+  "description": "A tiny light for late nights.",
+  "version": "1.0.0",
+  "seconds": 24,
+  "palette": ["#372346", "#fff594", "#b2edff"],
+  "frames": [
+    [".22.22.", "..202..", ".01110.", ".01110.", "..000.."],
+    [".......", ".22022.", "2011102", ".01010.", "..000.."]
+  ]
+}
+```
+
+## Walker API 1
+
+The host plays the frames in order, advances every 210 ms and mirrors them for the return trip. Face right. A dot is transparent. Digits 0 through 9 index the palette. The first frame doubles as a still image for reduced motion.
+
+| Field | Limits |
+| --- | --- |
+| id | Same as the directory name. 1–40 lowercase ASCII letters, digits or hyphens |
+| name and description | Up to 40 and 160 characters respectively |
+| version | Three numeric components, up to five digits each |
+| seconds | Integer from 10 to 120 for one round trip |
+| palette | 1–10 six-digit hex colors with a leading # |
+| frames | 1–8 grids of equal size, up to 32 columns and 24 rows |
+| package | One UTF-8 JSON file, up to 64 KiB |
+
+You can generate the JSON with code in your own tools. GUOI only reads data. Packages cannot run scripts, access your project or request network permissions. The desktop downloader accepts only the GUOI catalogue and package paths. Installed packages live in local WebView storage. Up to 12 companions can run at once. Remove and reinstall to fetch a newer version.
+
+For the main application's evaluation terms see [LICENSE](../LICENSE). Please discuss distribution terms before submitting artwork for a commercial build.

@@ -5,9 +5,20 @@ export async function launch(
   restart: () => Promise<void>,
 ) {
   let phase = "Checking for updates";
+  let update: Awaited<ReturnType<typeof check>> = null;
   try {
     status(phase);
-    const update = await query({ timeout: 6000 });
+    try {
+      update = await query({ timeout: 6000 });
+    } catch (e) {
+      if (!/timeout|timed out|request|release json|connect/i.test(String(e)))
+        throw e;
+      status("Retrying GitHub Releases");
+      update = await query({
+        timeout: 20000,
+        headers: { "Cache-Control": "no-cache" },
+      });
+    }
     if (!update) return "";
     phase = "Downloading and verifying " + update.version;
     status(phase);
@@ -31,12 +42,23 @@ export async function launch(
     phase = "Installing " + update.version;
     status(phase);
     await update.install();
+    phase = "Restarting GUOI";
     await restart();
     return "";
-  } catch {
-    return (
-      phase +
-      " failed. Using your installed version. Check your connection and try again."
-    );
+  } catch (e) {
+    const reason = String(e);
+    if (/signature|minisign|authentication failed/i.test(reason))
+      return "The update signature could not be verified. Installation blocked.";
+    if (/platform|release json/i.test(reason))
+      return "GitHub did not return a usable Windows release.";
+    if (/timeout|timed out/i.test(reason))
+      return phase + " timed out. Try again when GitHub is reachable.";
+    if (phase.startsWith("Restarting"))
+      return "Update installed. Restart GUOI manually.";
+    if (phase.startsWith("Installing"))
+      return phase + " failed. Check disk space and permissions.";
+    return phase + " failed. Continuing with your installed version.";
+  } finally {
+    await update?.close?.().catch(() => {});
   }
 }

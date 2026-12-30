@@ -1,6 +1,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod files;
 mod git;
+mod plugins;
 use git::read;
 use std::{
     fs,
@@ -139,7 +140,12 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
-        .invoke_handler(tauri::generate_handler![inspect, disk, patch])
+        .invoke_handler(tauri::generate_handler![
+            inspect,
+            disk,
+            patch,
+            plugins::plugin_fetch
+        ])
         .run(tauri::generate_context!())
         .expect("GUOI");
 }

@@ -20,7 +20,18 @@ Open a file, then click **Quiet mode** beside Save. Tool panels fold away and te
 
 ![Writing beside the lake](assets/screenshots/quiet.png)
 
-## Version 0.2.1
+## Build a plugin with us
+
+Meet Miso, the ginger cat who walks along the bottom of GUOI. Open **Plugins** in the title bar to remove Miso or restore the bundled copy offline. Choose **Find plugins** to browse GitHub and **Install plugin** to keep a companion on this device.
+
+We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
+
+![Companion manager](assets/screenshots/plugins.png)
+
+## Version 0.3.0
+
+- A new pixel mascot, a history timeline, themed tooltips and a softer window transition. Reduce motion keeps companions still.
+- Retry failed startup checks or use **Settings → Check for updates** after saving your work.
 
 - English interface, custom draggable title bar, editable window name, light and dark themes, reduced motion and three local learning tasks.
 - Folder navigation, filtering, new files and directories, and a single-file CodeMirror editor with search, undo, line numbers and syntax highlighting.

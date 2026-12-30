@@ -1,3 +1,6 @@
+import { installed, Plugins, Walkers } from "./Plugins";
+import { minimize, useRestore, Tooltips } from "./WindowEffects";
+import { Puzzle, Download } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -41,7 +44,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/press-start-2p/latin.css";
 import "./style.css";
 import logo from "../assets/brand/dark.svg";
-import { Scene, Garden } from "./Scene";
+import { Scene, Garden, Daylight } from "./Scene";
 const Editor = lazy(() => import("./Editor"));
 import { launch } from "./launch.ts";
 type Project = {
@@ -112,7 +115,29 @@ function Still({ title, detail }: { title: string; detail: string }) {
     </section>
   );
 }
+function WorkspaceTheme({
+  light,
+  reduce,
+  children,
+}: {
+  light: boolean;
+  reduce: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Daylight.Provider value={light}>
+      <div
+        className={"app " + (light ? "light " : "") + (reduce ? "still" : "")}
+      >
+        {children}
+      </div>
+    </Daylight.Provider>
+  );
+}
 function App() {
+  useRestore(win);
+  const [pets, setPets] = useState(installed);
+  const [updateError, reportUpdate] = useState("");
   const [light, theme] = useState(localStorage.theme === "light"),
     [reduce, motion] = useState(localStorage.motion === "off"),
     [title, rename] = useState(localStorage.title || "GUOI");
@@ -152,22 +177,32 @@ function App() {
     document.title = label;
     void win?.setTitle(label);
   }, [label]);
-  useEffect(() => {
+  async function update(manual = false) {
     if (!native) {
       start("");
       return;
     }
-    void launch(
+    if (lock.current || pending.current) return;
+    lock.current = true;
+    reportUpdate("");
+    show("");
+    warn("");
+    const msg = await launch(
       check,
       (s, n) => {
         start(s);
         progress(n);
       },
       relaunch,
-    ).then((msg) => {
-      warn(msg);
-      start("");
-    });
+    );
+    lock.current = false;
+    reportUpdate(msg);
+    if (manual && !msg) tell("GUOI is up to date");
+    start("");
+  }
+  useEffect(() => {
+    void update();
+    if (!native) return;
     const remove = win!.onCloseRequested(async (ev) => {
       if (
         lock.current ||
@@ -509,7 +544,11 @@ function App() {
         }}
       />
       {query && (
-        <button title="Clear filter" onClick={() => filter("")}>
+        <button
+          data-tip="Clear filter"
+          aria-label="Clear filter"
+          onClick={() => filter("")}
+        >
           <X />
         </button>
       )}
@@ -518,7 +557,7 @@ function App() {
   const alert = error && (
     <div role="alert">
       {error}
-      <button title="Dismiss" onClick={() => warn("")}>
+      <button data-tip="Dismiss" aria-label="Dismiss" onClick={() => warn("")}>
         <X />
       </button>
     </div>
@@ -535,18 +574,28 @@ function App() {
     </button>
   );
   return (
-    <div className={"app " + (light ? "light " : "") + (reduce ? "still" : "")}>
+    <WorkspaceTheme light={light} reduce={reduce}>
+      <Tooltips />
       <header data-tauri-drag-region>
         {win && (
           <div className="traffic">
-            <button title="Close" onClick={() => win.close()}>
+            <button
+              data-tip="Close"
+              aria-label="Close"
+              onClick={() => win.close()}
+            >
               <X />
             </button>
-            <button title="Minimize" onClick={() => win.minimize()}>
+            <button
+              data-tip="Minimize"
+              aria-label="Minimize"
+              onClick={() => minimize(win)}
+            >
               <Minus />
             </button>
             <button
-              title="Maximize or restore"
+              data-tip="Maximize or restore"
+              aria-label="Maximize or restore"
               onClick={() => win.toggleMaximize()}
             >
               <Maximize2 />
@@ -555,7 +604,8 @@ function App() {
         )}
         <button
           className="word"
-          title="Go home"
+          data-tip="Go home"
+          aria-label={label + " · Go home"}
           disabled={!!boot || !!busy || !!dialog}
           onClick={home}
         >
@@ -565,22 +615,37 @@ function App() {
         <div className="caption" data-tauri-drag-region>
           {p ? base(p.path) : "Project hub"}
         </div>
-        <i />
+        <i data-tauri-drag-region />
         {!boot && (
           <>
             <button
-              title="First steps"
+              data-tip="Plugins"
+              aria-label="Plugins"
+              disabled={!!busy || !!dialog}
+              onClick={() => modal("Plugins")}
+            >
+              <Puzzle />
+            </button>
+            <button
+              data-tip="First steps"
+              aria-label="First steps"
               disabled={!!busy || !!dialog}
               onClick={() => modal("First steps")}
             >
               <BookOpen />
             </button>
-            <button title="Switch theme" disabled={!!dialog} onClick={toggle}>
+            <button
+              data-tip="Switch theme"
+              aria-label="Switch theme"
+              disabled={!!dialog}
+              onClick={toggle}
+            >
               {light ? <Moon /> : <Sun />}
             </button>
             <button
               disabled={!!busy || !!dialog}
-              title="Settings (Ctrl + ,)"
+              data-tip="Settings (Ctrl + ,)"
+              aria-label="Settings (Ctrl + ,)"
               onClick={() => modal("Settings")}
             >
               <Settings />
@@ -598,6 +663,21 @@ function App() {
       ) : (
         <>
           {!dialog && alert}
+          {!dialog && !error && updateError && (
+            <div role="alert">
+              {updateError}
+              <button disabled={dirty || !!busy} onClick={() => update(true)}>
+                Retry
+              </button>
+              <button
+                data-tip="Dismiss update"
+                aria-label="Dismiss update"
+                onClick={() => reportUpdate("")}
+              >
+                <X />
+              </button>
+            </div>
+          )}
           <div className="body" inert={!!dialog || !!busy}>
             {!p ? (
               <main>
@@ -613,7 +693,7 @@ function App() {
                     <div className="buttons">
                       <button
                         className="primary"
-                        title="Open project (Ctrl + O)"
+                        data-tip="Open project (Ctrl + O)"
                         onClick={() => load()}
                       >
                         <FolderOpen />
@@ -621,7 +701,7 @@ function App() {
                       </button>
                       <button
                         className="secondary"
-                        title="New project (Ctrl + N)"
+                        data-tip="New project (Ctrl + N)"
                         onClick={() => modal("New project")}
                       >
                         <Plus />
@@ -673,7 +753,8 @@ function App() {
                               </small>
                             </button>
                             <button
-                              title="Forget project"
+                              data-tip="Forget project"
+                              aria-label="Forget project"
                               onClick={() =>
                                 saveRecent(
                                   recent.filter((x) => x.path !== r.path),
@@ -728,13 +809,19 @@ function App() {
             ) : (
               <div className={"workspace" + (focusMode ? " quiet" : "")}>
                 <nav>
-                  <button title="Project hub" onClick={home}>
+                  <button
+                    data-tip="Project hub"
+                    aria-label="Project hub"
+                    onClick={home}
+                  >
                     <House />
                   </button>
                   {icons.map((Icon, n) => (
                     <button
-                      title={pages[n]}
+                      data-tip={pages[n]}
+                      aria-label={pages[n]}
                       key={n}
+                      aria-current={page === n ? "page" : undefined}
                       className={page === n ? "active" : ""}
                       onClick={() => {
                         go(n);
@@ -754,18 +841,24 @@ function App() {
                       <b>Explorer</b>
                       <i />
                       <button
-                        title="New file (Ctrl + N)"
+                        data-tip="New file (Ctrl + N)"
+                        aria-label="New file (Ctrl + N)"
                         onClick={() => modal("New file")}
                       >
                         <FilePlus2 />
                       </button>
                       <button
-                        title="New folder"
+                        data-tip="New folder"
+                        aria-label="New folder"
                         onClick={() => modal("New folder")}
                       >
                         <FolderPlus />
                       </button>
-                      <button title="Refresh" onClick={refresh}>
+                      <button
+                        data-tip="Refresh"
+                        aria-label="Refresh"
+                        onClick={refresh}
+                      >
                         <RefreshCw />
                       </button>
                     </div>
@@ -773,7 +866,8 @@ function App() {
                     <div className="crumb">
                       {dir && (
                         <button
-                          title="Parent folder"
+                          data-tip="Parent folder"
+                          aria-label="Parent folder"
                           onClick={() =>
                             run("Reading folder", () =>
                               browse(dir.split("/").slice(0, -1).join("/")),
@@ -783,13 +877,16 @@ function App() {
                           <ArrowUp />
                         </button>
                       )}
-                      <code title={dir || p.path}>{dir || base(p.path)}</code>
+                      <code data-tip={dir || p.path}>
+                        {dir || base(p.path)}
+                      </code>
                     </div>
                     <div className="tree">
                       {entries.slice(0, limit).map(([n, d]) => (
                         <button
                           key={n}
-                          title={n}
+                          data-tip={n}
+                          aria-label={n}
                           className={doc?.path === join(dir, n) ? "active" : ""}
                           onClick={() =>
                             d
@@ -842,13 +939,17 @@ function App() {
                           <FileCode2 />
                           <code>{doc.path}</code>
                           {dirty && (
-                            <span className="dot" title="Unsaved changes" />
+                            <span
+                              className="dot"
+                              data-tip="Unsaved changes"
+                              aria-label="Unsaved changes"
+                            />
                           )}
                           <i />
                           <button
                             className="quietButton"
                             aria-pressed={focusMode}
-                            title={
+                            data-tip={
                               focusMode
                                 ? "Show workspace"
                                 : "Hide panels and write"
@@ -860,7 +961,7 @@ function App() {
                           </button>
                           <button
                             className="primary"
-                            title="Save (Ctrl + S)"
+                            data-tip="Save (Ctrl + S)"
                             disabled={!dirty}
                             onClick={save}
                           >
@@ -868,7 +969,8 @@ function App() {
                             Save
                           </button>
                           <button
-                            title="Close file"
+                            data-tip="Close file"
+                            aria-label="Close file"
                             onClick={async () => {
                               if (await allowed()) edit(undefined);
                             }}
@@ -958,12 +1060,16 @@ function App() {
                   </section>
                 </div>
                 {page > 0 && (
-                  <article>
+                  <article key={page}>
                     <h2>
                       {pages[page]}
                       <i />
                       {search}
-                      <button title="Refresh" onClick={refresh}>
+                      <button
+                        data-tip="Refresh"
+                        aria-label="Refresh"
+                        onClick={refresh}
+                      >
                         <RefreshCw />
                       </button>
                     </h2>
@@ -1004,7 +1110,7 @@ function App() {
                                     })
                               }
                             >
-                              <span className="tag" title={s}>
+                              <span className="tag" data-tip={s}>
                                 {changeLabel(s)}
                               </span>
                               {f}
@@ -1021,13 +1127,28 @@ function App() {
                       (page === 2 ? p.history : p.branches)
                         .filter(matches)
                         .map((s) => (
-                          <div className="row" key={s}>
+                          <div
+                            className={page === 2 ? "row commit" : "row branch"}
+                            key={s}
+                          >
                             {page === 2 ? (
                               <GitCommitHorizontal />
                             ) : (
                               <GitBranch />
                             )}
-                            <code>{s}</code>
+                            {page === 2 ? (
+                              <div>
+                                <strong>
+                                  {s.split("  ").slice(2).join("  ") || s}
+                                </strong>
+                                <small>
+                                  <code>{s.split("  ")[0]}</code> ·{" "}
+                                  {s.split("  ")[1]}
+                                </small>
+                              </div>
+                            ) : (
+                              <code>{s}</code>
+                            )}
                             {page === 3 && s === p.branch && (
                               <span className="tag">Current</span>
                             )}
@@ -1062,7 +1183,8 @@ function App() {
               </div>
             )}
           </div>
-          <footer>
+          <Walkers pets={pets} />
+          <footer inert={!!dialog || !!busy}>
             {p?.branch ? (
               <>
                 <GitBranch />
@@ -1085,10 +1207,14 @@ function App() {
             <i />
             <div role="status">{notice}</div>
             {p && !focusMode && quest}
-            <button title="Shortcuts" onClick={() => modal("Shortcuts")}>
+            <button
+              data-tip="Shortcuts"
+              aria-label="Shortcuts"
+              onClick={() => modal("Shortcuts")}
+            >
               <Keyboard />
             </button>
-            v0.2.1
+            v0.3.0
           </footer>
           {busy && (
             <div className="loading" role="status">
@@ -1106,12 +1232,18 @@ function App() {
                 <h2>
                   {dialog}
                   <i />
-                  <button title="Close dialog" onClick={() => show("")}>
+                  <button
+                    data-tip="Close dialog"
+                    aria-label="Close dialog"
+                    onClick={() => show("")}
+                  >
                     <X />
                   </button>
                 </h2>
                 {alert}
-                {dialog === "Settings" ? (
+                {dialog === "Plugins" ? (
+                  <Plugins pets={pets} change={setPets} />
+                ) : dialog === "Settings" ? (
                   <>
                     <label>
                       Window name
@@ -1143,6 +1275,18 @@ function App() {
                         }}
                       />
                     </label>
+                    <button onClick={() => show("Plugins")}>
+                      <Puzzle />
+                      Plugins
+                    </button>
+                    {native && (
+                      <button disabled={dirty} onClick={() => update(true)}>
+                        <Download />
+                        {dirty
+                          ? "Save your draft before updating"
+                          : "Check for updates"}
+                      </button>
+                    )}
                     <button onClick={() => show("Shortcuts")}>
                       <Keyboard />
                       Keyboard shortcuts
@@ -1253,7 +1397,7 @@ function App() {
           )}
         </>
       )}
-    </div>
+    </WorkspaceTheme>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

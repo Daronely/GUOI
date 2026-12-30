@@ -1,4 +1,10 @@
 # Changelog
+
+## 0.3.0 — Companions
+- Introduce the GitHub plugin catalogue and the removable Pets companion.
+- Refresh the title bar, logo, window transitions, history timeline, scrollbars and tooltips.
+- Retry slow release checks and explain verification and installation failures separately.
+
 ## 0.2.1 — Quiet mode
 - Add a distraction-free editor view with a local flower garden.
 - Reload clean documents and preserve conflicting edits in a separate copy.

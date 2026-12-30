@@ -1113,3 +1113,340 @@ header .word {
     margin: 0 3px;
   }
 }
+
+/* Window chrome and keyboard / pointer feedback */
+.app {
+  --accent: color-mix(in srgb, var(--violet) 15%, var(--top));
+  --edge: color-mix(in srgb, var(--violet) 38%, var(--line));
+}
+.app * {
+  scrollbar-color: var(--edge) transparent;
+  scrollbar-width: thin;
+}
+header {
+  background: linear-gradient(
+    105deg,
+    var(--accent),
+    var(--top) 42%,
+    var(--top)
+  );
+  padding: 0 14px;
+  gap: 6px;
+}
+header .word {
+  font-weight: 800;
+  letter-spacing: 0.025em;
+  max-width: min(22vw, 245px);
+  font-size: 17px;
+}
+.word img {
+  width: 32px;
+}
+.caption {
+  border-radius: 18px;
+  padding: 5px 18px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  max-width: 26vw;
+}
+.traffic {
+  margin-right: 2px;
+  gap: 0;
+}
+.traffic button:nth-child(n) {
+  width: 24px;
+  height: 32px;
+  position: relative;
+  background: none;
+  isolation: isolate;
+}
+.traffic button:before {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: #ff706d;
+  width: 14px;
+  height: 14px;
+  z-index: -1;
+  box-shadow: inset 0 -2px #0002;
+}
+.traffic button:nth-child(2):before {
+  background: #ffca52;
+}
+.traffic button:last-child:before {
+  background: #58dc86;
+}
+.traffic button:nth-child(n):hover {
+  color: #291933;
+}
+.traffic button:hover:before {
+  transform: scale(1.13);
+}
+button:not(.garden):active:enabled {
+  transform: none;
+}
+button:not(.garden):active:enabled > svg {
+  transform: scale(0.9) translateY(1px);
+}
+button:is(.primary, .secondary):active:enabled {
+  translate: 0 2px;
+  box-shadow: 0 1px #0003;
+}
+button:is(.primary, .secondary) {
+  transition:
+    translate 0.1s,
+    box-shadow 0.1s,
+    background 0.15s;
+}
+.secondary:hover:enabled {
+  background: #4e476f;
+  color: white;
+}
+nav button.active {
+  box-shadow: inset 3px 0 var(--mint);
+}
+nav button:hover svg,
+.bar button:hover:enabled svg,
+header > button:hover svg {
+  scale: 1.09;
+  rotate: -6deg;
+}
+button > svg {
+  transition:
+    scale 0.18s,
+    rotate 0.18s;
+}
+[role="tooltip"] {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  font-size: 12px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  color: var(--text);
+  padding: 7px 11px;
+  max-width: 215px;
+  overflow-wrap: anywhere;
+  border-radius: 9px;
+  box-shadow: 0 6px 20px #08071e40;
+  animation: pop 0.16s both;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 3px;
+  }
+}
+.shade section,
+article,
+.welcome {
+  animation: pop 0.22s ease-out;
+}
+.hero {
+  box-shadow: 0 12px 36px #06032020;
+  border-color: #7764ac88;
+}
+.eyebrow {
+  color: #a4ffde;
+}
+.track div {
+  background: linear-gradient(90deg, var(--violet), var(--mint));
+}
+.guide b {
+  border-radius: 7px;
+}
+.guide .current {
+  background: linear-gradient(90deg, var(--wash), transparent);
+}
+.guide button {
+  padding: 7px 9px;
+  justify-content: flex-start;
+}
+.empty,
+.guide,
+.recent {
+  background: linear-gradient(125deg, var(--panel) 60%, var(--accent));
+}
+.empty > svg {
+  filter: drop-shadow(0 4px 12px #9b7bff33);
+}
+.vista {
+  border-radius: 24px;
+  mask-image: linear-gradient(black 85%, transparent);
+  box-shadow: 0 0 45px #8e66ff20;
+}
+.welcome .buttons button:last-child {
+  background: var(--accent);
+  padding: 12px 16px;
+}
+.welcome h2 {
+  margin-bottom: 3px;
+}
+article h2 {
+  position: sticky;
+  top: -30px;
+  padding: 16px 0;
+  background: var(--bg);
+  z-index: 1;
+}
+article {
+  padding-top: 14px;
+}
+.commit,
+.branch {
+  gap: 18px;
+  position: relative;
+  padding: 15px 8px;
+  border: 0;
+}
+.commit > svg,
+.branch > svg {
+  color: var(--violet);
+  background: var(--bg);
+  z-index: 0;
+  width: 22px;
+  height: 22px;
+}
+.commit:not(:last-child):after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: calc(50% + 11px);
+  height: calc(100% - 22px);
+  border-left: 2px solid var(--edge);
+}
+.commit small {
+  display: block;
+  margin-top: 5px;
+}
+.commit code {
+  color: var(--mint);
+}
+.branch {
+  border-bottom: 1px solid var(--line);
+}
+.package {
+  background: var(--bg);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.package p {
+  font-size: 14px;
+  margin: 12px 0 0;
+}
+.catalogue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.catalogue button {
+  font-size: 13px;
+  flex: none;
+}
+.catalogue b {
+  overflow-wrap: anywhere;
+}
+.catalogue .primary {
+  padding: 8px 10px;
+}
+.trail {
+  height: 0;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  margin-inline: 12px;
+}
+.walker {
+  position: absolute;
+  bottom: 0;
+  filter: drop-shadow(0 1px 2px #12093755);
+  animation: walk linear infinite;
+}
+.sprite {
+  overflow: hidden;
+  flex: none;
+}
+.sprite svg {
+  display: block;
+  height: 100%;
+  animation: stride infinite;
+}
+@keyframes stride {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes walk {
+  0% {
+    left: 0;
+    transform: scaleX(1);
+  }
+  47%,
+  49.99% {
+    left: calc(100% - 64px);
+    transform: scaleX(1);
+  }
+  50%,
+  53% {
+    left: calc(100% - 64px);
+    transform: scaleX(-1);
+  }
+  98%,
+  100% {
+    left: 0;
+    transform: scaleX(-1);
+  }
+}
+@media (max-width: 960px) {
+  header {
+    gap: 3px;
+  }
+  .caption {
+    display: block;
+    max-width: 22vw;
+  }
+}
+@media (max-width: 760px) {
+  .caption {
+    display: none;
+  }
+}
+.vista .scene canvas {
+  height: 140%;
+  top: -16%;
+}
+.vista .scene img {
+  left: 55%;
+  bottom: 16%;
+}
+.light .scene:before {
+  display: none;
+}
+.light .hero .scene:after {
+  background: linear-gradient(
+    90deg,
+    #172749 1%,
+    #193257ed 21%,
+    #20385ca6 43%,
+    transparent 67%
+  );
+}
+.light .quiet .horizon {
+  mask-image: linear-gradient(transparent, black 45%);
+}
+.light .hero {
+  border-color: #aac6e8;
+}
+.light .intro p {
+  color: #eff6ff;
+}
+@media (max-width: 710px) {
+  .light .hero .scene:after {
+    background: #13254bbd;
+  }
+}
