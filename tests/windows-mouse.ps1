@@ -36,7 +36,22 @@ function Hit([string]$name){
  [Pointer]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
  Start-Sleep -Milliseconds 500
 }
+Hit 'Minimize'
+Start-Sleep -Seconds 1
+$pattern = $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern)
+if ($pattern.Current.WindowVisualState -ne 'Minimized') { throw 'Window did not minimize' }
+$pattern.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Normal)
+[Pointer]::SetForegroundWindow($app.MainWindowHandle)
+Start-Sleep -Seconds 1
+Write-Host 'PASS minimize and restore'
 Hit 'Maximize or restore'
+Hit 'Plugins'
+Hit 'Remove'
+Hit 'Install plugin'
+Start-Sleep -Seconds 3
+$null=Locate 'Remove'
+Hit 'Close dialog'
+Write-Host 'PASS GitHub plugin reinstall'
 Hit 'Settings (Ctrl + ,)'
 Hit 'Reduce motion'
 Hit 'Close dialog'
