@@ -1,4 +1,10 @@
 # Changelog
+## 0.2.1 — Quiet mode
+- Add a distraction-free editor view with a local flower garden.
+- Reload clean documents and preserve conflicting edits in a separate copy.
+- Handle prototype-like filenames as plain text and keep project navigation behind open dialogs.
+- Clarify branch, history, empty folder and no-match states.
+
 ## 0.2.0 — Project hub and editor
 - English interface, pixel art, customizable title bar and guided first steps
 - Startup-only launcher and in-place progress for project operations

@@ -153,3 +153,53 @@ export function Scene() {
     </div>
   );
 }
+
+import { useState } from "react";
+const petals = [
+  "#ff9ea9",
+  "#ffe393",
+  "#b2abff",
+  "#99fbd6",
+  "#ffabdb",
+  "#ffe69c",
+  "#a0dfff",
+  "#fdc591",
+];
+export function Garden() {
+  const [count, set] = useState(Number(localStorage.flowers || 0));
+  function grow() {
+    const next = count >= 24 ? 1 : count + 1;
+    localStorage.flowers = String(next);
+    set(next);
+  }
+  return (
+    <button
+      className="garden"
+      onClick={grow}
+      title={count >= 24 ? "Start a fresh garden" : "Plant a flower"}
+      aria-label="Plant a flower"
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <svg
+          key={i}
+          style={{
+            left: 4 + ((i * 37) % 91) + "%",
+            bottom: 12 + ((i * 11) % 21) + "%",
+            color: petals[i % 8],
+            width: 12 + (i % 3) * 3 + "px",
+          }}
+          viewBox="0 0 9 12"
+          shapeRendering="crispEdges"
+        >
+          <path
+            fill="#71c99e"
+            d="M4 5h1v7H4zM1 7h2v1h1v2H2V9H1zm7 1H6v1H5v2h2v-1h1z"
+          />
+          <path fill="currentColor" d="M3 0h3v2h2v3H6v2H3V5H1V2h2z" />
+          <path fill="#fff5c3" d="M4 2h1v3H4zM3 3h3v1H3z" />
+        </svg>
+      ))}
+      <span>{count >= 24 ? "New garden" : "+ Plant a flower"}</span>
+    </button>
+  );
+}

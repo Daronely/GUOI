@@ -6,6 +6,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { check } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import {
+  Leaf,
   ArrowUp,
   BookOpen,
   Check,
@@ -40,7 +41,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/press-start-2p/latin.css";
 import "./style.css";
 import logo from "../assets/brand/dark.svg";
-import { Scene } from "./Scene";
+import { Scene, Garden } from "./Scene";
 const Editor = lazy(() => import("./Editor"));
 import { launch } from "./launch.ts";
 type Project = {
@@ -54,7 +55,7 @@ type Project = {
 };
 type Recent = { path: string; branch: string; time: number };
 type Entry = [string, boolean];
-type Doc = { path: string; raw: string; draft: string };
+type Doc = { path: string; raw: string; draft: string; revision?: number };
 const native = isTauri();
 const win = native ? getCurrentWindow() : null;
 const base = (path: string) => path.split(/[\\/]/).pop() || path;
@@ -71,9 +72,9 @@ const icons = [Files, GitPullRequest, GitCommitHorizontal, GitBranch];
 const steps = ["Open a project", "Create a file", "Save your first edit"];
 const hints = [
   "Open a folder or start a new project.",
-  "Click New file in the explorer. Try hello.md.",
-  "Write a line in your new file. Press Ctrl + S to save.",
-  "You did it! Open Changes to see your work in Git.",
+  "Choose New file in the explorer. Try hello.md.",
+  "Write a line, then click Save.",
+  "Your first edit is saved.",
 ];
 function recentList(): Recent[] {
   try {
@@ -81,6 +82,35 @@ function recentList(): Recent[] {
   } catch {
     return [];
   }
+}
+function changeLabel(code: string) {
+  if (code === "??") return "New";
+  if (code.includes("U") || ["AA", "DD"].includes(code)) return "Conflict";
+  const words: Record<string, string> = {
+    A: "Added",
+    M: "Edited",
+    D: "Deleted",
+    R: "Renamed",
+    C: "Copied",
+    T: "Type changed",
+  };
+  return [
+    code[0] !== " " && "Staged: " + (words[code[0]] || code[0]),
+    code[1] !== " " && (words[code[1]] || code[1]),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+function Still({ title, detail }: { title: string; detail: string }) {
+  return (
+    <section className="stillness">
+      <div className="vista">
+        <Scene />
+      </div>
+      <h3>{title}</h3>
+      <p>{detail}</p>
+    </section>
+  );
 }
 function App() {
   const [light, theme] = useState(localStorage.theme === "light"),
@@ -103,7 +133,14 @@ function App() {
     [patch, setPatch] = useState(""),
     [step, level] = useState(Number(localStorage.step || 0)),
     [limit, more] = useState(120);
+  const [quiet, calm] = useState(false);
+  const [outside, external] = useState(false);
   const dirty = doc !== undefined && doc.draft !== normal(doc.raw);
+  const focusMode = quiet && !!doc && page === 0;
+  useEffect(() => {
+    calm(false);
+    external(false);
+  }, [doc?.path, p?.path]);
   const allowed = async () =>
     !dirty ||
     (await window.confirm("Discard unsaved changes to " + doc?.path + "?"));
@@ -174,7 +211,11 @@ function App() {
     try {
       await fn();
     } catch (e) {
-      warn(String(e));
+      warn(
+        /already exists|file exists|os error (80|183)\b/i.test(String(e))
+          ? "That name is taken. Choose another name."
+          : String(e),
+      );
     } finally {
       lock.current = false;
       setBusy("");
@@ -247,8 +288,35 @@ function App() {
       }),
     );
   }
+  async function checkText() {
+    if (!doc) return;
+    let raw: string;
+    try {
+      raw = await disk<string>("read", doc.path);
+    } catch (e) {
+      external(true);
+      throw e;
+    }
+    if (raw === doc.raw) {
+      external(false);
+      return;
+    }
+    if (dirty) {
+      external(true);
+      return;
+    }
+    edit({
+      ...doc,
+      raw,
+      draft: normal(raw),
+      revision: (doc.revision || 0) + 1,
+    });
+    external(false);
+    tell("Updated from disk");
+  }
   function refresh() {
     void run("Refreshing", async () => {
+      await checkText();
       await browse(dir, false);
       await refreshGit();
     });
@@ -261,8 +329,27 @@ function App() {
       try {
         const entries = await disk<Entry[]>("list", dir);
         if (live && !lock.current) list(entries);
+        if (doc && live && !lock.current) {
+          const raw = await disk<string>("read", doc.path);
+          if (!live || lock.current) return;
+          if (raw === doc.raw) external(false);
+          else if (dirty) external(true);
+          else {
+            edit({
+              ...doc,
+              raw,
+              draft: normal(raw),
+              revision: (doc.revision || 0) + 1,
+            });
+            external(false);
+            tell("Updated from disk");
+          }
+        }
       } catch (e) {
-        if (live && !lock.current) warn(String(e));
+        if (live && !lock.current) {
+          if (doc) external(true);
+          warn(String(e));
+        }
       }
     };
     window.addEventListener("focus", focus);
@@ -270,7 +357,7 @@ function App() {
       live = false;
       window.removeEventListener("focus", focus);
     };
-  }, [p, dir, dialog, page]);
+  }, [p, dir, dialog, page, doc]);
   async function openFile(path: string) {
     if (doc?.path === path) {
       go(0);
@@ -284,6 +371,24 @@ function App() {
     });
   }
   async function create() {
+    if (dialog === "Keep a copy" && doc) {
+      await run("Saving a copy", async () => {
+        if (!name.trim() || /[\\/]/.test(name)) throw "Choose a file name.";
+        const parent = doc.path.split("/").slice(0, -1).join("/");
+        const path = join(parent, name);
+        const raw = doc.raw.includes("\r\n")
+          ? doc.draft.replaceAll("\n", "\r\n")
+          : doc.draft;
+        await disk("copy", path, raw);
+        edit({ path, raw, draft: doc.draft });
+        external(false);
+        show("");
+        await browse(parent);
+        tell("Saved a separate copy");
+        await refreshGit();
+      });
+      return;
+    }
     if (dialog === "New project") {
       void load("", "new");
       return;
@@ -311,7 +416,16 @@ function App() {
       const raw = doc.raw.includes("\r\n")
         ? doc.draft.replaceAll("\n", "\r\n")
         : doc.draft;
-      await disk("save", doc.path, raw, doc.raw);
+      try {
+        await disk("save", doc.path, raw, doc.raw);
+      } catch (e) {
+        if (String(e).includes("changed on disk")) {
+          external(true);
+          return;
+        }
+        throw e;
+      }
+      external(false);
       edit({ ...doc, raw });
       tell("Saved " + base(doc.path));
       advance(3);
@@ -338,6 +452,7 @@ function App() {
       }
       if (lock.current || boot) return;
       if (e.key === "Escape") {
+        if (!dialog && focusMode) calm(false);
         show("");
         warn("");
         return;
@@ -367,6 +482,18 @@ function App() {
   });
   const matches = (s: string) => s.toLowerCase().includes(query.toLowerCase());
   const entries = items?.filter(([n]) => matches(n)) || [];
+  const rows =
+    page === 1
+      ? p?.changes.map(([, f]) => f)
+      : page === 2
+        ? p?.history
+        : p?.branches;
+  const noHits = !!rows?.length && !rows.some(matches);
+  const clearFilter = (
+    <button className="link" onClick={() => filter("")}>
+      Clear filter
+    </button>
+  );
   const search = (
     <label className="search">
       <Search />
@@ -381,6 +508,11 @@ function App() {
           more(120);
         }}
       />
+      {query && (
+        <button title="Clear filter" onClick={() => filter("")}>
+          <X />
+        </button>
+      )}
     </label>
   );
   const alert = error && (
@@ -424,7 +556,7 @@ function App() {
         <button
           className="word"
           title="Go home"
-          disabled={!!boot || !!busy}
+          disabled={!!boot || !!busy || !!dialog}
           onClick={home}
         >
           <img src={logo} />
@@ -438,16 +570,16 @@ function App() {
           <>
             <button
               title="First steps"
-              disabled={!!busy}
+              disabled={!!busy || !!dialog}
               onClick={() => modal("First steps")}
             >
               <BookOpen />
             </button>
-            <button title="Switch theme" onClick={toggle}>
+            <button title="Switch theme" disabled={!!dialog} onClick={toggle}>
               {light ? <Moon /> : <Sun />}
             </button>
             <button
-              disabled={!!busy}
+              disabled={!!busy || !!dialog}
               title="Settings (Ctrl + ,)"
               onClick={() => modal("Settings")}
             >
@@ -471,6 +603,7 @@ function App() {
               <main>
                 <section className="hero">
                   <Scene />
+                  <Garden />
                   <div className="intro">
                     <div className="eyebrow">
                       <span /> LOCAL WORKSPACE
@@ -584,14 +717,16 @@ function App() {
                       ))}
                       <div className="hint">
                         <img src={logo} />
-                        {hints[step]}
+                        {step === 3
+                          ? "All three done. Plant a flower by the cabin."
+                          : hints[step]}
                       </div>
                     </div>
                   </section>
                 </div>
               </main>
             ) : (
-              <div className="workspace">
+              <div className={"workspace" + (focusMode ? " quiet" : "")}>
                 <nav>
                   <button title="Project hub" onClick={home}>
                     <House />
@@ -711,6 +846,19 @@ function App() {
                           )}
                           <i />
                           <button
+                            className="quietButton"
+                            aria-pressed={focusMode}
+                            title={
+                              focusMode
+                                ? "Show workspace"
+                                : "Hide panels and write"
+                            }
+                            onClick={() => calm(!quiet)}
+                          >
+                            <Leaf />
+                            {focusMode ? "Leave quiet mode" : "Quiet mode"}
+                          </button>
+                          <button
                             className="primary"
                             title="Save (Ctrl + S)"
                             disabled={!dirty}
@@ -728,9 +876,39 @@ function App() {
                             <X />
                           </button>
                         </div>
+                        {outside && (
+                          <div className="conflict" role="alert">
+                            This file changed outside GUOI. Your edits are still
+                            here.
+                            <button onClick={() => modal("Keep a copy")}>
+                              Keep a copy
+                            </button>
+                            <button
+                              onClick={async () => {
+                                if (await allowed())
+                                  void run("Reloading", async () => {
+                                    const raw = await disk<string>(
+                                      "read",
+                                      doc.path,
+                                    );
+                                    edit({
+                                      ...doc,
+                                      raw,
+                                      draft: normal(raw),
+                                      revision: (doc.revision || 0) + 1,
+                                    });
+                                    external(false);
+                                  });
+                              }}
+                            >
+                              Reload disk version
+                            </button>
+                          </div>
+                        )}
                         <Suspense fallback={<p>Loading editor…</p>}>
                           <Editor
-                            key={doc.path}
+                            quiet={focusMode}
+                            key={JSON.stringify([doc.path, doc.revision])}
                             path={doc.path}
                             value={doc.draft}
                             light={light}
@@ -740,16 +918,28 @@ function App() {
                             }
                           />
                         </Suspense>
+                        {focusMode && (
+                          <div className="horizon">
+                            <Scene />
+                            <Garden />
+                          </div>
+                        )}
                       </>
                     ) : (
                       <div className="welcome">
-                        <img src={logo} />
+                        <div className="vista">
+                          <Scene />
+                        </div>
                         <h2>
                           {items?.length
                             ? "Pick a file to edit"
                             : "Start with a file"}
                         </h2>
-                        <p>{hints[step]}</p>
+                        <p>
+                          {items?.length
+                            ? "Choose a file on the left, or make a new one."
+                            : "Give this folder its first page. Try a note called hello.md."}
+                        </p>
                         <div className="buttons">
                           <button
                             className="primary"
@@ -763,7 +953,6 @@ function App() {
                             New folder
                           </button>
                         </div>
-                        <small>Ctrl + N　New file　　 Ctrl + S　Save</small>
                       </div>
                     )}
                   </section>
@@ -787,10 +976,9 @@ function App() {
                       </button>
                     ) : page === 1 ? (
                       <>
-                        <p>
-                          Git status · first column: index · second: working
-                          tree · ?? new file
-                        </p>
+                        {p.changes.length > 0 && !noHits && (
+                          <p>Pick a change to explore it.</p>
+                        )}
                         {p.changes
                           .filter(([, f]) => matches(f))
                           .map(([s, f]) => (
@@ -816,11 +1004,18 @@ function App() {
                                     })
                               }
                             >
-                              <code>{s}</code>
+                              <span className="tag" title={s}>
+                                {changeLabel(s)}
+                              </span>
                               {f}
                             </button>
                           ))}
-                        {!p.changes.length && <p>Working tree clean.</p>}
+                        {!p.changes.length && (
+                          <Still
+                            title="All caught up"
+                            detail="No pending changes in this project."
+                          />
+                        )}
                       </>
                     ) : (
                       (page === 2 ? p.history : p.branches)
@@ -833,14 +1028,35 @@ function App() {
                               <GitBranch />
                             )}
                             <code>{s}</code>
+                            {page === 3 && s === p.branch && (
+                              <span className="tag">Current</span>
+                            )}
                           </div>
                         ))
                     )}
                     {p.repo &&
                       page > 1 &&
-                      !(page === 2 ? p.history : p.branches).length && (
-                        <p>No commits yet.</p>
-                      )}
+                      !(page === 2 ? p.history : p.branches).length &&
+                      (page === 2 ? (
+                        <Still
+                          title="No history yet"
+                          detail="Your first Git commit will appear here."
+                        />
+                      ) : (
+                        <Still
+                          title={p.branch}
+                          detail="Your starting branch. Git will list it after the first commit."
+                        />
+                      ))}
+                    {p.repo && noHits && (
+                      <>
+                        <Still
+                          title="No matches"
+                          detail="Try another search or clear the filter."
+                        />
+                        {clearFilter}
+                      </>
+                    )}
                   </article>
                 )}
               </div>
@@ -860,17 +1076,19 @@ function App() {
             )}
             {doc && (
               <small>
-                {doc.path.split(".").pop()?.toUpperCase()} · UTF-8 ·{" "}
-                {dirty ? "Unsaved" : "Saved"}
+                {base(doc.path).includes(".")
+                  ? doc.path.split(".").pop()?.slice(0, 12).toUpperCase()
+                  : "Text"}{" "}
+                · UTF-8 · {outside ? "Check file" : dirty ? "Unsaved" : "Saved"}
               </small>
             )}
             <i />
             <div role="status">{notice}</div>
-            {p && quest}
+            {p && !focusMode && quest}
             <button title="Shortcuts" onClick={() => modal("Shortcuts")}>
               <Keyboard />
             </button>
-            v0.2.0
+            v0.2.1
           </footer>
           {busy && (
             <div className="loading" role="status">
@@ -992,7 +1210,7 @@ function App() {
                     }}
                   >
                     <label>
-                      {dialog.slice(4)} name
+                      {dialog === "Keep a copy" ? "Copy" : dialog.slice(4)} name
                       <input
                         autoFocus
                         placeholder={
@@ -1009,13 +1227,24 @@ function App() {
                     <p>
                       {dialog === "New project"
                         ? "Choose a parent folder next. A new Git repository will be created inside it."
-                        : "In " + join(p?.path || "", dir)}
+                        : "In " +
+                          join(
+                            p?.path || "",
+                            dialog === "Keep a copy"
+                              ? doc?.path.split("/").slice(0, -1).join("/") ||
+                                  ""
+                              : dir,
+                          )}
                     </p>
                     <button
                       className="primary"
                       disabled={!name.trim() || !!busy}
                     >
-                      {dialog === "New project" ? "Choose location" : "Create"}
+                      {dialog === "New project"
+                        ? "Choose location"
+                        : dialog === "Keep a copy"
+                          ? "Save copy"
+                          : "Create"}
                     </button>
                   </form>
                 )}

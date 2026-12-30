@@ -1,4 +1,4 @@
-import CodeMirror from "@uiw/react-codemirror";
+import CodeMirror, { EditorView } from "@uiw/react-codemirror";
 import { javascript } from "@codemirror/lang-javascript";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
@@ -8,7 +8,7 @@ import { python } from "@codemirror/lang-python";
 import { rust } from "@codemirror/lang-rust";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { useEffect, useRef, useMemo } from "react";
-function language(file: string) {
+function language(file: string): [string, () => any] {
   const ext = file.split(".").pop()?.toLowerCase() || "";
   const langs: Record<string, [string, () => any]> = {
     ts: ["TypeScript", () => javascript({ typescript: true })],
@@ -22,7 +22,7 @@ function language(file: string) {
     rs: ["Rust", rust],
     md: ["Markdown", markdown],
   };
-  return langs[ext] || ["Plain text", () => []];
+  return Object.hasOwn(langs, ext) ? langs[ext] : ["Plain text", () => []];
 }
 export default function Editor({
   path,
@@ -30,18 +30,23 @@ export default function Editor({
   light,
   change,
   locked,
+  quiet,
 }: {
   path: string;
   value: string;
   light: boolean;
   change: (v: string) => void;
   locked: boolean;
+  quiet: boolean;
 }) {
   const view = useRef<{ focus: () => void } | null>(null);
   useEffect(() => {
     if (!locked) view.current?.focus();
-  }, [locked]);
-  const extensions = useMemo(() => [language(path)[1]()], [path]);
+  }, [locked, quiet]);
+  const extensions = useMemo(
+    () => [language(path)[1](), ...(quiet ? [EditorView.lineWrapping] : [])],
+    [path, quiet],
+  );
   return (
     <CodeMirror
       onCreateEditor={(v) => {

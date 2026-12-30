@@ -91,7 +91,7 @@ pub fn operate(
             fs::File::create_new(path).map_err(|e| e.to_string())?;
         }
         "folder" => fs::create_dir(path).map_err(|e| e.to_string())?,
-        "save" => {
+        "save" | "copy" => {
             let text = text.ok_or("Missing content.")?;
             if text.len() > LIMIT || text.contains('\0') {
                 return Err("Save a UTF-8 file under 2 MiB.".into());
@@ -100,6 +100,10 @@ pub fn operate(
                 .map_err(|e| e.to_string())?;
             tmp.write_all(text.as_bytes()).map_err(|e| e.to_string())?;
             tmp.as_file().sync_all().map_err(|e| e.to_string())?;
+            if op == "copy" {
+                tmp.persist_noclobber(path).map_err(|e| e.to_string())?;
+                return Ok(Value::Null);
+            }
             let permissions = fs::metadata(&path)
                 .map_err(|e| e.to_string())?
                 .permissions();
@@ -139,6 +143,18 @@ mod tests {
         };
         save().unwrap();
         assert!(save().is_err());
+        let copy = || {
+            operate(
+                dir.path(),
+                "copy",
+                "src/copy.ts",
+                Some("new draft".into()),
+                None,
+            )
+        };
+        copy().unwrap();
+        assert!(copy().is_err());
+        assert_eq!(run("read", "src/copy.ts").unwrap(), "new draft");
         assert_eq!(run("read", "src/index.ts").unwrap(), "let a=1;\r\n");
         for path in [
             "../test",

@@ -14,7 +14,13 @@ Download the x64 setup executable from [Releases](https://github.com/Daronely/GU
 
 ![Code editor with a TypeScript example](assets/screenshots/editor.png)
 
-## Version 0.2.0
+## Quiet mode
+
+Open a file, then click **Quiet mode** beside Save. Tool panels fold away and text wraps above a lakeside scene. Click the ground by the cabin to plant a flower. Your flowers stay on this device. Choose **Leave quiet mode** to bring the panels back. Reduce motion is available in Settings.
+
+![Writing beside the lake](assets/screenshots/quiet.png)
+
+## Version 0.2.1
 
 - English interface, custom draggable title bar, editable window name, light and dark themes, reduced motion and three local learning tasks.
 - Folder navigation, filtering, new files and directories, and a single-file CodeMirror editor with search, undo, line numbers and syntax highlighting.
@@ -31,7 +37,7 @@ Download the x64 setup executable from [Releases](https://github.com/Daronely/GU
 |Ctrl+,|Settings|
 |F5|Refresh folder and Git status|
 
-The editor reads UTF-8 text up to 2 MiB. Linked paths, binary files and Git metadata are excluded. Saving compares the original text with the current disk contents. If they differ, copy your work before reopening the file. Recent paths, preferences and lesson progress stay on this device.
+The editor reads UTF-8 text up to 2 MiB. Linked paths, binary files and Git metadata are excluded. Saving compares the original text with the current disk contents. If they differ, choose **Keep a copy** to save your draft under another name or **Reload disk version** to use the external edit. Refresh also updates clean documents. Recent paths, preferences and lesson progress stay on this device.
 
 Staging, commits, merge operations, remote sync and collaboration remain on the [roadmap](docs/vision.md).
 

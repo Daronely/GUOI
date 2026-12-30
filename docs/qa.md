@@ -9,3 +9,9 @@ Use a disposable directory. Keep one instance of GUOI open at a time.
 5. Open a binary file and a text file larger than 2 MiB. Confirm the editor reports each problem and leaves the current document alone.
 6. Check the layout at 100%, 125%, 150% and 200% display scaling. Verify that the editor scrolls and the header controls remain reachable.
 7. From an older installed version, test the signed stable release on a clean VM. Verify the installed version after relaunch. Never publish a modified package as a live update.
+
+## 0.2.1 regression checks
+
+The Windows pointer script in tests/windows-mouse.ps1 requires a fresh interactive Windows Actions runner with GUOI installed in the current account. It locates controls by their accessible names, moves the Windows cursor and sends left button events. SendKeys enters text and the temporary path only. Expect the test repository under RUNNER_TEMP/Meadow.
+
+Also verify that a filter without matches has a reset button, navigation stays disabled behind modal forms, and that saving a separate copy after an outside edit preserves both versions. Verify the garden after reloading. The editor must keep its document and unsaved state when quiet mode changes.
