@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.3.0 — Companions
+## 0.3.1 — Companions
+- First public build of the 0.3 series. The 0.3.0 build was not distributed.
+- Rotate the update signing key and require signed version metadata. Existing installations need one manual upgrade.
 - Introduce the GitHub plugin catalogue and the removable Pets companion.
 - Refresh the title bar, logo, window transitions, history timeline, scrollbars and tooltips.
 - Retry slow release checks and explain verification and installation failures separately.

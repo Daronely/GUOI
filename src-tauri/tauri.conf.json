@@ -1,6 +1,6 @@
 {
   "productName": "GUOI",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "identifier": "com.daronely.guoi",
   "build": {
     "beforeBuildCommand": "npm run build",
@@ -57,7 +57,8 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY2NjNEMTc3RkI1NUU4OEMKUldTTTZGWDdkOUZqWmd5eEo4bnRiQnNDZWo5aW1EUWE2d2ZmV3kvSGUrdGhhb3J6Y0RmWkJLU0cK",
+      "requireSignedVersion": true,
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEYzNzk5RUNENzY0N0YyNzEKUldSeDhrZDJ6WjU1OC9sNkVldHlvT0xtV2RWek9FV2ZlS2VWak5wVVZ0amdGQ1Y1QmY4LzlPL08K",
       "endpoints": [
         "https://github.com/Daronely/GUOI/releases/latest/download/latest.json"
       ],

@@ -6,6 +6,8 @@ Open a local project, write code and inspect Git changes in one Windows workspac
 
 ## Start here
 
+**Upgrading from 0.2.1 or earlier?** Save your work, close GUOI and run the [latest Windows installer](https://github.com/Daronely/GUOI/releases/latest) once. Version 0.3.1 uses a new update signing key. Earlier clients will reject its signature. Future signed updates use the new key automatically.
+
 Download the x64 setup executable from [Releases](https://github.com/Daronely/GUOI/releases). Use Windows 10 or 11 with WebView2 and Git for Windows. The installer uses the current Windows account. Updater signatures protect in-app downloads. The installer does not carry a Microsoft Authenticode publisher signature.
 
 1. Select **Open project** to choose a trusted folder, or **New project** to initialize a fresh Git repository under a parent folder.
@@ -28,7 +30,7 @@ We’d love to see what you make. The [plugin guide](plugins/README.md) includes
 
 ![Companion manager](assets/screenshots/plugins.png)
 
-## Version 0.3.0
+## Version 0.3.1
 
 - A new pixel mascot, a history timeline, themed tooltips and a softer window transition. Reduce motion keeps companions still.
 - Retry failed startup checks or use **Settings → Check for updates** after saving your work.
