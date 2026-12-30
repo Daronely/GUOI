@@ -1,0 +1,3 @@
+# Design
+Deep navy and porcelain surfaces, cyan focus, amber work, mint success and coral error. Vazirmatn for prose, monospace LTR for identifiers. Use 4/8/12/16/24/32 spacing and thin rounded vector strokes. Reference 1440×900, 56 top, 240 navigation, optional 296 details, 40 footer. Collapse details first. Keep native frame for Windows Snap, keyboard and resize.
+Loading satellites converge on the core, then the header takes over. Rest breathes. Errors stop motion. Honor system and local reduced motion. Later transitions require confirmed events: commit emits a node, branch forks, merge joins, push advances toward remote, peers connect after handshake. Target 60 fps.

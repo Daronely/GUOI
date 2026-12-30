@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { launch } from "../src/launch.ts";
+for (const mode of [
+  "offline",
+  "current",
+  "invalid signature",
+  "install failure",
+  "update",
+]) {
+  test(mode, async () => {
+    const events = [],
+      progress = [];
+    const query = async (opts) => {
+      assert.equal(opts.timeout, 6000);
+      if (mode === "offline") throw Error();
+      if (mode === "current") return null;
+      return {
+        version: "0.2.0",
+        download: async (send, opts) => {
+          assert.ok(opts.timeout > 0);
+          events.push("download");
+          send({ event: "Started", data: { contentLength: 8 } });
+          send({ event: "Progress", data: { chunkLength: 4 } });
+          if (mode === "invalid signature") throw Error();
+        },
+        install: async () => {
+          events.push("install");
+          if (mode === "install failure") throw Error();
+        },
+      };
+    };
+    const msg = await launch(
+      query,
+      (_, p) => {
+        if (p != null) progress.push(p);
+      },
+      async () => events.push("restart"),
+    );
+    assert.equal(Boolean(msg), !["current", "update"].includes(mode));
+    assert.deepEqual(
+      events,
+      mode === "update"
+        ? ["download", "install", "restart"]
+        : mode === "install failure"
+          ? ["download", "install"]
+          : mode === "invalid signature"
+            ? ["download"]
+            : [],
+    );
+    if (events.length) assert.deepEqual(progress, [50]);
+  });
+}
