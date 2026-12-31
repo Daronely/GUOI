@@ -1648,7 +1648,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.45.23
+              v1.45.24
             </footer>
             {busy && (
               <div className="loading" role="status">
@@ -1704,6 +1704,14 @@ function App() {
                     ) ? (
                     <Palette
                       initial={dialog}
+                      openTerminal={solo ? () => {
+                        show("");
+                        calm(false);
+                        dock(true);
+                        requestAnimationFrame(() => {
+                          document.querySelector<HTMLTextAreaElement>(".docked .xterm textarea")?.focus();
+                        });
+                      } : undefined}
                       root={p?.path || ""}
                       desk={desk}
                       close={show}

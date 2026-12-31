@@ -1,6 +1,6 @@
 {
   "name": "guoi",
-  "version": "1.45.23",
+  "version": "1.45.24",
   "description": "GUOI • Visual Git workspace for Windows",
   "scripts": {
     "bump": "node scripts/bump.mjs",

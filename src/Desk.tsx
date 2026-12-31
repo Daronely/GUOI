@@ -185,6 +185,7 @@ export function Palette({
   python,
   event,
   initial,
+  openTerminal,
 }: {
   root: string;
   desk: ReturnType<typeof useDesk>;
@@ -197,6 +198,7 @@ export function Palette({
   python: boolean;
   event: (s: string) => void;
   initial: string;
+  openTerminal?: () => void;
 }) {
   const { doc, edit, tabs } = desk;
   const [mode, choose] = useState(initial),
@@ -230,6 +232,7 @@ export function Palette({
     results([]);
     source(undefined);
     if (["Plugins", "Settings", "Tool setup"].includes(c)) return close(c);
+    if (c === "Terminal" && openTerminal) return openTerminal();
     if (c === "Auto save") {
       localStorage.autoSave = desk.auto ? "no" : "yes";
       desk.autosave(!desk.auto);
