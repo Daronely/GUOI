@@ -529,7 +529,11 @@ export function Palette({
                 {path}
               </button>
               {s[1] !== " " && (
-                <button onClick={() => execute("stage", { path, old })}>
+                <button
+                  onClick={() =>
+                    execute("stage", { path, old, move: s === " R" })
+                  }
+                >
                   Stage
                 </button>
               )}

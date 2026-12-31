@@ -35,3 +35,26 @@ with tempfile.TemporaryDirectory() as folder:
         assert 'path' in call('complete',path='last.py',text='import os\nos.pa',position={'line':1,'character':5})
         print('PASS Jedi completion')
     print('PASS Git, shell and path checks')
+
+# Push and pull only to a disposable bare repository on this computer.
+with tempfile.TemporaryDirectory() as folder:
+    base=Path(folder).resolve()
+    root=base/'desk'
+    root.mkdir()
+    git('init','--bare','-b','main',str(base/'remote.git'))
+    git('init','-b','main')
+    git('config','user.email','test@example.org')
+    git('config','user.name','Test')
+    git('remote','add','origin',str(base/'remote.git'))
+    (root/'x.md').write_text('first')
+    call('stage',path='x.md')
+    call('commit',value='start')
+    git('push','-u','origin','main')
+    (root/'x.md').rename(root/'second.md')
+    call('stage',path='second.md',old='x.md',move=True)
+    call('commit',value='rename')
+    call('push')
+    call('fetch')
+    call('pull')
+    assert 'rename' in call('graph')
+    print('PASS local push, fetch, pull and stage move')

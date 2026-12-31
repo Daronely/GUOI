@@ -1,9 +1,9 @@
+import { Settings as Preferences, Guide } from "./Preferences";
 import { Pin } from "lucide-react";
 import { listen } from "@tauri-apps/api/event";
 import { Home, Chat, Labs, useChat, useEngines } from "./Suite";
 import {
   FlaskConical,
-  BookMarked,
   Play,
   Grid2x2,
   CodeXml,
@@ -13,7 +13,7 @@ import "@fontsource-variable/vazirmatn";
 import "@fontsource-variable/manrope";
 import { installed, Plugins, Walkers } from "./Plugins";
 import { zoom, depart, minimize, useRestore, Tooltips } from "./WindowEffects";
-import { Puzzle, Download } from "lucide-react";
+import { Puzzle } from "lucide-react";
 import { useMemo, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -1606,129 +1606,25 @@ function App() {
                   ) : dialog === "Plugins" ? (
                     <Plugins pets={pets} change={setPets} />
                   ) : dialog === "Settings" ? (
-                    <>
-                      <button
-                        className="newFile"
-                        onClick={() => {
-                          show("");
-                          stage("edit");
-                        }}
-                      >
-                        <img width={24} src={logo} />
-                        Edit character
-                      </button>
-                      <label>
-                        Window name
-                        <input
-                          maxLength={20}
-                          value={title}
-                          onChange={(e) => {
-                            rename(e.target.value);
-                            localStorage.title = e.target.value;
-                          }}
-                        />
-                      </label>
-                      <label>
-                        Light theme
-                        <input
-                          type="checkbox"
-                          checked={light}
-                          onChange={toggle}
-                        />
-                      </label>
-                      <label>
-                        Reduce motion
-                        <input
-                          type="checkbox"
-                          checked={reduce}
-                          onChange={() => {
-                            localStorage.motion = reduce ? "on" : "off";
-                            motion(!reduce);
-                          }}
-                        />
-                      </label>
-                      {native && (
-                        <>
-                          <label>
-                            Start with Windows
-                            <input
-                              type="checkbox"
-                              checked={!!startup}
-                              disabled={startup === undefined}
-                              onChange={async (e) => {
-                                const enabled = e.currentTarget.checked;
-                                setStartup(undefined);
-                                try {
-                                  setStartup(
-                                    await invoke<boolean>("startup", {
-                                      enabled,
-                                    }),
-                                  );
-                                } catch (err) {
-                                  setStartup(!enabled);
-                                  warn(String(err));
-                                }
-                              }}
-                            />
-                          </label>
-                          <label>
-                            Close to system tray
-                            <input
-                              type="checkbox"
-                              checked={toTray}
-                              onChange={() => {
-                                localStorage.closeToTray = toTray
-                                  ? "no"
-                                  : "yes";
-                                setTray(!toTray);
-                              }}
-                            />
-                          </label>
-                        </>
-                      )}
-                      {hub && (
-                        <button onClick={() => show("Plugins")}>
-                          <Puzzle />
-                          Plugins
-                        </button>
-                      )}
-                      {native && (
-                        <button
-                          className="centerAction"
-                          disabled={anyDirty}
-                          onClick={() => update(true)}
-                        >
-                          <Download />
-                          {anyDirty
-                            ? "Save your draft before updating"
-                            : "Check for updates"}
-                        </button>
-                      )}
-                      <button
-                        className="centerAction"
-                        onClick={() => show("Shortcuts")}
-                      >
-                        <Keyboard />
-                        Keyboard shortcuts
-                      </button>
-                      <div className="aboutGuoi">
-                        <img src={logo} width={44} alt="" />
-                        <div>
-                          <b>GUOI · by Daronely</b>
-                          <p>
-                            A quiet place for local projects, playful companions
-                            and Persian voice experiments.
-                          </p>
-                        </div>
-                        <button
-                          aria-label="About GUOI on GitHub"
-                          data-tip="GUOI on GitHub"
-                          onClick={() => void invoke("github")}
-                        >
-                          <ExternalLink />
-                        </button>
-                      </div>
-                    </>
+                    <Preferences
+                      logo={logo}
+                      show={show}
+                      stage={stage}
+                      title={title}
+                      rename={rename}
+                      light={light}
+                      toggle={toggle}
+                      reduce={reduce}
+                      motion={motion}
+                      native={native}
+                      startup={startup}
+                      setStartup={setStartup}
+                      warn={warn}
+                      toTray={toTray}
+                      setTray={setTray}
+                      anyDirty={anyDirty}
+                      update={update}
+                    />
                   ) : dialog === "Shortcuts" ? (
                     [
                       "Ctrl + O     Open project",
@@ -1743,86 +1639,27 @@ function App() {
                   ) : dialog === "Diff" ? (
                     <Patch text={patch} />
                   ) : dialog === "First steps" ? (
-                    <div className="book">
-                      <div className="bookHero">
-                        <Scene />
-                        <strong>GUOI field guide</strong>
-                        <p>
-                          Project Hub for making things. Labs for voices and
-                          local AI.
-                        </p>
-                      </div>
-                      <button
-                        className="newFile"
-                        onClick={() => {
-                          show("");
-                          stage("tour");
-                        }}
-                      >
-                        Replay tour
-                      </button>
-                      {steps.map((s, i) => (
-                        <div className="chapter" key={s}>
-                          {[<FolderOpen />, <FilePlus2 />, <Save />][i]}
-                          <h3>
-                            {step > i ? "✓ " : i + 1 + ". "}
-                            {s}
-                          </h3>
-                          <p>{hints[i]}</p>
-                        </div>
-                      ))}
-                      <button
-                        className="primary"
-                        onClick={() => {
-                          show("");
-                          move("hub");
-                          if (!p) void load();
-                          else if (!doc) modal("New file");
-                          else go(0);
-                        }}
-                      >
-                        {!p
+                    <Guide
+                      steps={steps}
+                      hints={hints}
+                      step={step}
+                      show={show}
+                      stage={stage}
+                      label={
+                        !p
                           ? "Open project"
                           : doc
                             ? "Back to editor"
-                            : "New file"}
-                      </button>
-                      <h3>Your workspace</h3>
-                      <p>
-                        Save writes directly to your local folder. A Git commit
-                        records a snapshot separately. Changes, History and
-                        Branches help you review your work before sharing it.
-                      </p>
-                      <h3>Plugins &amp; updates</h3>
-                      <p>
-                        Use the puzzle button to install optional packages from
-                        GitHub. They stay on this device until removed. Use
-                        Update to fetch a new package. The launcher checks
-                        signed app releases separately at startup.
-                      </p>
-                      <h3>License · © Daronely</h3>
-                      <p>
-                        Official GUOI builds of Project Hub are licensed for
-                        personal evaluation. Redistribution, sublicensing and
-                        relicensing of the code or binaries require separate
-                        permission. Third-party components retain their own
-                        licenses.
-                      </p>
-                      <h3>
-                        <BookMarked /> About GUOI
-                      </h3>
-                      <p>
-                        By Daronely · A personal desktop for projects,
-                        experiments and a little company. Open My character to
-                        chat. Review each proposed file before you create it.
-                      </p>
-                      <button
-                        className="newFile"
-                        onClick={() => void invoke("github")}
-                      >
-                        <ExternalLink /> GitHub · Daronely/GUOI
-                      </button>
-                    </div>
+                            : "New file"
+                      }
+                      resume={() => {
+                        show("");
+                        move("hub");
+                        if (!p) void load();
+                        else if (!doc) modal("New file");
+                        else go(0);
+                      }}
+                    />
                   ) : (
                     <form
                       onSubmit={(e) => {

@@ -52,3 +52,5 @@ Install packages from the GitHub catalogue. No package is included with the exec
 Walkers can add an optional actions object with sit, look, scratch, lick, stand and roll frame arrays. Match the dimensions and palette of the walking animation. See Pets 1.1.0. Omit actions when building a simple walker.
 
 For an editor theme, copy prism/plugin.json and change the ID, metadata and languages. The highlight kind uses six hex colors for keywords, strings, numbers, tags and functions, properties, and types. Bracket pairs cycle through that same palette. Test with Python and HTML before submitting.
+
+Open the puzzle button on any screen. A walker can appear anywhere, Prism colors the editor and a runner enables Run for its language. The reserved runner IDs are python, native-c, java and dotnet. These packages contain metadata and no executable code. New adapters require a reviewed native change.

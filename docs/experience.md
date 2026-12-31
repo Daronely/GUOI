@@ -62,3 +62,7 @@ Previously the player still said Audio ready after an edit, even though it held 
 ## 1.0.4 · Playback
 
 A simulated WAV produced two play events from a single Read aloud click after a round trip through Home. Playback now starts only for fresh results on the visible AI tab. The same test registered one play after navigation and two only after manual replay. The Models tab pauses the player.
+
+## Starlight clearing
+
+The previous landing and project pages felt almost identical. A separate swing scene and a persistent Labs shortcut made it easier to tell where I was. Isolating Models let me return to the Persian draft without hunting for it. The library needs scrolling, so I kept the modal heading visible. The second editor can be narrow at minimum window size. Select its tab to work at full width.

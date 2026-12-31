@@ -1,12 +1,23 @@
 <div align="center">
   <img src="assets/brand/dark.svg" width="82" alt="GUOI pixel companion">
   <h1>GUOI</h1>
-  <p>A quiet place for local projects, with a little company.</p>
-  <p><strong><a href="https://github.com/Daronely/GUOI/releases/latest">Download for Windows x64</a></strong> · <a href="#start-here">Quick start</a> · <a href="#labs">Labs</a> · <a href="plugins/README.md">Build a plugin</a> · <a href="CHANGELOG.md">Changelog</a></p>
-  <img src="assets/screenshots/home.png" alt="GUOI home at dusk with Project Hub, Labs and My character">
+  <p>Write a file, make a commit, grow a garden. A quiet desktop for Windows.</p>
+  <p><strong><a href="https://github.com/Daronely/GUOI/releases/latest">Download for Windows x64</a></strong> · <a href="#start-here">Quick start</a> · <a href="#virtual-machines">Virtual machines</a> · <a href="#labs">Labs</a> · <a href="plugins/README.md">Build a plugin</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <img src="assets/screenshots/home.png" alt="Starlight clearing with a swing and four places to visit">
 </div>
 
-Open a folder, edit code and inspect Git changes on Windows. When you need a break, plant a flower, meet Miso or hear a Persian paragraph read aloud on your computer.
+[![Windows](https://github.com/Daronely/GUOI/actions/workflows/windows-check.yml/badge.svg)](https://github.com/Daronely/GUOI/actions/workflows/windows-check.yml) [![Guest boot](https://github.com/Daronely/GUOI/actions/workflows/machine.yml/badge.svg)](https://github.com/Daronely/GUOI/actions/workflows/machine.yml)
+
+**GUOI** puts a small world around your work. Write your first Markdown page in Project Hub and watch it change as you type. Save it and a flower grows in that project's garden.
+
+| Where to go | Try this |
+| --- | --- |
+| [Project Hub](#project-hub) | Open two files, compare a change with HEAD or save a snapshot in Git. |
+| [Labs](#labs) | Listen to a Persian paragraph with Gooya or Amir. |
+| [VM](#virtual-machines) | Boot FreeDOS from a floppy image and restore a clean disk. |
+| [My character](#make-it-yours) | Design a companion, then chat locally or connect a provider. |
+
+[What changed](CHANGELOG.md) · [Report a problem](https://github.com/Daronely/GUOI/issues) · [Make a plugin](plugins/README.md)
 
 ## Start here
 
@@ -16,7 +27,10 @@ Run the [latest installer](https://github.com/Daronely/GUOI/releases/latest) for
 
 1. Open **Project Hub**. Select **Open project** to choose a trusted folder, or **New project** to initialize a fresh Git repository under a parent folder.
 2. Press **Ctrl+N** inside the project. Name your file `hello.md` and select **Create**.
-3. Type a line and press **Ctrl+S**. Open **Changes** to see what Git sees. A new untracked file has the status `??`.
+3. Type `# My first garden` and press **Ctrl+S**. Press **Ctrl+Shift+P**, then select **Live preview**.
+4. Open **Changes → Git tools**, stage the file, enter a message and choose **commit**. Git needs a configured name and email.
+
+> **If an upgrade stops after downloading** — Save your edits. Quit every GUOI process from the tray, then run the official installer from Releases. On the next launch, verify the version in the footer. A failed installation can also reflect Windows security policy or insufficient disk space. Keep signature checks enabled.
 
 <details>
 <summary>Upgrading from 0.2.1 or earlier</summary>
@@ -31,7 +45,23 @@ Run the [latest installer](https://github.com/Daronely/GUOI/releases/latest) for
 
 ## Project Hub
 
-Browse folders and filter files. Inspect diffs, branches, the last known upstream counts and up to 80 recent commits. Open the repository root to see all its folders.
+**Ctrl+Shift+P** opens Commands inside Project Hub. The same menu is available from the command icon in the sidebar.
+
+| Command | What it does |
+| --- | --- |
+| Split editor | Open two files first. Edit both panes and select a tab to make it the primary save target. |
+| Live preview | Render Markdown or static HTML beside the draft. Embedded scripts are blocked. |
+| Search project | Find literal text in files on disk. Review the file list before replacing. Unsaved tabs are skipped during replacement. |
+| Auto save | Optionally save the active document after a 1.5-second pause. |
+| Local history | Restore one of the last 15 saved revisions into the editor as a draft. |
+| Compare HEAD / Merge edits | Compare text side by side, edit a merge result or choose sides for conflict markers. Review the draft before saving. |
+| Git | Stage, unstage, commit, branch, switch, fetch, fast-forward pull, push, inspect a text graph or stash and apply changes. Remote credentials stay with Git. |
+| Clone GitHub | Enter `owner/repository` and choose a parent directory. |
+| Terminal | Run an explicit command in a fresh shell at the project root. There is a 150-second timeout and no interactive stdin. |
+
+<table><tr><td width="50%"><img src="assets/screenshots/preview.png" alt="Markdown preview beside a draft"><br><b>Write and preview</b></td><td width="50%"><img src="assets/screenshots/merge.png" alt="Editable conflict review"><br><b>Reconcile changes</b></td></tr></table>
+
+Some tools download a private [CPython 3.12 runtime](https://github.com/astral-sh/python-build-standalone) on first use. GUOI checks the archive digest and keeps the runtime in local app data. Only open trusted projects. Git hooks, terminal commands and Run execute with your Windows account permissions.
 
 Select **Quiet mode** beside Save to hide the panels. Tap the garden to plant a flower. Hold until the ring fills to clear it. Choose **Leave quiet mode** to bring the panels back.
 
@@ -48,22 +78,32 @@ Select **Quiet mode** beside Save to hide the panels. Tap the garden to plant a 
 |Ctrl+,|Settings|
 |F5|Refresh folder and Git status|
 
-The editor reads UTF-8 text up to 2 MiB. Linked paths, binary files and Git metadata are excluded. Saving compares the original text with the current disk contents. If they differ, choose **Keep a copy** to save your draft under another name or **Reload disk version** to use the external edit. Refresh also updates clean documents. Recent paths, preferences and lesson progress stay on this device.
+The editor reads UTF-8 and BOM-marked UTF-16 text up to 16 MiB. Linked paths, binary files and Git metadata are excluded. Saving compares the original text with the current disk contents. If they differ, choose **Keep a copy** to save your draft under another name or **Reload disk version** to use the external edit. Refresh also updates clean documents. Recent paths, preferences and lesson progress stay on this device.
 
-Staging, commits, merge operations, remote sync and collaboration remain on the [roadmap](docs/vision.md).
+Reopen the project to restore tabs and unsaved drafts. Session data and file history are stored locally in WebView2 IndexedDB and may include sensitive text. Clearing app data removes them. Keep separate backups.
 
 </details>
 
 <details>
 <summary>Run Python, C, C++, Java or C#</summary>
 
-**Run** saves pending edits first and stops if saving fails or conflicts. It executes the file without a second prompt on your computer with your permissions. Only run code you trust. Install Python 3.12 for the launcher, GCC/G++ for C/C++, a JDK with source-file support for Java, or .NET 10 for C# file-based apps. The output pane shows up to 64 KiB with a 30-second limit per command. There is no interactive stdin. Install Prism for parser-based syntax diagnostics, local symbol and keyword suggestions, colors and bracket pairs. Compiler and runtime errors appear in Output.
+**Run** saves pending edits first and stops if saving fails or conflicts. It executes the file without a second prompt on your computer with your permissions. Only run code you trust. Enable **Python**, **C and C++**, **Java** or **C#** in Plugins. Python uses the managed runtime. Use **Install Python LSP** in Commands to add Jedi, then press **Ctrl+Space**. For the other languages install GCC/G++ for C/C++, a JDK with source-file support for Java, or .NET 10 for C# file-based apps. The output pane shows up to 64 KiB with a 30-second limit per command. There is no interactive stdin. Install Prism for parser-based syntax diagnostics, local symbol and keyword suggestions, colors and bracket pairs. Compiler and runtime errors appear in Output.
 
 </details>
 
+## Virtual machines
+
+Install [QEMU for Windows](https://www.qemu.org/download/#windows) in Program Files or add it to PATH. Open **VM → Check QEMU**. Supply your own licensed boot image. [FreeDOS](https://www.freedos.org/download/) is a small first guest.
+
+1. Pick a name, monitor color, memory, CPU count and disk size. Choose **Create disk**.
+2. Attach an ISO or floppy image and start the machine. The guest runs in a separate QEMU window using x86 software emulation. Networking and host shares are disabled.
+3. Shut down the guest, eject installation media and name a **Snapshot**. Use **List** to restore a disk. Restoration overwrites subsequent disk changes. Running memory is excluded.
+
+<table><tr><td width="55%"><img src="assets/screenshots/vm.png" alt="GUOI virtual hardware controls"></td><td><img src="assets/screenshots/freedos.png" alt="Actual FreeDOS boot on the Windows test runner"></td></tr></table>
+
 ## Labs
 
-1. Install Python 3.12 x64 on PATH with pip and venv.
+1. Allow the initial download from GitHub, Hugging Face and PyPI. GUOI prepares Python automatically.
 2. Open **Labs → Models**. Choose Gooya or Amir for Persian speech, or Qwen for local chat. You can retry interrupted downloads.
 3. Select **Use** beside a voice to return to the reader. Type Persian text and choose **Read aloud**. The draft stays in memory as you move between screens.
 
@@ -76,7 +116,7 @@ Local models are optional. Allow at least 3 GB of free space for all engines.
 <details>
 <summary>Model sources, downloads and licenses</summary>
 
-Use Python 3.12 x64 on PATH with pip and venv. The models are optional. The first install downloads weights and an isolated runtime under the current user's local GUOI data folder. Allow at least 3 GB of free space for all engines. The installer checks the downloaded weights and llama.cpp archive against SHA-256 values in [runtime.py](src-tauri/src/runtime.py). Local inference works without a cloud key.
+The models are optional. The first install downloads weights and an isolated runtime under the current user's local GUOI data folder. Allow at least 3 GB of free space for all engines. The installer checks the downloaded weights and llama.cpp archive against SHA-256 values in [runtime.py](src-tauri/src/runtime.py). Local inference works without a cloud key.
 
 | Option | Source | Use |
 |---|---|---|
@@ -97,7 +137,7 @@ The [PersianML community](https://t.me/PersianML) links to [PersianML models](ht
 
 ## Make it yours
 
-Choose a name, colors and outfit in **My character**. The portrait appears on the running window and in the system tray. The installer and pinned shortcut keep the product logo.
+Choose a name, colors, movement and outfit in **My character**. The portrait appears on the running window and in the system tray. The installer and pinned shortcut keep the product logo.
 
 Use the blue pin to keep GUOI above other windows. Open **Settings** for light mode, reduced motion, Windows startup and close to tray. Select the book to replay the tour.
 
@@ -105,19 +145,21 @@ Use the blue pin to keep GUOI above other windows. Open **Settings** for light m
 <tr><td width="50%"><img src="assets/screenshots/maker.png" alt="Character studio"><br><strong>Character studio</strong></td><td width="50%"><img src="assets/screenshots/plugins.png" alt="Plugin library"><br><strong>Plugin library</strong></td></tr>
 </table>
 
+### Memory Lane
+
+Open the flower in a project to see its garden and activity journal. Start a 25-minute focus session, mix synthetic rain, forest and café sounds, or turn on optional badges. Miso reacts to a run or a commit when Pets is active. Turn off **Reduce motion** to see the animated poses.
+
+<img src="assets/screenshots/memory.png" alt="The project garden, focus timer and ambient mixer" width="760">
+
 ## Build a plugin with us
 
-Open **Plugins** in Project Hub. Install **Pets** to meet Miso and tap the cat for a heart. Try **Prism** for syntax and bracket colors. Both are optional. You can change their settings, check for updates, disable them or remove them. Installed packages work offline.
+Open **Plugins** from the shared header. Install **Pets** to meet Miso and tap the cat for a heart. Try **Prism** for syntax and bracket colors. Both are optional. You can change their settings, check for updates, disable them or remove them. Installed packages work offline.
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
-## Version 1.0.4
+## Version 1.37.19 · Starlight clearing
 
-Returning to Labs keeps the last preview available without replaying it. Opening Models pauses playback.
-
-Editing the draft or changing the voice clears outdated audio. Late speech results can no longer replace the current preview.
-
-Choosing Use in Models opens the Persian reader with your selected voice and keeps the current draft.
+See the [release checklist](docs/qa.md) for what was tested on Windows, in a browser and with actual guest media.
 
 [Version history](history.json) · [Release notes](CHANGELOG.md) · [Roadmap](docs/vision.md)
 
@@ -145,6 +187,9 @@ flowchart LR
  UI -->|Tauri IPC| Rust
  Rust --> Files[Local filesystem]
  Rust --> Git[Git CLI]
+ Rust --> Python[Managed Python]
+ Python --> QEMU
+ Python --> Voice[Local models]
  UI -->|On first edit| Editor[CodeMirror]
 ```
 

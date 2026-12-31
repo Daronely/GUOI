@@ -72,7 +72,7 @@ def operate(root,d):
             if Path(rel).drive or Path(rel).is_absolute() or '..' in Path(rel).parts or '.git' in [x.casefold() for x in Path(rel).parts] or not (root/rel).resolve().is_relative_to(root):raise ValueError('Invalid project path')
         if op=='complete':return language(root,path,d)
         if op=='compare':return git('show','HEAD:'+(d.get('old') or path))
-        if op=='stage':return git('add','-A','--',*paths[:1])
+        if op=='stage':return git('add','-A','--',*(paths if d.get('move') else paths[:1]))
         return git('reset','-q','--',*paths)
     if op in ('switch','branch'):
         if value.startswith('-') or not value:raise ValueError('Enter a branch name')

@@ -104,10 +104,17 @@ async fn disk(
 async fn patch(path: String, file: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let root = Path::new(&path);
-        let (_, _, old) = git::changes(root)?
+        let (status, _, old) = git::changes(root)?
             .into_iter()
             .find(|(s, f, _)| f == &file && s != "??")
             .ok_or("New files have no previous revision.")?;
+        if status == " R" {
+            if let Some(source) = &old {
+                return Ok(format!(
+                    "WORKTREE\nsimilarity index 100%\nrename from {source}\nrename to {file}"
+                ));
+            }
+        }
         let diff = |cached: bool| {
             let mut args = vec!["diff", "-M", "--no-ext-diff", "--no-textconv"];
             if cached {

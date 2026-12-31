@@ -1,0 +1,249 @@
+import { invoke } from "@tauri-apps/api/core";
+import {
+  BookMarked,
+  Download,
+  Keyboard,
+  Puzzle,
+  ExternalLink,
+  FolderOpen,
+  FilePlus2,
+  Save,
+} from "lucide-react";
+import { Scene } from "./Scene";
+export function Settings({
+  logo,
+  show,
+  stage,
+  title,
+  rename,
+  light,
+  toggle,
+  reduce,
+  motion,
+  native,
+  startup,
+  setStartup,
+  warn,
+  toTray,
+  setTray,
+  anyDirty,
+  update,
+}: {
+  logo: string;
+  show: (s: string) => void;
+  stage: (s: string) => void;
+  title: string;
+  rename: (s: string) => void;
+  light: boolean;
+  toggle: () => void;
+  reduce: boolean;
+  motion: (s: boolean) => void;
+  native: boolean;
+  startup: boolean | undefined;
+  setStartup: (s: boolean | undefined) => void;
+  warn: (s: string) => void;
+  toTray: boolean;
+  setTray: (v: boolean) => void;
+  anyDirty: boolean;
+  update: (v: boolean) => void;
+}) {
+  return (
+    <>
+      <button
+        className="newFile"
+        onClick={() => {
+          show("");
+          stage("edit");
+        }}
+      >
+        <img width={24} src={logo} />
+        Edit character
+      </button>
+      <label>
+        Window name
+        <input
+          maxLength={20}
+          value={title}
+          onChange={(e) => {
+            rename(e.target.value);
+            localStorage.title = e.target.value;
+          }}
+        />
+      </label>
+      <label>
+        Light theme
+        <input type="checkbox" checked={light} onChange={toggle} />
+      </label>
+      <label>
+        Reduce motion
+        <input
+          type="checkbox"
+          checked={reduce}
+          onChange={() => {
+            localStorage.motion = reduce ? "on" : "off";
+            motion(!reduce);
+          }}
+        />
+      </label>
+      {native && (
+        <>
+          <label>
+            Start with Windows
+            <input
+              type="checkbox"
+              checked={!!startup}
+              disabled={startup === undefined}
+              onChange={async (e) => {
+                const enabled = e.currentTarget.checked;
+                setStartup(undefined);
+                try {
+                  setStartup(
+                    await invoke<boolean>("startup", {
+                      enabled,
+                    }),
+                  );
+                } catch (err) {
+                  setStartup(!enabled);
+                  warn(String(err));
+                }
+              }}
+            />
+          </label>
+          <label>
+            Close to system tray
+            <input
+              type="checkbox"
+              checked={toTray}
+              onChange={() => {
+                localStorage.closeToTray = toTray ? "no" : "yes";
+                setTray(!toTray);
+              }}
+            />
+          </label>
+        </>
+      )}
+      {
+        <button onClick={() => show("Plugins")}>
+          <Puzzle />
+          Plugins
+        </button>
+      }
+      {native && (
+        <button
+          className="centerAction"
+          disabled={anyDirty}
+          onClick={() => update(true)}
+        >
+          <Download />
+          {anyDirty ? "Save your draft before updating" : "Check for updates"}
+        </button>
+      )}
+      <button className="centerAction" onClick={() => show("Shortcuts")}>
+        <Keyboard />
+        Keyboard shortcuts
+      </button>
+      <div className="aboutGuoi">
+        <img src={logo} width={44} alt="" />
+        <div>
+          <b>GUOI · by Daronely</b>
+          <p>
+            A quiet place for local projects, playful companions and Persian
+            voice experiments.
+          </p>
+        </div>
+        <button
+          aria-label="About GUOI on GitHub"
+          data-tip="GUOI on GitHub"
+          onClick={() => void invoke("github")}
+        >
+          <ExternalLink />
+        </button>
+      </div>
+    </>
+  );
+}
+export function Guide({
+  steps,
+  hints,
+  step,
+  show,
+  stage,
+  label,
+  resume,
+}: {
+  steps: string[];
+  hints: string[];
+  step: number;
+  show: (s: string) => void;
+  stage: (s: string) => void;
+  label: string;
+  resume: () => void;
+}) {
+  return (
+    <div className="book">
+      <div className="bookHero">
+        <Scene />
+        <strong>GUOI field guide</strong>
+        <p>
+          Project Hub for making things. Labs for voices and local AI. VM for a
+          separate virtual computer.
+        </p>
+      </div>
+      <button
+        className="newFile"
+        onClick={() => {
+          show("");
+          stage("tour");
+        }}
+      >
+        Replay tour
+      </button>
+      {steps.map((s, i) => (
+        <div className="chapter" key={s}>
+          {[<FolderOpen />, <FilePlus2 />, <Save />][i]}
+          <h3>
+            {step > i ? "✓ " : i + 1 + ". "}
+            {s}
+          </h3>
+          <p>{hints[i]}</p>
+        </div>
+      ))}
+      <button className="primary" onClick={resume}>
+        {label}
+      </button>
+      <h3>Your workspace</h3>
+      <p>
+        Save writes directly to your local folder. A Git commit records a
+        snapshot separately. Changes, History and Branches help you review work
+        before sharing it. Press Ctrl+Shift+P to search, compare, restore drafts
+        and run Git tools. Only run trusted commands. The flower opens Memory
+        Lane.
+      </p>
+      <h3>Plugins &amp; updates</h3>
+      <p>
+        Enable the matching language runner before using Run. Use the puzzle
+        button to install optional packages from GitHub. They stay on this
+        device until removed. Use Update to fetch a new package. The launcher
+        checks signed app releases separately at startup.
+      </p>
+      <h3>License · © Daronely</h3>
+      <p>
+        Official GUOI builds of Project Hub are licensed for personal
+        evaluation. Redistribution, sublicensing and relicensing of the code or
+        binaries require separate permission. Third-party components retain
+        their own licenses.
+      </p>
+      <h3>
+        <BookMarked /> About GUOI
+      </h3>
+      <p>
+        By Daronely · A personal desktop for projects, experiments and a little
+        company. Open My character to chat. Review each proposed file before you
+        create it.
+      </p>
+      <button className="newFile" onClick={() => void invoke("github")}>
+        <ExternalLink /> GitHub · Daronely/GUOI
+      </button>
+    </div>
+  );
+}

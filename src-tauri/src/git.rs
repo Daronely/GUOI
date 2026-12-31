@@ -59,7 +59,7 @@ pub fn changes(root: &Path) -> Result<Vec<(String, String, Option<String>)>, Str
         ],
     )?;
     let mut records = raw.split_terminator('\0');
-    let mut list = Vec::new();
+    let mut list: Vec<(String, String, Option<String>)> = Vec::new();
     while let Some(row) = records.next() {
         if row.len() < 4 {
             continue;
@@ -70,6 +70,56 @@ pub fn changes(root: &Path) -> Result<Vec<(String, String, Option<String>)>, Str
             None
         };
         list.push((row[..2].into(), row[3..].into(), old));
+    }
+    // Porcelain omits moves performed outside Git until staged. Pair only
+    // unambiguous, byte-identical regular files. Never alter the index.
+    if list.iter().any(|x| x.0 == " D") && list.iter().any(|x| x.0 == "??") {
+        use std::collections::HashMap;
+        let mut gone = HashMap::<String, Vec<String>>::new();
+        for entry in read(root, &["ls-files", "--stage", "-z"])?.split_terminator('\0')
+        {
+            if let Some((meta, name)) = entry.split_once('\t') {
+                let fields: Vec<_> = meta.split_whitespace().collect();
+                if fields.len() == 3
+                    && fields[0].starts_with("100")
+                    && fields[2] == "0"
+                    && list.iter().any(|x| x.0 == " D" && x.1 == name)
+                {
+                    gone.entry(fields[1].to_string())
+                        .or_default()
+                        .push(name.to_string());
+                }
+            }
+        }
+        let files: Vec<_> = list
+            .iter()
+            .filter(|x| x.0 == "??" && crate::files::resolve(root, &x.1).is_ok_and(|p| p.is_file()))
+            .map(|x| x.1.as_str())
+            .collect();
+        let mut found = HashMap::<String, Vec<String>>::new();
+        for group in files.chunks(12) {
+            let mut args = vec!["hash-object", "--no-filters", "--"];
+            args.extend_from_slice(group);
+            if let Ok(hashes) = read(root, &args) {
+                for (name, hash) in group.iter().zip(hashes.lines()) {
+                    found
+                        .entry(hash.to_string())
+                        .or_default()
+                        .push(name.to_string());
+                }
+            }
+        }
+        for (hash, old) in gone {
+            if let Some(new) = found.get(&hash) {
+                if old.len() == 1 && new.len() == 1 {
+                    list.retain(|x| x.1 != old[0]);
+                    if let Some(x) = list.iter_mut().find(|x| x.1 == new[0]) {
+                        x.0 = " R".into();
+                        x.2 = Some(old[0].clone());
+                    }
+                }
+            }
+        }
     }
     Ok(list)
 }
@@ -106,6 +156,12 @@ mod tests {
         .unwrap();
         read(&p, &["mv", "گوی a.txt", "new.txt"]).unwrap();
         assert_eq!(changes(&p).unwrap()[0].2.as_deref(), Some("گوی a.txt"));
+        read(&p, &["reset", "--hard", "HEAD"]).unwrap();
+        std::fs::rename(p.join("گوی a.txt"), p.join("manual.txt")).unwrap();
+        assert_eq!(
+            changes(&p).unwrap(),
+            vec![(" R".into(), "manual.txt".into(), Some("گوی a.txt".into()))]
+        );
         std::fs::remove_dir_all(p).unwrap();
     }
 }

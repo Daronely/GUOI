@@ -261,3 +261,22 @@ Write-Host 'PASS close to tray and Windows show'
 Hit 'Close'
 if (!$app.WaitForExit(5500)) {throw 'Close failed'}
 Write-Host 'PASS exit'
+if ($env:GUOI_AI -eq 'yes') {
+  $app=Start-Process "$env:LOCALAPPDATA\GUOI\guoi.exe" -PassThru
+  Start-Sleep -Seconds 7
+  $app.Refresh()
+  $window=[System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+  [Pointer]::SetForegroundWindow($app.MainWindowHandle)
+  $null=Locate 'GUOI home'
+  $small=[Pointer]::SendMessageW($app.MainWindowHandle,127,[UIntPtr]::Zero,[IntPtr]::Zero)
+  $big=[Pointer]::SendMessageW($app.MainWindowHandle,127,[UIntPtr]1,[IntPtr]::Zero)
+  if ($small -eq [IntPtr]::Zero -or $small -ne $big) {throw 'Icon handles not restored'}
+  Capture 'reopened'
+  Hit 'Project Hub'
+  Hit 'Meadow'
+  $null=Locate 'Close file'
+  Capture 'restored'
+  Write-Host 'PASS second launch with matching icon handles and restored editor'
+  Hit 'Close'
+  if (!$app.WaitForExit(5500)) {throw 'Final exit failed'}
+}

@@ -6,7 +6,7 @@ Use a disposable directory. Keep one instance of GUOI open at a time.
 2. Create a project. While Git runs, keep the current screen visible. Create a folder and enter it. Make a file named hello.md. Try creating it again. The original should remain intact.
 3. Enter text, save with Ctrl+S and reopen. Check the file in another editor. Add a file outside GUOI and return to GUOI. The new file should appear. A filter without matches should show a different message from an empty directory.
 4. Change the same file in two programs. Save outside GUOI first. GUOI must report a conflict and keep its buffer. Cancel the discard prompt on both file close and window close. Confirm the buffer survives.
-5. Open a binary file and a text file larger than 2 MiB. Confirm the editor reports each problem and leaves the current document alone.
+5. Open a binary file and a text file larger than 16 MiB. Confirm the editor reports each problem and leaves the current document alone.
 6. Check the layout at 100%, 125%, 150% and 200% display scaling. Verify that the editor scrolls and the header controls remain reachable.
 7. From an older installed version, test the signed stable release on a clean VM. Verify the installed version after relaunch. Never publish a modified package as a live update.
 
@@ -37,3 +37,12 @@ Start Vite with `npm run dev`. With Playwright for Python and Chromium installed
 The same test installs the repository copy of Pets through simulated IPC, pauses patrol and advances the animation clock. Check that the cat approaches and leaves the pointer even without mouse movement. Turn on reduced motion and check that the curious pose clears.
 
 For the voice controls, use the fixtures in tests/interface.py for both installed voices and a delayed response. Check that Models → Use opens the reader without losing text. Changing either input should remove the old preview. Returning to Labs should leave the player stopped, with manual playback available. On Windows, repeat with real model weights and verify audio output.
+
+## 1.37.19
+
+- Before changes, 19 Node checks and the Labs and gaze browser harness passed on 1.0.4. The Windows update manifest and installer signature matched. The reported installation failure was not reproduced on the original PC.
+- The [FreeDOS test](https://github.com/Daronely/GUOI/actions/runs/52984124037) created a disk, booted official media with QEMU on Windows and restored an offline snapshot. This exercises the backend. Other guest systems were not tested.
+- The [managed runtime test](https://github.com/Daronely/GUOI/actions/runs/52986335006) downloaded the pinned Python archive on Windows, rendered Gooya and Amir speech, queried Qwen and checked Jedi, Git and console commands. Repeat with python tests/workspace.py --lsp after installing jedi-language-server 0.45.1. Remote sync uses a temporary local bare repository.
+- Browser checks used a simulated Tauri bridge and disposable real files. Checked the tour in light and dark, 840×540 and 1300×820 layouts, Persian input, plugin installation, split Markdown editing, sandboxed preview, project search, session recovery after reload, command execution and saving a hand-merged external edit. This does not simulate power loss.
+- Check the installed package separately. On restart, verify both Windows icon handles match and confirm the saved design visually. The pinned shortcut and installer keep the GUOI product icon.
+- [Windows candidate](https://github.com/Daronely/GUOI/actions/runs/52986462716) passed native Rust checks and pointer input with the managed Python runner. A subsequent local pass tested unstaged identical renames and the extracted preferences view. Browser checks also exercised autosave, local history restore, project replacement, stage and unstage, focus start and disk conflict resolution with a verified saved result.
