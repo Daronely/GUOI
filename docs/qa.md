@@ -46,3 +46,13 @@ For the voice controls, use the fixtures in tests/interface.py for both installe
 - Browser checks used a simulated Tauri bridge and disposable real files. Checked the tour in light and dark, 840×540 and 1300×820 layouts, Persian input, plugin installation, split Markdown editing, sandboxed preview, project search, session recovery after reload, command execution and saving a hand-merged external edit. This does not simulate power loss.
 - Check the installed package separately. On restart, verify both Windows icon handles match and confirm the saved design visually. The pinned shortcut and installer keep the GUOI product icon.
 - [Windows candidate](https://github.com/Daronely/GUOI/actions/runs/52986462716) passed native Rust checks and pointer input with the managed Python runner. A subsequent local pass tested unstaged identical renames and the extracted preferences view. Browser checks also exercised autosave, local history restore, project replacement, stage and unstage, focus start and disk conflict resolution with a verified saved result.
+
+### Public package checks
+
+The [stable Windows release](https://github.com/Daronely/GUOI/releases/tag/v1.37.19) passed 6 Rust and 19 Node tests. The public manifest matched the installer. Its signature verified and altered input was rejected. SHA-256 was `bbc98826f1bc6f86990e5a6264e77bfba06c17b97cbb0058959b5b7c8f27c2f9`.
+
+The [clean install](https://github.com/Daronely/GUOI/actions/runs/52988030024) passed the Windows pointer walk, in-app Gooya synthesis, Qwen chat and second launch with the same character design, matching icon handles and restored document tab. The [upgrade check](https://github.com/Daronely/GUOI/actions/runs/52988397552) started the original 1.0.4 launcher, observed the executable change to 1.37.19 and detected a new GUOI process. This cannot rule out device-specific installation failures. The same run passed all five language examples and Git transfer with a temporary local bare repository. The first C# run on a different machine exceeded 30 seconds. The successful retry used .NET 10 with SDK background traffic reduced.
+
+A separate Rust harness checked that a 336,157-byte patch retained its final sentinel line. The browser pass also confirmed a stationary garden label, short Space tap, hold-to-clear and global walker visibility.
+
+The [final runner test](https://github.com/Daronely/GUOI/actions/runs/52988603601) passed Python, C, C++, Java and C# on a fresh Windows host with default NuGet behavior after querying `dotnet --info`. The per-command limit remains 30 seconds.
