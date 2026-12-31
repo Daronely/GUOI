@@ -209,7 +209,7 @@ export function useIcon(win: AppWindow | null, url: string) {
     let stale = false;
     const img = new Image();
     img.src = url;
-    void img
+    const apply=()=>void img
       .decode()
       .then(async () => {
         const c = document.createElement("canvas");
@@ -235,7 +235,9 @@ export function useIcon(win: AppWindow | null, url: string) {
         }
       })
       .catch(() => console.warn("Window icon unavailable"));
+    apply();const retry=setTimeout(apply,1700);window.addEventListener("focus",apply)
     return () => {
+      clearTimeout(retry);window.removeEventListener("focus",apply)
       stale = true;
     };
   }, [win, url]);

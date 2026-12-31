@@ -1,0 +1,12 @@
+{
+  "id": "java",
+  "name": "Java",
+  "description": "Run source files with a local JDK 11+.",
+  "kind": "runner",
+  "api": 1,
+  "icon": "code",
+  "version": "1.0.0",
+  "palette": [
+    "#bbadff"
+  ]
+}

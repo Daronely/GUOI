@@ -15,17 +15,17 @@ def check_labs(page):
     voice = page.get_by_label("Voice", exact=True)
     draft = "سلام، این پیش‌نویس من است."
     reader.fill(draft)
-    voice.select_option("speak")
+    voice.click(); button("Amir").click()
     for destination, back in [("Models", "AI"), ("GUOI home", "Labs")]:
         button(destination).first.click()
         button(back).first.click()
         assert reader.input_value() == draft
-        assert voice.input_value() == "speak"
-    voice.select_option("gooya")
+        assert voice.inner_text().strip() == "Amir"
+    voice.click(); button("Gooya").click()
     button("Models").click()
     page.locator(".model").filter(has_text="Amir").get_by_role("button", name="Use").click()
     assert reader.is_visible(), "Use left the Persian reader hidden"
-    assert reader.input_value() == draft and voice.input_value() == "speak"
+    assert reader.input_value() == draft and voice.inner_text().strip() == "Amir"
     page.evaluate("window.starts = 0;document.addEventListener('play', () => window.starts++, true)")
     button("Read aloud").click()
     player = page.locator("audio")
@@ -43,7 +43,7 @@ def check_labs(page):
     assert not player.count(), "Old audio is still marked ready for edited text"
     button("Read aloud").click()
     player.wait_for()
-    voice.select_option("gooya")
+    voice.click(); button("Gooya").click()
     assert not player.count(), "Old audio remains after switching voices"
     page.evaluate("window.delaySpeech = true")
     button("Read aloud").click()
@@ -90,6 +90,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={"width": 1300, "height": 820})
     page.set_default_timeout(30000)
     page.add_init_script("""
+        localStorage.motion="on";
         window.isTauri = true;
         window.__TAURI_EVENT_PLUGIN_INTERNALS__ = {unregisterListener(){}};
         window.__TAURI_INTERNALS__ = {

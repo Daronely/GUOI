@@ -30,7 +30,7 @@ fn python(
     progress: Option<tauri::AppHandle>,
 ) -> Result<String, String> {
     let mut child = hidden(if cfg!(windows) {
-        "python.exe"
+        RUNTIME.get().map(String::as_str).unwrap_or("python.exe")
     } else {
         "python3"
     })
@@ -65,7 +65,7 @@ fn python(
         let reason = String::from_utf8_lossy(&out.stderr);
         return Err(
             if reason.contains("pip") && reason.contains("CalledProcessError") {
-                "Speech dependencies failed. Check Python 3.12 x64 and access to PyPI, then retry."
+                "Speech dependencies failed. Check access to pypi.org and files.pythonhosted.org, then retry."
             } else if reason.contains("No space left") {
                 "Free disk space and try again."
             } else if reason.contains("URLError")
@@ -105,7 +105,7 @@ pub async fn engine(
     if op == "status" {
         let installed = |files: &[&str]| files.iter().all(|f| root.join(f).is_file());
         let voice = installed(&[if cfg!(windows) {
-            "voice/Scripts/python.exe"
+            "voice312/Scripts/python.exe"
         } else {
             "voice/bin/python"
         }]);
@@ -121,6 +121,7 @@ pub async fn engine(
     ) {
         return Err("Unknown model".into());
     }
+    prepare(&app).await?;
     let install = op.starts_with("install");
     tauri::async_runtime::spawn_blocking(move||python(include_str!("runtime.py"),json!({"root":root,"op":op,"text":text,"messages":messages,"gooya":include_str!("gooya.py"),"progress":install}),install.then_some(app))).await.map_err(|e|e.to_string())?
 }
@@ -190,6 +191,7 @@ fn execute(root: &Path, rel: &str) -> Result<String, String> {
 }
 #[tauri::command]
 pub async fn run_file(
+    app: tauri::AppHandle,
     active: tauri::State<'_, crate::Active>,
     relative: String,
 ) -> Result<String, String> {
@@ -198,6 +200,7 @@ pub async fn run_file(
         .unwrap()
         .clone()
         .ok_or("Open a project first.")?;
+    prepare(&app).await?;
     tauri::async_runtime::spawn_blocking(move || execute(&root, &relative))
         .await
         .map_err(|e| e.to_string())?
@@ -230,4 +233,76 @@ pub async fn taskbar_x() -> Option<i32> {
     .await
     .ok()
     .flatten()
+}
+
+static RUNTIME: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+async fn prepare(app: &tauri::AppHandle) -> Result<(), String> {
+    use sha2::{Digest, Sha256};
+    if !cfg!(windows) || RUNTIME.get().is_some() {
+        return Ok(());
+    }
+    let base = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+    let dest = base.join("cpython31216");
+    let exe = dest.join("python.exe");
+    if !exe.exists() {
+        let _=app.emit("engine-progress",json!({"stage":"Preparing private Python 3.12","file":"22 MB","done":0,"total":0,"speed":0}));
+        let data=reqwest::Client::new().get("https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz").timeout(Duration::from_secs(180)).send().await.and_then(|r|r.error_for_status()).map_err(|e|format!("Python download failed: {e}"))?.bytes().await.map_err(|e|e.to_string())?;
+        if format!("{:x}", Sha256::digest(&data))
+            != "51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da"
+        {
+            return Err("Python archive verification failed".into());
+        }
+        std::fs::create_dir_all(&base).map_err(|e| e.to_string())?;
+        let tmp = tempfile::tempdir_in(base).map_err(|e| e.to_string())?;
+        let archive = tmp.path().join("python.tgz");
+        std::fs::write(&archive, data).map_err(|e| e.to_string())?;
+        let status = hidden("tar.exe")
+            .arg("-xzf")
+            .arg(archive)
+            .arg("-C")
+            .arg(tmp.path())
+            .status()
+            .map_err(|e| e.to_string())?;
+        if !status.success() {
+            return Err("Unable to unpack Python. Check disk space.".into());
+        }
+        if let Err(e) = std::fs::rename(tmp.path().join("python"), dest) {
+            if !exe.exists() {
+                return Err(e.to_string());
+            }
+        }
+    }
+    let _ = RUNTIME.set(exe.to_string_lossy().into_owned());
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn utility(
+    app: tauri::AppHandle,
+    active: tauri::State<'_, crate::Active>,
+    kind: String,
+    args: Value,
+) -> Result<Value, String> {
+    let root = active.lock().unwrap().clone();
+    let storage = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+    let script = match kind.as_str() {
+        "vm" => include_str!("vm.py"),
+        "workspace" => include_str!("workspace.py"),
+        _ => return Err("Unknown tool".into()),
+    };
+    prepare(&app).await?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let output = python(
+            script,
+            json!({"storage":storage,"root":root,"args":args}),
+            None,
+        )?;
+        let data: Value = serde_json::from_str(&output).map_err(|e| e.to_string())?;
+        if let Some(error) = data["error"].as_str() {
+            return Err(error.into());
+        }
+        Ok(data["result"].clone())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }

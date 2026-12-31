@@ -56,7 +56,7 @@ import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/press-start-2p/latin.css";
 import "./style.css";
-import "./suite.css";
+import "./suite.css";import "@fontsource-variable/baloo-bhaijaan-2";import "./new.css";import {Machines} from "./Machines";
 import { Face, Welcome, portrait, saved, useIcon } from "./Welcome";
 import { Scene, Garden, Daylight } from "./Scene";
 const Editor = lazy(() => import("./Editor"));
@@ -65,7 +65,7 @@ type Project = {
   path: string;
   repo: boolean;
   branch: string;
-  changes: [string, string][];
+  changes: [string,string,string?][];
   branches: string[];
   history: string[];
   tracking: string;
@@ -73,6 +73,7 @@ type Project = {
 type Recent = { path: string; branch: string; time: number };
 type Entry = [string, boolean];
 type Doc = { path: string; raw: string; draft: string; revision?: number };
+import {version as appVersion} from "../package.json";
 const native = isTauri();
 const win = native ? getCurrentWindow() : null;
 const base = (path: string) => path.split(/[\\/]/).pop() || path;
@@ -152,7 +153,7 @@ function App() {
   useRestore(win);
   const [pinned, pin] = useState(false),
     [startup, setStartup] = useState<boolean>(),
-    [toTray, setTray] = useState(localStorage.closeToTray === "yes");
+    [toTray, setTray] = useState(localStorage.closeToTray !== "no");
   const quitting = useRef(false),
     trayAction = useRef((action: string) => {});
   const [route, move] = useState("home"),
@@ -174,7 +175,7 @@ function App() {
   const activePlugins = useMemo(() => pets.filter((x) => !x.disabled), [pets]);
   const [updateError, reportUpdate] = useState("");
   const [light, theme] = useState(localStorage.theme === "light"),
-    [reduce, motion] = useState(localStorage.motion === "off"),
+    [reduce, motion] = useState(localStorage.motion !== "on"),
     [title, rename] = useState(localStorage.title || "GUOI");
   const [boot, start] = useState("Starting GUOI"),
     [pct, progress] = useState<number>(),
@@ -210,7 +211,7 @@ function App() {
   pending.current = dirty;
   const label =
     (title.trim() || "GUOI") +
-    (hub ? "  /  Project Hub" : route === "labs" ? "  /  Labs" : "") +
+    (hub ? "  /  Project Hub" : route === "labs" ? "  /  Labs" : route==="vm"?"  /  VM":"") +
     (hub && p ? "  /  " + base(p.path) : "");
   useEffect(() => {
     document.title = label;
@@ -226,6 +227,10 @@ function App() {
       warn("Finish the current model operation before updating.");
       return;
     }
+    if(!manual&&localStorage.installingFrom===appVersion){
+       reportUpdate("The previous installer did not finish. Close other GUOI windows, check Windows Security and retry manually.");start("");return
+    }
+    delete localStorage.installingFrom
     lock.current = true;
     reportUpdate("");
     show("");
@@ -233,6 +238,7 @@ function App() {
     const msg = await launch(
       check,
       (s, n) => {
+        if(s.startsWith("Installing "))localStorage.installingFrom=appVersion;
         if (manual) setBusy(s + (n == null ? "" : " " + n + "%"));
         else start(s);
         progress(n);
@@ -263,7 +269,7 @@ function App() {
     const sub = listen<string>("tray-action", ({ payload }) =>
       trayAction.current(payload),
     );
-    void invoke<boolean>("startup", { enabled: null })
+    void invoke<boolean>("startup", { enabled:localStorage.hasStartup?null:true }).then(v=>{localStorage.hasStartup="1";return v})
       .then(setStartup)
       .catch(() => {});
     return () => {
@@ -276,7 +282,7 @@ function App() {
     const remove = win!.onCloseRequested(async (ev) => {
       const quit = quitting.current;
       quitting.current = false;
-      if (!quit && localStorage.closeToTray === "yes") {
+      if (!quit && localStorage.closeToTray !== "no") {
         ev.preventDefault();
         await depart();
         try {
@@ -531,6 +537,8 @@ function App() {
   }
   function save(execute = false) {
     if (!doc || (!dirty && !execute)) return;
+    const runner=({py:"python",java:"java",c:"native-c",cpp:"native-c",cc:"native-c",cs:"dotnet"} as Record<string,string>)[doc.path.split(".").pop()!.toLowerCase()]
+    if(execute&&!activePlugins.some(x=>x.kind==="runner"&&x.id===runner)){modal("Plugins");tell("Install and enable "+runner+" to run this file.");return}
     void run(dirty ? "Saving file" : "Running", async () => {
       if (dirty) {
         const raw = doc.raw.includes("\r\n")
@@ -704,7 +712,7 @@ function App() {
                 <Maximize2 />
               </button>
               <button
-                aria-pressed={pinned}
+                className={pinned?"pinned":""} aria-pressed={pinned}
                 aria-label="Always on top"
                 data-tip={pinned ? "Unpin window" : "Always on top"}
                 onClick={async () => {
@@ -819,6 +827,7 @@ function App() {
                 >
                   <Grid2x2 />
                 </button>
+                {hub&&<button aria-label="Labs" data-tip="Labs" onClick={()=>visit("labs")}><FlaskConical/></button>}
                 {hub ? (
                   <>
                     <button
@@ -897,7 +906,7 @@ function App() {
               </nav>
               {!hub ? (
                 <div className="hubScroll">
-                  {route === "labs" ? (
+                  {route==="vm"?<Machines/>:route === "labs" ? (
                     <Labs state={models} chat={() => modal("My character")} />
                   ) : (
                     <Home
@@ -1259,7 +1268,7 @@ function App() {
                           {focusMode && (
                             <div className="horizon">
                               <Scene />
-                              <Garden />
+                              <Garden key={p.path} plot={"plot:"+p.path}/>
                             </div>
                           )}
                         </>
@@ -1323,7 +1332,7 @@ function App() {
                           )}
                           {p.changes
                             .filter(([, f]) => matches(f))
-                            .map(([s, f]) => (
+                            .map(([s, f, old]) => (
                               <button
                                 className="row"
                                 key={f}
@@ -1349,7 +1358,7 @@ function App() {
                                 <span className="tag" data-tip={s}>
                                   {changeLabel(s)}
                                 </span>
-                                {f}
+                                {old?old+" → ":""}{f}
                               </button>
                             ))}
                           {!p.changes.length && (
@@ -1421,7 +1430,7 @@ function App() {
                 </div>
               )}
             </div>
-            {hub && <Walkers reduce={reduce} pets={activePlugins} />}
+            <Walkers reduce={reduce} pets={activePlugins} />
             <footer inert={!!dialog || !!busy || !!setup}>
               {hub && p?.branch ? (
                 <>
@@ -1607,14 +1616,14 @@ function App() {
                         </button>
                       )}
                       {native && (
-                        <button disabled={dirty} onClick={() => update(true)}>
+                        <button className="centerAction" disabled={dirty} onClick={() => update(true)}>
                           <Download />
                           {dirty
                             ? "Save your draft before updating"
                             : "Check for updates"}
                         </button>
                       )}
-                      <button onClick={() => show("Shortcuts")}>
+                      <button className="centerAction" onClick={() => show("Shortcuts")}>
                         <Keyboard />
                         Keyboard shortcuts
                       </button>

@@ -14,7 +14,7 @@ struct Project {
     path: String,
     repo: bool,
     branch: String,
-    changes: Vec<(String, String)>,
+    changes: Vec<(String, String, Option<String>)>,
     history: Vec<String>,
     branches: Vec<String>,
     tracking: String,
@@ -104,34 +104,26 @@ async fn disk(
 async fn patch(path: String, file: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let root = Path::new(&path);
-        if !git::changes(root)?
-            .iter()
-            .any(|(s, f)| f == &file && s != "??")
-        {
-            return Err("New files have no previous revision.".into());
-        }
-        if fs::metadata(root.join(&file)).is_ok_and(|m| m.len() > 2_000_000) {
-            return Err("File too large for preview.".into());
-        }
-        let a = read(
-            root,
-            &[
-                "diff",
-                "--no-ext-diff",
-                "--no-textconv",
-                "--cached",
-                "--",
-                &file,
-            ],
-        )?;
-        let b = read(
-            root,
-            &["diff", "--no-ext-diff", "--no-textconv", "--", &file],
-        )?;
-        Ok(format!("INDEX\n{a}\n\nWORKTREE\n{b}")
-            .chars()
-            .take(100000)
-            .collect::<String>())
+        let (_, _, old) = git::changes(root)?
+            .into_iter()
+            .find(|(s, f, _)| f == &file && s != "??")
+            .ok_or("New files have no previous revision.")?;
+        let diff = |cached: bool| {
+            let mut args = vec!["diff", "-M", "--no-ext-diff", "--no-textconv"];
+            if cached {
+                args.push("--cached")
+            }
+            args.extend(["--", file.as_str()]);
+            if let Some(path) = &old {
+                args.push(path)
+            }
+            read(root, &args)
+        };
+        Ok::<String, String>(format!(
+            "INDEX\n{}\n\nWORKTREE\n{}",
+            diff(true)?,
+            diff(false)?
+        ))
     })
     .await
     .map_err(|e| e.to_string())?
@@ -165,6 +157,14 @@ fn sync_taskbar(window: tauri::WebviewWindow) -> Result<(), String> {
 }
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            use tauri::Manager;
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.show();
+                let _ = w.unminimize();
+                let _ = w.set_focus();
+            }
+        }))
         .manage(Active::default())
         .setup(desktop::setup)
         .plugin(tauri_plugin_dialog::init())
@@ -179,6 +179,7 @@ fn main() {
             desktop::character_file,
             desktop::startup,
             tools::engine,
+            tools::utility,
             tools::ask,
             tools::run_file,
             tools::github,

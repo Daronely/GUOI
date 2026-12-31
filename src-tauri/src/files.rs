@@ -4,7 +4,7 @@ use std::{
     io::{Read, Write},
     path::{Path, PathBuf},
 };
-const LIMIT: usize = 2 * 1024 * 1024;
+const LIMIT: usize = 16 * 1024 * 1024;
 pub(crate) fn resolve(root: &Path, rel: &str) -> Result<PathBuf, String> {
     let mut path = root.to_owned();
     if rel.is_empty() {
@@ -54,7 +54,23 @@ fn read(path: &Path) -> Result<String, String> {
         .read_to_end(&mut bytes)
         .map_err(|e| e.to_string())?;
     if bytes.len() > LIMIT {
-        return Err("Editor limit is 2 MiB.".into());
+        return Err("Editor limit is 16 MiB.".into());
+    }
+    if bytes.starts_with(&[255, 254]) || bytes.starts_with(&[254, 255]) {
+        if bytes.len() % 2 != 0 {
+            return Err("Incomplete UTF-16".into());
+        }
+        let words: Vec<_> = bytes[2..]
+            .chunks_exact(2)
+            .map(|x| {
+                if bytes[0] == 255 {
+                    u16::from_le_bytes([x[0], x[1]])
+                } else {
+                    u16::from_be_bytes([x[0], x[1]])
+                }
+            })
+            .collect();
+        return String::from_utf16(&words).map_err(|e| e.to_string());
     }
     if bytes.contains(&0) {
         return Err("Binary file. Open a UTF-8 text file instead.".into());
@@ -94,11 +110,33 @@ pub fn operate(
         "save" | "copy" => {
             let text = text.ok_or("Missing content.")?;
             if text.len() > LIMIT || text.contains('\0') {
-                return Err("Save a UTF-8 file under 2 MiB.".into());
+                return Err("Save a UTF-8 file under 16 MiB.".into());
             }
             let mut tmp = tempfile::NamedTempFile::new_in(path.parent().ok_or("Invalid path")?)
                 .map_err(|e| e.to_string())?;
-            tmp.write_all(text.as_bytes()).map_err(|e| e.to_string())?;
+            let mut bom = [0; 2];
+            if op == "save" {
+                let _ = fs::File::open(&path)
+                    .map_err(|e| e.to_string())?
+                    .read_exact(&mut bom);
+            }
+            let encoded = match bom {
+                [255, 254] | [254, 255] => bom
+                    .into_iter()
+                    .chain(text.encode_utf16().flat_map(|c| {
+                        if bom[0] == 255 {
+                            c.to_le_bytes()
+                        } else {
+                            c.to_be_bytes()
+                        }
+                    }))
+                    .collect::<Vec<_>>(),
+                _ => text.as_bytes().to_vec(),
+            };
+            if encoded.len() > LIMIT {
+                return Err("Encoded file exceeds 16 MiB".into());
+            }
+            tmp.write_all(&encoded).map_err(|e| e.to_string())?;
             tmp.as_file().sync_all().map_err(|e| e.to_string())?;
             if op == "copy" {
                 tmp.persist_noclobber(path).map_err(|e| e.to_string())?;

@@ -11,7 +11,7 @@ if op.startswith('install') and sys.version_info<(3,11):
 voice=root/'amir.onnx'
 model=root/'qwen.gguf'
 engine=root/'llama'/'llama-completion.exe'
-python=root/'voice'/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
+python=root/('voice312' if os.name=='nt' else 'voice')/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
 import time, http.client, urllib.error
 def report(stage, file='', done=0, total=0, speed=0):
  if req.get('progress'):
@@ -75,6 +75,7 @@ if op=='installGooya':
  if not python.exists(): run([sys.executable,'-I','-m','venv',python.parent.parent])
  report('Installing speech dependencies')
  run([python,'-I','-m','pip','--isolated','install','--timeout','45','--retries','4','--only-binary=:all:','onnxruntime==1.23.2','numpy==2.3.5'],timeout=600)
+ run([python,'-I','-c','import numpy, onnxruntime'])
  (root/'gooya.ready').touch()
 elif op=='installVoice':
  url='https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx'

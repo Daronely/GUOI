@@ -13,7 +13,7 @@ import {
   Check,
   Paintbrush,
 } from "lucide-react";
-import { Scene } from "./Scene";
+import { Sky } from "./Sky";import {Monitor,ChevronDown} from "lucide-react";
 import { Face } from "./Welcome";
 import guide from "./companion.md?raw";
 type Message = { role: string; content: string };
@@ -167,14 +167,14 @@ export function Home({
   return (
     <main className="suite">
       <section className="hero">
-        <Scene />
+        <Sky face={face}/>
         <div className="intro">
           <div className="eyebrow">
             <span />
             GUOI　 /　 HOME
           </div>
-          <h1>Welcome back.</h1>
-          <p>Make something, or take a moment to explore.</p>
+          <h1>Starlight clearing</h1>
+          <p>What would you like to explore?</p>
           <button className="primary" onClick={chat}>
             <MessageCircle />
             <span>
@@ -192,7 +192,7 @@ export function Home({
             "Read Persian aloud and try local AI.",
             "labs",
           ],
-          [MessageCircle, "My character", "Chat or change your look.", "chat"],
+          [Monitor,"VM","Boot a virtual computer.","vm"],[MessageCircle, "My character", "Chat or change your look.", "chat"],
         ].map(([Icon, label, detail, v]: any) => (
           <button key={v} onClick={() => (v === "chat" ? chat() : go(v))}>
             <span>
@@ -206,6 +206,12 @@ export function Home({
       </div>
     </main>
   );
+}
+function Picker({label,items,selected,pick}:{label:string;items:string[];selected:number;pick:(i:number)=>void}){
+ const [expanded,set]=useState(false)
+ return <div className="picker" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))set(false)}} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();set(false)}}}>
+ <button aria-label={label} aria-expanded={expanded} onClick={()=>set(!expanded)}>{items[selected]}<ChevronDown/></button>
+ {expanded&&<div>{items.map((n,i)=><button key={n} aria-pressed={selected===i} onClick={()=>{pick(i);set(false)}}>{n}</button>)}</div>}</div>
 }
 export function Labs({
   state,
@@ -264,7 +270,7 @@ export function Labs({
           }
         />
       )}
-      <div className={tab === "Models" ? "modelsOnly" : ""}>
+      <div className={tab === "Models" ? "modelsOnly" : "readerOnly"}>
         <div className="labGrid">
           <section>
             <h2>
@@ -279,14 +285,7 @@ export function Labs({
               onChange={(e) => write(e.target.value)}
             />
             <div className="actions">
-              <select
-                aria-label="Voice"
-                value={voice}
-                onChange={(e) => select(e.target.value)}
-              >
-                <option value="gooya">Gooya</option>
-                <option value="speak">Amir</option>
-              </select>
+              <Picker label="Voice" items={["Gooya","Amir"]} selected={voice==="gooya"?0:1} pick={i=>select(i?"speak":"gooya")}/>
               <i />
               {text.length}/600
               <button
@@ -304,7 +303,7 @@ export function Labs({
               </>
             )}
             <p>
-              Install a voice from the library. Your text stays on this
+              {!ready[voice]&&<button onClick={()=>chooseTab("Models")}>Get voices in Models</button>} Your text stays on this
               computer.
             </p>
           </section>
@@ -339,7 +338,7 @@ export function Labs({
               </div>
             ))}
             <p>
-              Requires Python 3.12 on PATH. Installation downloads verified
+              GUOI sets up private Python 3.12 automatically. Installation downloads verified
               weights from Hugging Face and runtime dependencies from PyPI or
               GitHub. Allow extra space for these tools.
             </p>
@@ -495,20 +494,7 @@ export function Chat({
       </div>
       {options && (
         <div className="connection">
-          <select
-            aria-label="Provider"
-            value={source}
-            onChange={(e) => {
-              change(+e.target.value);
-              preview([]);
-            }}
-          >
-            {providers.map(([n], i) => (
-              <option key={n} value={i}>
-                {n}
-              </option>
-            ))}
-          </select>
+          <Picker label="Provider" items={providers.map(p=>p[0])} selected={source} pick={i=>{change(i);preview([])}}/>
           {source !== 0 ? (
             <>
               <input

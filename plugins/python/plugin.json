@@ -1,0 +1,12 @@
+{
+  "id": "python",
+  "name": "Python",
+  "description": "Run .py with private Python 3.12. Optional Jedi completion.",
+  "kind": "runner",
+  "api": 1,
+  "icon": "code",
+  "version": "1.0.0",
+  "palette": [
+    "#bbadff"
+  ]
+}

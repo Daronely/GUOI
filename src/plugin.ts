@@ -15,7 +15,7 @@ export type Walker = Base & {
   actions?: Record<string, string[][]>;
 };
 export type Highlight = Base & { kind: "highlight"; languages: string[] };
-export type Plugin = Walker | Highlight;
+export type Plugin = Walker | Highlight | (Base & {kind:"runner"});
 export function validId(s: unknown): s is string {
   return typeof s === "string" && /^[a-z0-9-]{1,40}$/.test(s);
 }
@@ -42,6 +42,7 @@ export function parsePlugin(value: unknown, id: string): Plugin {
     throw Error("Invalid plugin package.");
   const { api, name, description, version, palette, kind } = p;
   const base = { icon: p.icon, api, id, name, description, version, palette };
+  if(kind==="runner"&&["python","native-c","dotnet","java"].includes(id))return {...base,kind};
   if (kind === "highlight") {
     const { languages } = p;
     if (

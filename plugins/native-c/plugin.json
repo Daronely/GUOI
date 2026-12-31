@@ -1,0 +1,12 @@
+{
+  "id": "native-c",
+  "name": "C and C++",
+  "description": "Compile with GCC or G++ on PATH.",
+  "kind": "runner",
+  "api": 1,
+  "icon": "code",
+  "version": "1.0.0",
+  "palette": [
+    "#bbadff"
+  ]
+}

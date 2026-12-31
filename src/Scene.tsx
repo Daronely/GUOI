@@ -172,8 +172,8 @@ const petals = [
   "#a0dfff",
   "#fdc591",
 ];
-export function Garden() {
-  const [count, set] = useState(Number(localStorage.flowers || 0));
+export function Garden({plot="flowers"}:{plot?:string}) {
+  const [count, set] = useState(Number(localStorage[plot] || 0));
   const hold = useRef(0),
     start = useRef(0),
     consumed = useRef(false);
@@ -189,11 +189,11 @@ export function Garden() {
     start.current = performance.now();
     function frame() {
       const ratio = Math.min(1, (performance.now() - start.current) / 1150);
-      fill(ratio);
+      fill(Math.max(0,(ratio-.2)/.8));
       if (ratio < 1) hold.current = requestAnimationFrame(frame);
       else {
         consumed.current = true;
-        localStorage.flowers = "0";
+        localStorage[plot] = "0";
         set(0);
         fill(0);
         burst(true);
@@ -220,7 +220,7 @@ export function Garden() {
       return;
     }
     const next = count + 1;
-    localStorage.flowers = String(next);
+    localStorage[plot] = String(next);
     set(next);
   }
   return (

@@ -1,0 +1,12 @@
+{
+  "id": "dotnet",
+  "name": "C#",
+  "description": "Run with .NET 10 or csc.",
+  "kind": "runner",
+  "api": 1,
+  "icon": "code",
+  "version": "1.0.0",
+  "palette": [
+    "#bbadff"
+  ]
+}

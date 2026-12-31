@@ -111,11 +111,15 @@ $null=Locate 'Remove Pets'
 Hit 'Install Prism'
 $null=Locate 'Remove Prism'
 Capture 'installedPlugins'
+$python=Locate 'Install Python'
+$python.GetCurrentPattern([System.Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView()
+Start-Sleep -Milliseconds 450
+Hit 'Install Python'
+$null=Locate 'Remove Python'
 Hit 'Close dialog'
 Write-Host 'PASS GitHub plugin reinstall'
 Hit 'Settings (Ctrl + ,)'
 Capture 'settings'
-Hit 'Start with Windows'
 $reg='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 if (!(Get-ItemPropertyValue $reg GUOI)) {throw 'Startup not registered'}
 Hit 'Start with Windows'
@@ -160,7 +164,7 @@ Hit 'Create'
 Start-Sleep -Seconds 1
 [System.Windows.Forms.SendKeys]::SendWait('import this')
 Hit 'Run file'
-$null=Locate 'Close output'
+$null=Locate 'Close output' 300
 if ((Get-Content "$env:RUNNER_TEMP\Meadow\test.py") -ne 'import this') { throw 'Run did not save' }
 Start-Sleep -Seconds 2
 Capture 'run'
@@ -219,12 +223,15 @@ Write-Host 'PASS conflicting edits preserved'
 if ($env:GUOI_AI -eq 'yes') {
  Hit 'GUOI home'
  Hit 'Labs'
+ Hit 'Models'
  Hit 'Install Gooya · Persian'
  $null=Locate 'Use' 480
+ Hit 'Use'
  Hit 'Read aloud'
  $null=Locate 'Audio ready' 240
  Capture 'gooya'
  Write-Host 'PASS downloaded Gooya and synthesized Persian audio in GUOI'
+ Hit 'Models'
  Hit 'Install Qwen 2.5 · Chat'
  $null=Locate 'Chat with Qwen' 800
  Hit 'Chat with Qwen'
@@ -240,7 +247,6 @@ $portrait = Join-Path $env:APPDATA 'com.daronely.guoi\character.json'
 if (!(Test-Path $portrait) -or !(Get-Content $portrait -Raw | ConvertFrom-Json).name) {throw 'Missing character backup'}
 Write-Host 'PASS character backup'
 Hit 'Settings (Ctrl + ,)'
-Hit 'Close to system tray'
 Hit 'Close dialog'
 $hwnd = $app.MainWindowHandle
 Hit 'Close'

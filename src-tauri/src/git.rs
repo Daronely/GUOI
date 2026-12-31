@@ -47,10 +47,16 @@ pub fn init(root: &Path) -> Result<(), String> {
     read(root, &["init", "-b", "main"])?;
     Ok(())
 }
-pub fn changes(root: &Path) -> Result<Vec<(String, String)>, String> {
+pub fn changes(root: &Path) -> Result<Vec<(String, String, Option<String>)>, String> {
     let raw = read(
         root,
-        &["status", "--porcelain=v1", "-z", "--untracked-files=normal"],
+        &[
+            "status",
+            "--porcelain=v1",
+            "--find-renames",
+            "-z",
+            "--untracked-files=normal",
+        ],
     )?;
     let mut records = raw.split_terminator('\0');
     let mut list = Vec::new();
@@ -58,10 +64,12 @@ pub fn changes(root: &Path) -> Result<Vec<(String, String)>, String> {
         if row.len() < 4 {
             continue;
         }
-        if row[..2].contains(['R', 'C']) {
-            records.next();
-        }
-        list.push((row[..2].into(), row[3..].into()));
+        let old = if row[..2].contains(['R', 'C']) {
+            records.next().map(String::from)
+        } else {
+            None
+        };
+        list.push((row[..2].into(), row[3..].into(), old));
     }
     Ok(list)
 }
@@ -76,10 +84,28 @@ mod tests {
         init(&p).unwrap();
         assert!(init(&p).is_err());
         std::fs::write(p.join("گوی a.txt"), "one").unwrap();
-        assert_eq!(changes(&p).unwrap()[0], ("??".into(), "گوی a.txt".into()));
+        assert_eq!(
+            changes(&p).unwrap()[0],
+            ("??".into(), "گوی a.txt".into(), None)
+        );
         read(&p, &["add", "."]).unwrap();
         std::fs::write(p.join("گوی a.txt"), "two").unwrap();
         assert_eq!(changes(&p).unwrap()[0].0, "AM");
+        read(
+            &p,
+            &[
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.org",
+                "commit",
+                "-m",
+                "base",
+            ],
+        )
+        .unwrap();
+        read(&p, &["mv", "گوی a.txt", "new.txt"]).unwrap();
+        assert_eq!(changes(&p).unwrap()[0].2.as_deref(), Some("گوی a.txt"));
         std::fs::remove_dir_all(p).unwrap();
     }
 }
