@@ -40,3 +40,7 @@ The test did not click every tray menu entry, reboot Windows, test live online c
 ## 1.0.0 · Voice studio
 
 On 0.34.24, navigating from Labs to Home and back replaced a Persian draft with the sample and changed Amir to Gooya. The reader now uses session state owned by the app. A Chromium regression test with simulated Tauri commands retained the draft and voice across both tab changes and Home navigation, then verified the draft was gone after a reload. The six tour crops were captured again at 3× with identical pixels. Both themes passed keyboard navigation at 840×540 and 1300×820. The gallery reflects the new footer.
+
+## 1.0.1 · Miso
+
+The cat kept its raised pose more than 600 pixels away from a stationary pointer because only pointer events updated the gaze. Tracking now samples the moving sprite every 80 ms while the pointer is present. It stops on blur, pointer exit, reduced motion and component teardown. The Chromium test controls the animation clock while holding the pointer still. The cat left the pose, resumed it on return, and dropped it again with reduced motion. The Labs regression and both sizes and themes of the tour passed again.

@@ -89,27 +89,44 @@ function Wander({ pet, i, still }: { pet: Walker; i: number; still: boolean }) {
   useEffect(() => {
     if (still || pet.id !== "pets") return;
     const node = body.current!;
-    function look(e: PointerEvent) {
+    let pointer: { x: number; y: number } | undefined;
+    let timer: number | undefined;
+    function track() {
+      if (!pointer || document.hidden) return;
       const box = node.getBoundingClientRect();
-      const dx = e.clientX - box.left - box.width / 2,
-        dy = e.clientY - box.top - box.height / 2;
+      const dx = pointer.x - box.left - box.width / 2,
+        dy = pointer.y - box.top - box.height / 2;
       const near = Math.hypot(dx, dy) < 145;
       node.classList.toggle("curious", near);
-      const reverse =
-        near && getComputedStyle(node).transform.startsWith("matrix(-");
+      if (!near) return;
+      const reverse = getComputedStyle(node).transform.startsWith("matrix(-");
       node.style.setProperty(
         "--eye-x",
-        near ? Math.sign(dx) * (reverse ? -1 : 1) + "px" : "0px",
+        Math.sign(dx) * (reverse ? -1 : 1) + "px",
       );
-      node.style.setProperty("--eye-y", near ? Math.sign(dy) + "px" : "0px");
+      node.style.setProperty("--eye-y", Math.sign(dy) + "px");
+    }
+    function look(e: PointerEvent) {
+      // The sprite moves even while the pointer is stationary.
+      if (e.pointerType === "touch") return leave();
+      pointer = { x: e.clientX, y: e.clientY };
+      if (timer === undefined) {
+        track();
+        timer = window.setInterval(track, 80);
+      }
     }
     function leave() {
+      window.clearInterval(timer);
+      timer = undefined;
+      pointer = undefined;
       node.classList.remove("curious");
     }
+    window.addEventListener("blur", leave);
     document.addEventListener("pointermove", look);
     document.addEventListener("pointerleave", leave);
     return () => {
       leave();
+      window.removeEventListener("blur", leave);
       document.removeEventListener("pointermove", look);
       document.removeEventListener("pointerleave", leave);
     };

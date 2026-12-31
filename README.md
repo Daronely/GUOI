@@ -54,7 +54,9 @@ We’d love to see what you make. The [plugin guide](plugins/README.md) includes
 
 ![Companion manager](assets/screenshots/plugins.png)
 
-## Version 1.0.0
+## Version 1.0.1
+
+Update Miso’s gaze when the cat approaches or leaves a stationary pointer. Stop tracking on focus loss or reduced motion.
 
 Keep the Persian reader draft and selected voice when leaving Labs and returning. Both reset on a fresh launch.
 

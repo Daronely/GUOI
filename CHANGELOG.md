@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — Miso in motion
+
+- Update Miso’s gaze when the cat approaches or leaves a stationary pointer. Stop tracking on focus loss or reduced motion.
+
 ## 1.0.0 — Voice studio
 
 - Keep the Persian reader draft and selected voice when leaving Labs and returning. Both reset on a fresh launch.

@@ -8,6 +8,13 @@
   "versioning": "Independent major.feature.fix counters. See AGENTS.md.",
   "releases": [
     {
+      "version": "1.0.1",
+      "title": "Miso in motion",
+      "changes": [
+        "Update Miso’s gaze when the cat approaches or leaves a stationary pointer. Stop tracking on focus loss or reduced motion."
+      ]
+    },
+    {
       "version": "1.0.0",
       "title": "Voice studio",
       "changes": [

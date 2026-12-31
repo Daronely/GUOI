@@ -26,6 +26,34 @@ def check_labs(page):
     assert reader.input_value() != draft
 
 
+def check_gaze(page):
+    page.get_by_label("Project Hub", exact=True).first.click()
+    page.get_by_label("Plugins", exact=True).click()
+    page.get_by_role("button", name="Install Pets").click()
+    walker = page.locator(".walker")
+    walker.wait_for()
+    page.keyboard.press("Escape")
+    # Advance only the patrol clock, leaving the pointer at the same coordinate.
+    walker.evaluate("""node => {
+        const patrol = node.getAnimations().find(a => a.animationName === "patrol");
+        patrol.pause();
+        patrol.currentTime = 0;
+    }""")
+    box = walker.bounding_box()
+    page.mouse.move(box["x"] + box["width"] / 2, box["y"] - 15)
+    curious = page.locator(".walker.curious")
+    curious.wait_for()
+    walker.evaluate("""node => {
+        const patrol = node.getAnimations().find(a => a.animationName === "patrol");
+        patrol.currentTime = patrol.effect.getTiming().duration / 4;
+    }""")
+    curious.wait_for(state="detached", timeout=2500)
+    walker.evaluate("node => node.getAnimations()[0].currentTime = 0")
+    curious.wait_for(timeout=2500)
+    page.emulate_media(reduced_motion="reduce")
+    curious.wait_for(state="detached", timeout=2500)
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
     page = browser.new_page(viewport={"width": 1300, "height": 820})
@@ -36,10 +64,18 @@ with sync_playwright() as pw:
         window.__TAURI_INTERNALS__ = {
           metadata: {currentWindow: {label: "main"}},
           transformCallback: () => 1,
-          invoke: async cmd => cmd === "engine" ? "{}" : null
+          invoke: async (cmd, args) => {
+            if (cmd === "plugin_fetch") {
+              const file = args.id ? args.id + "/plugin.json" : "index.json";
+              return (await fetch("/plugins/" + file)).text();
+            }
+            return cmd === "engine" ? "{}" : null;
+          }
         };
     """)
     page.goto(os.getenv("GUOI_URL", "http://localhost:5173"))
     check_labs(page)
+    check_gaze(page)
+    print("PASS stationary pointer and reduced motion")
     browser.close()
     print("PASS Labs session draft and voice")
