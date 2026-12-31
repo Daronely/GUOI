@@ -98,6 +98,10 @@ function Meter({ data }: { data: Transfer & { at: number } }) {
   );
 }
 export function useEngines() {
+  const [text, write] = useState(
+      "سلام! به گوی خوش آمدی. امروز چه چیزی می‌سازی؟",
+    ),
+    [voice, select] = useState("gooya");
   const [transfer, report] = useState<Transfer & { at: number }>();
   useEffect(() => {
     const sub = listen<Transfer>("engine-progress", ({ payload }) =>
@@ -130,7 +134,7 @@ export function useEngines() {
       wait("");
     }
   }
-  return { ready, busy, error, start, audio, transfer };
+  return { ready, busy, error, start, audio, transfer, text, write, voice, select };
 }
 export function Home({
   go,
@@ -192,10 +196,7 @@ export function Labs({
   state: ReturnType<typeof useEngines>;
   chat: () => void;
 }) {
-  const [text, write] = useState(
-      "سلام! به گوی خوش آمدی. امروز چه چیزی می‌سازی؟",
-    ),
-    [voice, select] = useState("gooya");
+  const { text, write, voice, select } = state;
   const { ready, busy, error, start, audio, transfer } = state;
   const [tab, chooseTab] = useState("AI");
   return (

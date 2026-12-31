@@ -2,6 +2,8 @@
 
 ## Version numbers
 
+The owner selected 1.0.0 as a one-time baseline after 0.34.24. Keep the independent counters below for subsequent releases.
+
 GUOI has three independent counters written as `major.feature.fix`. Increment only the relevant counter by one. Keep the other two numbers unchanged, even when the major or middle number increases.
 
 | Change | Command | Example |

@@ -54,7 +54,9 @@ We’d love to see what you make. The [plugin guide](plugins/README.md) includes
 
 ![Companion manager](assets/screenshots/plugins.png)
 
-## Version 0.34.24
+## Version 1.0.0
+
+Keep the Persian reader draft and selected voice when leaving Labs and returning. Both reset on a fresh launch.
 
 See [version history](history.json) and the [changelog](CHANGELOG.md).
 

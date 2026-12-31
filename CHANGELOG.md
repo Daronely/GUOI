@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 — Voice studio
+
+- Keep the Persian reader draft and selected voice when leaving Labs and returning. Both reset on a fresh launch.
+- Start the 1.x series at 1.0.0 by explicit owner request. Continue independent feature and fix increments.
+
 ## 0.34.24 — At home on Windows
 
 Eleven capabilities from 0.23.16 in order

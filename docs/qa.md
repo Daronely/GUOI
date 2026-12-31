@@ -29,3 +29,7 @@ Also verify that a filter without matches has a reset button, navigation stays d
 - Pin and unpin. Switch Windows startup on and off and verify the current account's Run entry. Enable close to tray and close with a draft open. Restore it by clicking the portrait. Test every tray command and decline quitting once to keep the draft.
 - Compare the current model filename, bytes, speed and stage with transfer activity. Interrupt the network, wait for the stall label and retry. Run `python tests/downloads.py` from the root to check partial responses, servers that ignore Range and corrupt downloads.
 - Use Run on a trusted Python draft. Confirm the file is saved, the output appears and an external edit interrupts the next run. Check garden clicks, a cancelled press and a full hold. Verify the pet leaves space for clicking nearby controls.
+
+## 1.x interface regressions
+
+Start Vite with `npm run dev`. With Playwright for Python and Chromium installed, run `python tests/interface.py`. Set GUOI_URL when using a different local port. Native IPC is simulated. Type Persian text, select Amir, switch between Models and AI, then visit Home and return to Labs. The draft and selection should survive navigation and reset on a fresh start.

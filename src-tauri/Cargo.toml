@@ -1,6 +1,6 @@
 [package]
 name = "guoi"
-version = "0.34.24"
+version = "1.0.0"
 edition = "2021"
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
