@@ -1,3 +1,4 @@
+import { listen } from "@tauri-apps/api/event";
 import { useState, useEffect, useContext, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
@@ -49,7 +50,63 @@ const models = [
   ["speak", "Amir · Persian", "Piper · 63 MB", "installVoice"],
   ["chat", "Qwen 2.5 · Chat", "1.5B Instruct · 1.12 GB", "installChat"],
 ];
+type Transfer = {
+  stage: string;
+  file: string;
+  done: number;
+  total: number;
+  speed: number;
+};
+function Meter({ data }: { data: Transfer & { at: number } }) {
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    const id = setInterval(() => tick(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const { stage, file, done, total, speed, at } = data;
+  const elapsed = Math.max(0, Math.floor((now - at) / 1000));
+  const downloading = stage === "Downloading";
+  const label = (n: number) =>
+    n < 1000000
+      ? (n / 1000).toFixed(1) + " KB"
+      : (n / 1000000).toFixed(1) + " MB";
+  return (
+    <section className="meter" role="status">
+      <div>
+        <b>{stage}</b> {file}
+        <i />
+        {downloading && total > 0
+          ? Math.floor((100 * done) / total) + "%"
+          : elapsed + "s"}
+      </div>
+      {downloading && (
+        <>
+          <progress max={total || 1} value={total ? done : undefined} />
+          <div>
+            {label(done)}
+            {total > 0 ? " / " + label(total) : " received"}
+            <i />
+            {elapsed > 7
+              ? "Waiting for data · " + elapsed + "s"
+              : speed
+                ? label(speed) + "/s"
+                : "Measuring speed…"}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
 export function useEngines() {
+  const [transfer, report] = useState<Transfer & { at: number }>();
+  useEffect(() => {
+    const sub = listen<Transfer>("engine-progress", ({ payload }) =>
+      report({ ...payload, at: Date.now() }),
+    ).catch(() => undefined);
+    return () => {
+      void sub.then((off) => off?.());
+    };
+  }, []);
   const [ready, set] = useState<Record<string, boolean>>({}),
     [busy, wait] = useState(""),
     [error, warn] = useState(""),
@@ -60,6 +117,7 @@ export function useEngines() {
   }, []);
   async function start(op: string, text = "") {
     if (busy) return;
+    report(undefined);
     wait(op);
     warn("");
     try {
@@ -72,7 +130,7 @@ export function useEngines() {
       wait("");
     }
   }
-  return { ready, busy, error, start, audio };
+  return { ready, busy, error, start, audio, transfer };
 }
 export function Home({
   go,
@@ -97,7 +155,9 @@ export function Home({
           <p>Make something, or take a moment to explore.</p>
           <button className="primary" onClick={chat}>
             <MessageCircle />
-            Chat with <bdi>{name}</bdi>
+            <span>
+              Chat with <bdi>{name}</bdi>
+            </span>
           </button>
         </div>
       </section>
@@ -136,96 +196,121 @@ export function Labs({
       "سلام! به گوی خوش آمدی. امروز چه چیزی می‌سازی؟",
     ),
     [voice, select] = useState("gooya");
-  const { ready, busy, error, start, audio } = state;
+  const { ready, busy, error, start, audio, transfer } = state;
+  const [tab, chooseTab] = useState("AI");
   return (
     <main className="labs">
-      <div className="eyebrow">GUOI　 /　 LABS　 /　 AI</div>
-      <h1>Voice studio</h1>
-      <div className="labGrid">
-        <section>
-          <h2>
-            <AudioLines /> Persian reader
-          </h2>
-          <textarea
-            dir="rtl"
-            lang="fa"
-            maxLength={600}
-            value={text}
-            onChange={(e) => write(e.target.value)}
-          />
-          <div className="actions">
-            <select
-              aria-label="Voice"
-              value={voice}
-              onChange={(e) => select(e.target.value)}
-            >
-              <option value="gooya">Gooya</option>
-              <option value="speak">Amir</option>
-            </select>
-            <i />
-            {text.length}/600
-            <button
-              className="primary"
-              disabled={!ready[voice] || !text.trim() || !!busy}
-              onClick={() => start(voice, text)}
-            >
-              Read aloud
-            </button>
-          </div>
-          {audio && (
-            <>
-              <audio controls autoPlay src={audio} />
-              <small role="status">Audio ready</small>
-            </>
-          )}
-          <p>
-            Install a voice from the library. Your text stays on this computer.
-          </p>
-        </section>
-        <section>
-          <h2>Model library</h2>
-          {models.map(([id, label, size, op]) => (
-            <div key={id} className="model">
-              <div>
-                <strong>{label}</strong>
-                <small>{size}</small>
-              </div>
-              <i />
-              {ready[id] ? (
-                id === "chat" ? (
-                  <button onClick={chat}>Chat</button>
-                ) : (
-                  <button onClick={() => select(id)}>
-                    <Check /> Use
-                  </button>
-                )
-              ) : (
-                <button
-                  className="newFile"
-                  disabled={!!busy}
-                  aria-label={"Install " + label}
-                  onClick={() => start(op)}
-                >
-                  <Download />
-                  Install
-                </button>
-              )}
-            </div>
-          ))}
-          <p>
-            Requires Python 3.12 on PATH. Installation downloads verified
-            weights from Hugging Face and runtime dependencies from PyPI or
-            GitHub. Allow extra space for these tools.
-          </p>
-        </section>
+      <div className="labTabs">
+        <b>Labs</b>
+        {["AI", "Models"].map((t) => (
+          <button key={t} aria-pressed={tab === t} onClick={() => chooseTab(t)}>
+            {t}
+          </button>
+        ))}
+        <i />
+        <button onClick={chat}>
+          <MessageCircle />
+          Chat
+        </button>
       </div>
-      {busy && (
-        <p role="status">
-          {busy.startsWith("install")
-            ? "Downloading and preparing your model…"
-            : "Reading your text…"}{" "}
-          <progress />
-        </p>
+      <h1>{tab === "AI" ? "Voice studio" : "Local models"}</h1>
+      {busy && busy.startsWith("install") && (
+        <Meter
+          data={
+            transfer ?? {
+              stage: "Starting Python",
+              file: "",
+              done: 0,
+              total: 0,
+              speed: 0,
+              at: Date.now(),
+            }
+          }
+        />
+      )}
+      <div className={tab === "Models" ? "modelsOnly" : ""}>
+        <div className="labGrid">
+          <section>
+            <h2>
+              <AudioLines /> Persian reader
+            </h2>
+            <textarea
+              dir="rtl"
+              lang="fa"
+              maxLength={600}
+              value={text}
+              onChange={(e) => write(e.target.value)}
+            />
+            <div className="actions">
+              <select
+                aria-label="Voice"
+                value={voice}
+                onChange={(e) => select(e.target.value)}
+              >
+                <option value="gooya">Gooya</option>
+                <option value="speak">Amir</option>
+              </select>
+              <i />
+              {text.length}/600
+              <button
+                className="primary"
+                disabled={!ready[voice] || !text.trim() || !!busy}
+                onClick={() => start(voice, text)}
+              >
+                Read aloud
+              </button>
+            </div>
+            {audio && (
+              <>
+                <audio controls autoPlay src={audio} />
+                <small role="status">Audio ready</small>
+              </>
+            )}
+            <p>
+              Install a voice from the library. Your text stays on this
+              computer.
+            </p>
+          </section>
+          <section>
+            <h2>Model library</h2>
+            {models.map(([id, label, size, op]) => (
+              <div key={id} className="model">
+                <div>
+                  <strong>{label}</strong>
+                  <small>{size}</small>
+                </div>
+                <i />
+                {ready[id] ? (
+                  id === "chat" ? (
+                    <button onClick={chat}>Chat</button>
+                  ) : (
+                    <button onClick={() => select(id)}>
+                      <Check /> Use
+                    </button>
+                  )
+                ) : (
+                  <button
+                    className="newFile"
+                    disabled={!!busy}
+                    aria-label={"Install " + label}
+                    onClick={() => start(op)}
+                  >
+                    <Download />
+                    Install
+                  </button>
+                )}
+              </div>
+            ))}
+            <p>
+              Requires Python 3.12 on PATH. Installation downloads verified
+              weights from Hugging Face and runtime dependencies from PyPI or
+              GitHub. Allow extra space for these tools.
+            </p>
+          </section>
+        </div>
+      </div>
+      {busy && !busy.startsWith("install") && (
+        <p role="status">Reading your text…</p>
       )}
       {error && <p role="alert">{error}</p>}
     </main>

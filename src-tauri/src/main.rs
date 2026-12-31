@@ -1,4 +1,5 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
+mod desktop;
 mod files;
 mod git;
 mod plugins;
@@ -165,6 +166,7 @@ fn sync_taskbar(window: tauri::WebviewWindow) -> Result<(), String> {
 fn main() {
     tauri::Builder::default()
         .manage(Active::default())
+        .setup(desktop::setup)
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
@@ -173,6 +175,9 @@ fn main() {
             disk,
             patch,
             sync_taskbar,
+            desktop::tray_icon,
+            desktop::character_file,
+            desktop::startup,
             tools::engine,
             tools::ask,
             tools::run_file,

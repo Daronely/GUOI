@@ -59,6 +59,11 @@ $pattern.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Nor
 Start-Sleep -Seconds 1
 Write-Host 'PASS minimize and restore'
 Hit 'Maximize or restore'
+Hit 'Always on top'
+if (!$pattern.Current.IsTopmost) {throw 'Pin failed'}
+Hit 'Always on top'
+if ($pattern.Current.IsTopmost) {throw 'Unpin failed'}
+Write-Host 'PASS pin and unpin'
 Capture 'tour'
 Hit 'Next'
 Hit 'Next'
@@ -108,6 +113,12 @@ Hit 'Close dialog'
 Write-Host 'PASS GitHub plugin reinstall'
 Hit 'Settings (Ctrl + ,)'
 Capture 'settings'
+Hit 'Start with Windows'
+$reg='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+if (!(Get-ItemPropertyValue $reg GUOI)) {throw 'Startup not registered'}
+Hit 'Start with Windows'
+if (Get-ItemPropertyValue $reg GUOI -ErrorAction SilentlyContinue) {throw 'Startup still registered'}
+Write-Host 'PASS startup registration and removal'
 Hit 'Check for updates'
 $null=Locate 'GUOI is up to date'
 Write-Host 'PASS signed release check'

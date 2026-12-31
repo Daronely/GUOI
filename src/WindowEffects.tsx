@@ -57,6 +57,7 @@ function enter() {
     });
 }
 export async function depart() {
+  window.dispatchEvent(new Event("dismiss-tips"));
   if (still()) return;
   const el = app();
   const effect = el.animate(frames(target), {
@@ -175,7 +176,8 @@ export function Tooltips() {
       if (!el) return;
       clear();
       timer = window.setTimeout(() => {
-        if (!el.isConnected) return;
+        if (!el.isConnected || minimized || animating || document.hidden)
+          return;
         const r = el.getBoundingClientRect(),
           above = r.bottom > innerHeight - 78;
         set({
@@ -186,15 +188,32 @@ export function Tooltips() {
         });
       }, 400);
     }
-    const events = ["pointerout", "pointerup", "focusout", "scroll", "keydown"];
+    window.addEventListener("blur", clear);
+    window.addEventListener("dismiss-tips", clear);
+    function focused(e: Event) {
+      if ((e.target as Element).matches(":focus-visible")) show(e);
+    }
+    document.addEventListener("focusin", focused);
+    const events = [
+      "visibilitychange",
+      "pointerdown",
+      "pointerout",
+      "pointerup",
+      "focusout",
+      "scroll",
+      "keydown",
+    ];
     for (const name of events) document.addEventListener(name, clear, true);
-    for (const name of ["pointerover", "focusin", "pointerdown"])
+    for (const name of ["pointerover"])
       document.addEventListener(name, show, true);
     return () => {
       clearTimeout(timer);
+      document.removeEventListener("focusin", focused);
+      window.removeEventListener("blur", clear);
+      window.removeEventListener("dismiss-tips", clear);
       for (const name of events)
         document.removeEventListener(name, clear, true);
-      for (const name of ["pointerover", "focusin", "pointerdown"])
+      for (const name of ["pointerover"])
         document.removeEventListener(name, show, true);
     };
   }, []);

@@ -563,3 +563,422 @@ audio {
 .app .onboarding .story h2 {
   flex: none;
 }
+
+/* Companion palette and the twilight stage */
+.onboarding .sample {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 43%, #aa86f373, transparent 58%),
+    linear-gradient(170deg, #1d1b40 10%, #57428a 55%, #e596ac 83%, #362a60 84%);
+}
+.sample::before,
+.sample::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.sample::before {
+  background:
+    radial-gradient(circle at 22% 30%, #ffecaa 1px, transparent 2px) 0 0/71px
+      87px,
+    radial-gradient(circle at 64% 40%, #fff9 1px, transparent 1.5px) 12px
+      15px/55px 69px;
+}
+.sample::after {
+  top: 57%;
+  background: linear-gradient(155deg, #453775, #181832 76%);
+  clip-path: polygon(
+    0 5%,
+    12% 21%,
+    22% 14%,
+    47% 47%,
+    68% 32%,
+    79% 38%,
+    96% 14%,
+    100% 20%,
+    100% 100%,
+    0 100%
+  );
+}
+.sample h2,
+.sample small {
+  color: white;
+  text-shadow: 0 2px 6px #181836;
+}
+.sample img {
+  max-width: 210px;
+}
+.choice input.tint {
+  flex: none;
+  padding: 2px;
+  height: 30px;
+  width: 30px;
+  cursor: pointer;
+  border: 1px solid #8277a4;
+  border-radius: 10px;
+}
+.tint::-webkit-color-swatch-wrapper {
+  padding: 1px;
+}
+.tint::-webkit-color-swatch {
+  border: none;
+  border-radius: 6px;
+}
+.choices .cycle {
+  min-width: 0;
+}
+.choices .cycle button:nth-child(2) {
+  white-space: nowrap;
+  gap: 6px;
+}
+.choices .actions {
+  padding-top: 4px;
+}
+.suite .intro .primary span {
+  display: inline;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.suite .intro .primary bdi {
+  letter-spacing: normal;
+}
+.recent button > small {
+  margin-top: 0;
+  line-height: 20px;
+}
+.recent em {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 20px;
+}
+.recent em svg {
+  margin: 0;
+}
+.hubScroll > main {
+  padding-bottom: 0;
+  margin-block: clamp(14px, 3vh, 36px);
+}
+@media (max-height: 740px) {
+  .hubScroll > main {
+    margin-block: 12px;
+  }
+  .hubScroll .hero {
+    min-height: clamp(194px, 36vh, 270px);
+  }
+  .hubScroll .intro {
+    padding-block: 18px;
+  }
+  .hubScroll .intro p {
+    margin-block: 6px 15px;
+  }
+  .hubScroll .shelf,
+  .hubScroll .columns {
+    margin-top: 14px;
+  }
+  .hubScroll .shelf button {
+    padding: 15px;
+    gap: 5px;
+  }
+  .hubScroll .shelf button span {
+    margin-bottom: 0;
+  }
+  .hubScroll .guide,
+  .hubScroll .empty {
+    min-height: 0;
+    padding: 12px;
+  }
+  .hubScroll .guide button {
+    padding-block: 3px;
+  }
+  .hubScroll .columns h2 {
+    margin-bottom: 6px;
+  }
+  .hubScroll h1 {
+    font-size: 38px;
+  }
+}
+header .traffic button:nth-child(3):before {
+  background: #58dc86;
+}
+header .traffic button:last-child:before {
+  background: #88cfff;
+}
+header .traffic button:last-child {
+  color: #152f50;
+}
+header .traffic button[aria-pressed="true"]:before {
+  box-shadow:
+    0 0 0 3px #75caff49,
+    0 0 9px #88cfff;
+}
+header .traffic button[aria-pressed="true"] svg {
+  opacity: 1;
+}
+.shade section[aria-label="Settings"] {
+  padding: 15px 21px;
+  width: min(470px, 94vw);
+}
+.shade section[aria-label="Settings"] label {
+  margin: 12px 0;
+}
+.shade input[type="checkbox"] {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  border: 0;
+  border-radius: 20px;
+  background: #84839b;
+  cursor: pointer;
+  transition: background 0.22s;
+}
+.shade input[type="checkbox"]:checked {
+  background: var(--mint);
+}
+.shade input[type="checkbox"]:before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 100%;
+  box-shadow: 0 1px 5px #0e092559;
+  transition: translate 0.24s cubic-bezier(0.15, 0.9, 0.28, 1.3);
+}
+.shade input[type="checkbox"]:checked:before {
+  translate: 18px;
+}
+.shade input[type="checkbox"]:disabled {
+  opacity: 0.5;
+}
+.aboutGuoi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--accent);
+  border-radius: 16px;
+  padding: 15px;
+  margin-top: 12px;
+}
+.aboutGuoi p,
+.package p {
+  font-size: 13px;
+  margin: 6px 0;
+}
+.package {
+  border-radius: 18px;
+  background: linear-gradient(130deg, var(--top), var(--bg));
+  padding: 16px 18px;
+}
+.package .catalogue button:not(.primary) {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+.package button[aria-label^="Remove"]:hover {
+  color: var(--error);
+}
+.package summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--accent);
+  list-style: none;
+}
+.package summary:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  rotate: 45deg;
+  margin: 0 4px 3px auto;
+  transition: rotate 0.2s;
+}
+.package details[open] summary:after {
+  rotate: 225deg;
+}
+.package details[open] {
+  background: var(--panel);
+  border-radius: 12px;
+  padding-bottom: 6px;
+}
+.package details > label,
+.package details > .swatches {
+  margin: 12px;
+}
+.package details select {
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+}
+.package .swatches button {
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+}
+.package .swatches button[aria-pressed="true"] {
+  color: var(--mint);
+  background: var(--wash);
+  outline: none;
+  border-color: var(--mint);
+}
+.labTabs,
+.meter > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.labTabs b {
+  color: var(--muted);
+  margin-right: 12px;
+}
+.labTabs button[aria-pressed="true"] {
+  color: var(--mint);
+  background: var(--wash);
+}
+.labs h1 {
+  margin-top: 22px;
+}
+.modelsOnly .labGrid {
+  display: block;
+}
+.modelsOnly .labGrid > section:first-child {
+  display: none;
+}
+.labs .meter {
+  border: 1px solid var(--edge);
+  background: var(--accent);
+  padding: 14px 18px;
+  font: 12px var(--mono);
+  border-radius: 14px;
+  margin: 18px 0 10px;
+}
+.meter progress {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+.meter b {
+  color: var(--mint);
+}
+.app .trail {
+  height: 0;
+  overflow: visible;
+  margin-inline: 8px;
+  flex: none;
+}
+.trail .walker {
+  padding: 0;
+  pointer-events: auto;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  gap: 0;
+  animation-name: patrol;
+  transition: none;
+  transform-origin: center;
+}
+.trail .walker:hover:enabled,
+.trail .walker:active:enabled {
+  background: none;
+  transform: initial;
+}
+@keyframes patrol {
+  0% {
+    left: 0;
+    transform: scaleX(1);
+  }
+  49.999% {
+    left: 100%;
+    transform: translateX(-100%) scaleX(1);
+  }
+  50% {
+    left: 100%;
+    transform: translateX(-100%) scaleX(-1);
+  }
+  100% {
+    left: 0;
+    transform: scaleX(-1);
+  }
+}
+.walker > div {
+  position: relative;
+}
+.walker.curious > div {
+  translate: 0 -2px;
+}
+.gaze {
+  display: none;
+}
+.curious .gaze {
+  display: block;
+  position: absolute;
+  right: 4px;
+  top: 11px;
+  width: 2px;
+  height: 2px;
+  background: #fff;
+  box-shadow: -10px 0 white;
+  translate: var(--eye-x) var(--eye-y);
+}
+.walker .heart {
+  position: absolute;
+  bottom: 110%;
+  color: #ff7096;
+  font-size: 20px;
+  text-shadow: 0 1px #681b49;
+  animation: love 1s both;
+}
+.loved > div {
+  animation: hop 0.48s;
+}
+@keyframes love {
+  to {
+    translate: 0 -26px;
+    opacity: 0;
+  }
+}
+@keyframes hop {
+  50% {
+    translate: 0 -9px;
+    scale: 1.04 0.96;
+  }
+}
+.garden {
+  touch-action: none;
+  user-select: none;
+}
+.holdRing {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  mask: radial-gradient(transparent 46%, black 50%);
+  position: absolute;
+  left: 45%;
+  top: 30%;
+}
+.poof {
+  font-size: 20px;
+  color: #ffe8a4;
+  animation: gardenPop 0.55s both;
+}
+@keyframes gardenPop {
+  to {
+    scale: 1.6;
+    translate: 0 -15px;
+    opacity: 0;
+  }
+}

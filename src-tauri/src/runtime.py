@@ -6,23 +6,61 @@ req=json.loads(sys.stdin.buffer.read())
 root=Path(req['root'])
 root.mkdir(parents=True,exist_ok=True)
 op=req['op']
+if op.startswith('install') and sys.version_info<(3,11):
+ raise RuntimeError('Python 3.12 required')
 voice=root/'amir.onnx'
 model=root/'qwen.gguf'
 engine=root/'llama'/'llama-completion.exe'
 python=root/'voice'/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
+import time, http.client, urllib.error
+def report(stage, file='', done=0, total=0, speed=0):
+ if req.get('progress'):
+  print(json.dumps(dict(stage=stage,file=file,done=done,total=total,speed=speed)),flush=True)
+
 def fetch(url,target,digest):
  def valid(p):
-  h=hashlib.sha256()
-  with p.open('rb') as f:
-   for chunk in iter(lambda:f.read(1048576),b''): h.update(chunk)
-  return h.hexdigest()==digest
+  report('Checking SHA-256',target.name)
+  with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()==digest
  if target.exists() and valid(target):return
- with tempfile.TemporaryDirectory(dir=root) as folder:
-  part=Path(folder)/'download'
-  with urllib.request.urlopen(url,timeout=120) as r,part.open('wb') as out:
-   shutil.copyfileobj(r,out,1048576)
-  if not valid(part):raise ValueError("Downloaded file failed SHA-256 verification")
+ part=target.with_suffix(target.suffix+'.part')
+ if part.exists() and valid(part):
   part.replace(target)
+  return
+ for attempt in range(3):
+  report('Connecting' if not attempt else 'Retrying connection',target.name)
+  offset=part.stat().st_size if part.exists() else 0
+  headers={'User-Agent':'GUOI desktop','Accept-Encoding':'identity'}
+  if offset:headers['Range']=f'bytes={offset}-'
+  try:
+   with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=45) as r:
+    if r.status==206:
+     if not r.headers.get('Content-Range','').startswith(f'bytes {offset}-'):raise ValueError('Unexpected download range')
+    else:offset=0
+    size=int(r.headers.get('Content-Length',0))
+    total=offset+size if size else 0
+    done=last=offset
+    start=time.monotonic()
+    report('Downloading',target.name,done,total)
+    with part.open('ab' if offset else 'wb') as out:
+     while chunk:=r.read(131072):
+      out.write(chunk)
+      done+=len(chunk)
+      elapsed=time.monotonic()-start
+      if elapsed>=.35 or done==total:
+       report('Downloading',target.name,done,total,int((done-last)/max(elapsed,.01)))
+       start=time.monotonic()
+       last=done
+    if total and done!=total:raise ConnectionError('Incomplete download')
+   if not valid(part):
+    part.unlink()
+    if attempt==2:raise ValueError("Downloaded file failed SHA-256 verification")
+    continue
+   part.replace(target)
+   return
+  except (urllib.error.URLError,ConnectionError,TimeoutError,http.client.HTTPException) as error:
+   if isinstance(error,urllib.error.HTTPError) and error.code==416:part.unlink(missing_ok=True)
+   if attempt==2:raise
+   time.sleep(1+attempt)
 def run(args,data='',timeout=180):
  proc=subprocess.run(args,input=data.encode(),stdout=subprocess.PIPE,timeout=timeout,check=True)
  return proc.stdout.decode('utf-8','replace')
@@ -33,15 +71,19 @@ if op=='installGooya':
  base='https://huggingface.co/Reza2kn/gooya-v1-ONNX-int4/resolve/d830a4d5d78f8122a962a0dfe12746fd268253c6/negara-g2p-v7/onnx/'
  for name,h in [('encoder_model.onnx','44d09029dc492e7ec9c08ef28086e062d9d11197e9f8cbb72d412ff6d5ad5f7d'),('decoder_model.onnx','6e481cc0eb9143b9368df558f25ee5f3907a0ebf9b93cbc0743b1959eb0af948')]:
   fetch(base+name,root/name,h)
+ report('Preparing Python environment')
  if not python.exists(): run([sys.executable,'-I','-m','venv',python.parent.parent])
- run([python,'-I','-m','pip','--isolated','install','--only-binary=:all:','onnxruntime==1.23.2','numpy==2.3.5'],timeout=600)
+ report('Installing speech dependencies')
+ run([python,'-I','-m','pip','--isolated','install','--timeout','45','--retries','4','--only-binary=:all:','onnxruntime==1.23.2','numpy==2.3.5'],timeout=600)
  (root/'gooya.ready').touch()
 elif op=='installVoice':
  url='https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx'
  fetch(url,voice,'e8c2f4c8381bec787bec81cedf6d0b32ddeb5eaeb136cc1c554014614eefe443')
  fetch(url+'.json',Path(str(voice)+'.json'),'fd8f253ea8b1233416d13fecc224ac72aede19e6eaf10a8ec9002dae46969130')
- run([sys.executable,'-I','-m','venv',python.parent.parent])
- run([python,'-I','-m','pip','--isolated','install','--only-binary=:all:','piper-tts==1.3.0'],timeout=600)
+ report('Preparing Python environment')
+ if not python.exists(): run([sys.executable,'-I','-m','venv',python.parent.parent])
+ report('Installing speech dependencies')
+ run([python,'-I','-m','pip','--isolated','install','--timeout','45','--retries','4','--only-binary=:all:','piper-tts==1.3.0'],timeout=600)
  run([python,'-I','-c','import piper'])
  (root/'voice.ready').touch()
 elif op in ['speak','gooya']:
@@ -54,6 +96,7 @@ elif op in ['speak','gooya']:
 elif op=='installChat':
  archive=root/'llama.zip'
  fetch('https://github.com/ggml-org/llama.cpp/releases/download/b7690/llama-b7690-bin-win-cpu-x64.zip',archive,'aa546351ecc365c1d7e0d3400e1c1efdf0cffb566fbba1a816d6db86255fe9fb')
+ report('Extracting llama.cpp')
  with zipfile.ZipFile(archive) as z:z.extractall(engine.parent)
  fetch('https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf',model,'6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e')
 elif op=='chat':

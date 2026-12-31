@@ -174,7 +174,51 @@ const petals = [
 ];
 export function Garden() {
   const [count, set] = useState(Number(localStorage.flowers || 0));
+  const hold = useRef(0),
+    start = useRef(0),
+    consumed = useRef(false);
+  const [progress, fill] = useState(0),
+    [pop, burst] = useState(false);
+  function stop() {
+    cancelAnimationFrame(hold.current);
+    fill(0);
+  }
+  function begin() {
+    consumed.current = false;
+    if (!count) return;
+    start.current = performance.now();
+    function frame() {
+      const ratio = Math.min(1, (performance.now() - start.current) / 1150);
+      fill(ratio);
+      if (ratio < 1) hold.current = requestAnimationFrame(frame);
+      else {
+        consumed.current = true;
+        localStorage.flowers = "0";
+        set(0);
+        fill(0);
+        burst(true);
+      }
+    }
+    hold.current = requestAnimationFrame(frame);
+  }
+  useEffect(() => {
+    window.addEventListener("blur", stop);
+    return () => {
+      window.removeEventListener("blur", stop);
+      cancelAnimationFrame(hold.current);
+    };
+  }, []);
+  useEffect(() => {
+    if (pop) {
+      const id = setTimeout(() => burst(false), 550);
+      return () => clearTimeout(id);
+    }
+  }, [pop]);
   function grow() {
+    if (consumed.current) {
+      consumed.current = false;
+      return;
+    }
     const next = count + 1;
     localStorage.flowers = String(next);
     set(next);
@@ -182,10 +226,37 @@ export function Garden() {
   return (
     <button
       className="garden"
+      onPointerDown={(e) => {
+        if (e.button === 0) {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          begin();
+        }
+      }}
+      onPointerCancel={stop}
+      onPointerUp={stop}
+      onLostPointerCapture={stop}
+      onKeyDown={(e) => {
+        if (e.key === " " && !e.repeat) begin();
+        else if (e.key === "Enter") consumed.current = false;
+      }}
+      onKeyUp={(e) => {
+        if (e.key === " ") stop();
+      }}
+      onBlur={stop}
       onClick={grow}
-      data-tip={"Plant a flower"}
+      data-tip={count ? "Hold to clear the garden" : "Plant a flower"}
       aria-label={"Plant a flower"}
     >
+      {progress > 0 && (
+        <div
+          className="holdRing"
+          style={{
+            background:
+              "conic-gradient(#82ffda " + progress * 360 + "deg,#221b48 0)",
+          }}
+        />
+      )}
+      {pop && <div className="poof">✦　 ˚　✧　 ✦　 ˚　✧</div>}
       {Array.from({ length: Math.min(count, 10) }, (_, i) => {
         const level = Math.floor((count - i - 1) / 10),
           stage = Math.min(6, level);

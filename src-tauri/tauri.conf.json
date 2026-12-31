@@ -1,6 +1,6 @@
 {
   "productName": "GUOI",
-  "version": "0.23.16",
+  "version": "0.34.24",
   "identifier": "com.daronely.guoi",
   "build": {
     "beforeBuildCommand": "npm run build",
@@ -41,6 +41,8 @@
             "core:window:allow-start-dragging",
             "core:window:allow-set-title",
             "core:window:allow-set-icon",
+            "core:window:allow-hide",
+            "core:window:allow-set-always-on-top",
             "core:window:allow-destroy"
           ]
         }

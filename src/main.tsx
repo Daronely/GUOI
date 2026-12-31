@@ -1,3 +1,5 @@
+import { Pin } from "lucide-react";
+import { listen } from "@tauri-apps/api/event";
 import { Home, Chat, Labs, useChat, useEngines } from "./Suite";
 import {
   FlaskConical,
@@ -148,6 +150,11 @@ function WorkspaceTheme({
 }
 function App() {
   useRestore(win);
+  const [pinned, pin] = useState(false),
+    [startup, setStartup] = useState<boolean>(),
+    [toTray, setTray] = useState(localStorage.closeToTray === "yes");
+  const quitting = useRef(false),
+    trayAction = useRef((action: string) => {});
   const [route, move] = useState("home"),
     [output, print] = useState("");
   const hub = route === "hub",
@@ -215,6 +222,10 @@ function App() {
       return;
     }
     if (lock.current || pending.current) return;
+    if (models.busy) {
+      warn("Finish the current model operation before updating.");
+      return;
+    }
     lock.current = true;
     reportUpdate("");
     show("");
@@ -234,14 +245,51 @@ function App() {
     if (manual && !msg) tell("GUOI is up to date");
     start("");
   }
+  trayAction.current = (action) => {
+    if (action === "quit") {
+      quitting.current = true;
+      void win?.close();
+      return;
+    }
+    if (setup || busy || boot || dialog) return;
+    if (action === "labs") visit("labs");
+    if (action === "open") void load();
+    if (action === "settings") modal("Settings");
+    if (action === "update")
+      dirty ? warn("Save your draft before updating.") : void update(true);
+  };
+  useEffect(() => {
+    if (!native) return;
+    const sub = listen<string>("tray-action", ({ payload }) =>
+      trayAction.current(payload),
+    );
+    void invoke<boolean>("startup", { enabled: null })
+      .then(setStartup)
+      .catch(() => {});
+    return () => {
+      void sub.then((off) => off());
+    };
+  }, []);
   useEffect(() => {
     void update();
     if (!native) return;
     const remove = win!.onCloseRequested(async (ev) => {
+      const quit = quitting.current;
+      quitting.current = false;
+      if (!quit && localStorage.closeToTray === "yes") {
+        ev.preventDefault();
+        await depart();
+        try {
+          await win!.hide();
+        } finally {
+          document.querySelector<HTMLElement>(".app")!.style.opacity = "1";
+        }
+        return;
+      }
       if (
         lock.current ||
         (pending.current &&
-          !(await window.confirm("Discard unsaved changes and close GUOI?")))
+          !window.confirm("Discard unsaved changes and close GUOI?"))
       )
         ev.preventDefault();
       else await depart();
@@ -481,26 +529,39 @@ function App() {
       await refreshGit();
     });
   }
-  function save() {
-    if (!doc || !dirty) return;
-    void run("Saving file", async () => {
-      const raw = doc.raw.includes("\r\n")
-        ? doc.draft.replaceAll("\n", "\r\n")
-        : doc.draft;
-      try {
-        await disk("save", doc.path, raw, doc.raw);
-      } catch (e) {
-        if (String(e).includes("changed on disk")) {
+  function save(execute = false) {
+    if (!doc || (!dirty && !execute)) return;
+    void run(dirty ? "Saving file" : "Running", async () => {
+      if (dirty) {
+        const raw = doc.raw.includes("\r\n")
+          ? doc.draft.replaceAll("\n", "\r\n")
+          : doc.draft;
+        try {
+          await disk("save", doc.path, raw, doc.raw);
+        } catch (e) {
+          if (String(e).includes("changed on disk")) {
+            external(true);
+            return;
+          }
+          throw e;
+        }
+        external(false);
+        edit({ ...doc, raw });
+        tell("Saved " + base(doc.path));
+        advance(3);
+        await refreshGit();
+      }
+      if (execute) {
+        if (!dirty && (await disk<string>("read", doc.path)) !== doc.raw) {
           external(true);
+          warn("The file changed on disk. Review it before running.");
           return;
         }
-        throw e;
+        setBusy("Running");
+        print("");
+        const data = await invoke<string>("run_file", { relative: doc.path });
+        print(data || "Finished without output.");
       }
-      external(false);
-      edit({ ...doc, raw });
-      tell("Saved " + base(doc.path));
-      advance(3);
-      await refreshGit();
     });
   }
   async function home() {
@@ -641,6 +702,21 @@ function App() {
                 onClick={() => zoom(win)}
               >
                 <Maximize2 />
+              </button>
+              <button
+                aria-pressed={pinned}
+                aria-label="Always on top"
+                data-tip={pinned ? "Unpin window" : "Always on top"}
+                onClick={async () => {
+                  try {
+                    await win.setAlwaysOnTop(!pinned);
+                    pin(!pinned);
+                  } catch (e) {
+                    warn(String(e));
+                  }
+                }}
+              >
+                <Pin />
               </button>
             </div>
           )}
@@ -1085,23 +1161,9 @@ function App() {
                               <button
                                 aria-label="Run file"
                                 className="runFile"
-                                data-tip="Run saved file"
-                                disabled={dirty || outside || !!busy}
-                                onClick={() => {
-                                  if (
-                                    window.confirm(
-                                      "Run this saved file on your computer? Only run code you trust.",
-                                    )
-                                  )
-                                    void run("Running", async () => {
-                                      print("");
-                                      const data = await invoke<string>(
-                                        "run_file",
-                                        { relative: doc.path },
-                                      );
-                                      print(data || "Finished without output.");
-                                    });
-                                }}
+                                data-tip={dirty ? "Save and run" : "Run file"}
+                                disabled={outside || !!busy}
+                                onClick={() => save(true)}
                               >
                                 <Play />
                                 Run
@@ -1124,7 +1186,7 @@ function App() {
                               className="primary"
                               data-tip="Save (Ctrl + S)"
                               disabled={!dirty}
-                              onClick={save}
+                              onClick={() => save()}
                             >
                               <Save />
                               Save
@@ -1391,7 +1453,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v0.23.16
+              v0.34.24
             </footer>
             {busy && (
               <div className="loading" role="status">
@@ -1499,6 +1561,45 @@ function App() {
                           }}
                         />
                       </label>
+                      {native && (
+                        <>
+                          <label>
+                            Start with Windows
+                            <input
+                              type="checkbox"
+                              checked={!!startup}
+                              disabled={startup === undefined}
+                              onChange={async (e) => {
+                                const enabled = e.currentTarget.checked;
+                                setStartup(undefined);
+                                try {
+                                  setStartup(
+                                    await invoke<boolean>("startup", {
+                                      enabled,
+                                    }),
+                                  );
+                                } catch (err) {
+                                  setStartup(!enabled);
+                                  warn(String(err));
+                                }
+                              }}
+                            />
+                          </label>
+                          <label>
+                            Close to system tray
+                            <input
+                              type="checkbox"
+                              checked={toTray}
+                              onChange={() => {
+                                localStorage.closeToTray = toTray
+                                  ? "no"
+                                  : "yes";
+                                setTray(!toTray);
+                              }}
+                            />
+                          </label>
+                        </>
+                      )}
                       {hub && (
                         <button onClick={() => show("Plugins")}>
                           <Puzzle />
@@ -1517,6 +1618,23 @@ function App() {
                         <Keyboard />
                         Keyboard shortcuts
                       </button>
+                      <div className="aboutGuoi">
+                        <img src={logo} width={44} alt="" />
+                        <div>
+                          <b>GUOI · by Daronely</b>
+                          <p>
+                            A quiet place for local projects, playful companions
+                            and Persian voice experiments.
+                          </p>
+                        </div>
+                        <button
+                          aria-label="About GUOI on GitHub"
+                          data-tip="GUOI on GitHub"
+                          onClick={() => void invoke("github")}
+                        >
+                          <ExternalLink />
+                        </button>
+                      </div>
                     </>
                   ) : dialog === "Shortcuts" ? (
                     [
@@ -1685,6 +1803,10 @@ function App() {
             finish={(a) => {
               if (a) {
                 localStorage.character = JSON.stringify(a);
+                if (native)
+                  void invoke("character_file", {
+                    value: localStorage.character,
+                  }).catch(() => warn("Could not back up this character."));
                 customize(a);
               }
               stage("");
@@ -1695,4 +1817,22 @@ function App() {
     </Face.Provider>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+async function bootCharacter() {
+  if (native) {
+    try {
+      const data = await invoke<string | null>("character_file", {
+        value: null,
+      });
+      if (data && !localStorage.character) {
+        JSON.parse(data);
+        localStorage.character = data;
+      }
+      if (localStorage.character && !data)
+        await invoke("character_file", { value: JSON.stringify(saved()) });
+    } catch {
+      console.warn("Could not restore the character backup.");
+    }
+  }
+  createRoot(document.getElementById("root")!).render(<App />);
+}
+void bootCharacter();

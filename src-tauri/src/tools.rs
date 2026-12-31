@@ -5,7 +5,7 @@ use std::{
     process::{Command, Stdio},
     time::Duration,
 };
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 fn hidden(exe: &str) -> Command {
     let mut c = Command::new(exe);
@@ -24,7 +24,11 @@ pub fn github() -> Result<(), String> {
         .map(|_| ())
         .map_err(|e| e.to_string())
 }
-fn python(script: &str, payload: Value) -> Result<String, String> {
+fn python(
+    script: &str,
+    payload: Value,
+    progress: Option<tauri::AppHandle>,
+) -> Result<String, String> {
     let mut child = hidden(if cfg!(windows) {
         "python.exe"
     } else {
@@ -42,21 +46,46 @@ fn python(script: &str, payload: Value) -> Result<String, String> {
         .unwrap()
         .write_all(payload.to_string().as_bytes())
         .map_err(|e| e.to_string())?;
+    let stream = progress.map(|app| {
+        use std::io::{BufRead, BufReader};
+        let stdout = child.stdout.take().unwrap();
+        std::thread::spawn(move || {
+            for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+                if let Ok(value) = serde_json::from_str::<Value>(&line) {
+                    let _ = app.emit("engine-progress", value);
+                }
+            }
+        })
+    });
     let out = child.wait_with_output().map_err(|e| e.to_string())?;
+    if let Some(thread) = stream {
+        let _ = thread.join();
+    }
     if !out.status.success() {
         let reason = String::from_utf8_lossy(&out.stderr);
-        return Err(if reason.contains("HTTP Error") {
-            "Download failed. Check access to GitHub and Hugging Face."
-        } else if reason.contains("verification") {
-            "Model verification failed. Installation stopped."
-        } else if reason.contains("No such file") || reason.contains("WinError 2") {
-            "Required tool missing. Check Python, your compiler or model installation."
-        } else if reason.contains("TimeoutExpired") {
-            "Time limit exceeded."
-        } else {
-            "Engine failed. Check Python 3.12, available disk space and installed dependencies."
-        }
-        .into());
+        return Err(
+            if reason.contains("pip") && reason.contains("CalledProcessError") {
+                "Speech dependencies failed. Check Python 3.12 x64 and access to PyPI, then retry."
+            } else if reason.contains("No space left") {
+                "Free disk space and try again."
+            } else if reason.contains("URLError")
+                || reason.contains("timed out")
+                || reason.contains("ConnectionError")
+            {
+                "Transfer interrupted. Retry to resume the partial file."
+            } else if reason.contains("HTTP Error") {
+                "Download failed. Check access to GitHub and Hugging Face."
+            } else if reason.contains("verification") {
+                "Model verification failed. Installation stopped."
+            } else if reason.contains("No such file") || reason.contains("WinError 2") {
+                "Required tool missing. Check Python, your compiler or model installation."
+            } else if reason.contains("TimeoutExpired") {
+                "Time limit exceeded."
+            } else {
+                "Engine failed. Check Python 3.12, available disk space and installed dependencies."
+            }
+            .into(),
+        );
     }
     Ok(String::from_utf8_lossy(&out.stdout).trim_end().to_string())
 }
@@ -74,7 +103,17 @@ pub async fn engine(
         .map_err(|e| e.to_string())?
         .join("engines");
     if op == "status" {
-        return Ok(json!({"gooya":root.join("gooya.ready").exists(),"speak":root.join("voice.ready").exists(),"chat":root.join("qwen.gguf").exists()&&root.join("llama/llama-completion.exe").exists()}).to_string());
+        let installed = |files: &[&str]| files.iter().all(|f| root.join(f).is_file());
+        let voice = installed(&[if cfg!(windows) {
+            "voice/Scripts/python.exe"
+        } else {
+            "voice/bin/python"
+        }]);
+        return Ok(json!({
+         "gooya":voice&&installed(&["gooya.ready","gooya.onnx","gooya.onnx.json","encoder_model.onnx","decoder_model.onnx"]),
+         "speak":voice&&installed(&["voice.ready","amir.onnx","amir.onnx.json"]),
+         "chat":installed(&["qwen.gguf","llama/llama-completion.exe"])
+        }).to_string());
     }
     if !matches!(
         op.as_str(),
@@ -82,7 +121,8 @@ pub async fn engine(
     ) {
         return Err("Unknown model".into());
     }
-    tauri::async_runtime::spawn_blocking(move||python(include_str!("runtime.py"),json!({"root":root,"op":op,"text":text,"messages":messages,"gooya":include_str!("gooya.py")}))).await.map_err(|e|e.to_string())?
+    let install = op.starts_with("install");
+    tauri::async_runtime::spawn_blocking(move||python(include_str!("runtime.py"),json!({"root":root,"op":op,"text":text,"messages":messages,"gooya":include_str!("gooya.py"),"progress":install}),install.then_some(app))).await.map_err(|e|e.to_string())?
 }
 #[tauri::command]
 pub async fn ask(
@@ -142,7 +182,11 @@ fn execute(root: &Path, rel: &str) -> Result<String, String> {
     if !file.is_file() {
         return Err("Save the file first.".into());
     }
-    python(include_str!("run.py"), json!({"root":root,"file":file}))
+    python(
+        include_str!("run.py"),
+        json!({"root":root,"file":file}),
+        None,
+    )
 }
 #[tauri::command]
 pub async fn run_file(

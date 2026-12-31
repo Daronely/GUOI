@@ -19,15 +19,13 @@ export function installed(): Plugin[] {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? "null");
     if (Array.isArray(data))
-      return data
-        .slice(0, 12)
-        .map((p) => ({
-          ...parsePlugin(
-            { ...p, icon: p.icon ?? (p.id === "pets" ? "cat" : "prism") },
-            p.id,
-          ),
-          disabled: p.disabled === true,
-        }));
+      return data.slice(0, 12).map((p) => ({
+        ...parsePlugin(
+          { ...p, icon: p.icon ?? (p.id === "pets" ? "cat" : "prism") },
+          p.id,
+        ),
+        disabled: p.disabled === true,
+      }));
   } catch {
     /* Ignore damaged storage. */
   }
@@ -80,6 +78,42 @@ export const Sprite = memo(function Sprite({ pet }: { pet: Walker }) {
 });
 function Wander({ pet, i, still }: { pet: Walker; i: number; still: boolean }) {
   const [action, play] = useState("");
+  const [love, petting] = useState(0);
+  const body = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (love) {
+      const timer = setTimeout(() => petting(0), 1050);
+      return () => clearTimeout(timer);
+    }
+  }, [love]);
+  useEffect(() => {
+    if (still || pet.id !== "pets") return;
+    const node = body.current!;
+    function look(e: PointerEvent) {
+      const box = node.getBoundingClientRect();
+      const dx = e.clientX - box.left - box.width / 2,
+        dy = e.clientY - box.top - box.height / 2;
+      const near = Math.hypot(dx, dy) < 145;
+      node.classList.toggle("curious", near);
+      const reverse =
+        near && getComputedStyle(node).transform.startsWith("matrix(-");
+      node.style.setProperty(
+        "--eye-x",
+        near ? Math.sign(dx) * (reverse ? -1 : 1) + "px" : "0px",
+      );
+      node.style.setProperty("--eye-y", near ? Math.sign(dy) + "px" : "0px");
+    }
+    function leave() {
+      node.classList.remove("curious");
+    }
+    document.addEventListener("pointermove", look);
+    document.addEventListener("pointerleave", leave);
+    return () => {
+      leave();
+      document.removeEventListener("pointermove", look);
+      document.removeEventListener("pointerleave", leave);
+    };
+  }, [still, pet.id]);
   useEffect(() => {
     let timer: number,
       index = 0;
@@ -100,24 +134,34 @@ function Wander({ pet, i, still }: { pet: Walker; i: number; still: boolean }) {
     return () => clearTimeout(timer);
   }, [pet, i, still]);
   return (
-    <div
-      className="walker"
+    <button
+      type="button"
+      ref={body}
+      aria-label={"Pet " + pet.name}
+      onClick={() => petting((n) => n + 1)}
+      className={"walker" + (love ? " loved" : "")}
       style={{
         animationDuration: pet.seconds + "s",
-        animationPlayState: action ? "paused" : "running",
+        animationPlayState: action || love ? "paused" : "running",
         animationDelay: -pet.seconds * (0.07 + i * 0.31) + "s",
       }}
     >
-      <div className={action === "roll" ? "rollFrames" : ""}>
+      {love > 0 && (
+        <span className="heart" key={love}>
+          ♥
+        </span>
+      )}
+      <div className={action === "roll" && !love ? "rollFrames" : ""}>
         <Sprite
           pet={
-            action && pet.actions?.[action]
+            !love && action && pet.actions?.[action]
               ? { ...pet, frames: pet.actions[action] }
               : pet
           }
         />
+        {pet.id === "pets" && !action && <span className="gaze" />}
       </div>
-    </div>
+    </button>
   );
 }
 export function Walkers({ pets, reduce }: { pets: Plugin[]; reduce: boolean }) {
@@ -131,7 +175,7 @@ export function Walkers({ pets, reduce }: { pets: Plugin[]; reduce: boolean }) {
     return () => q.removeEventListener("change", update);
   }, []);
   return (
-    <div className="trail" aria-hidden>
+    <div className="trail">
       {pets.map((p, i) =>
         p.kind === "walker" ? (
           <Wander still={reduce || still} key={p.id} pet={p} i={i} />
@@ -143,7 +187,10 @@ export function Walkers({ pets, reduce }: { pets: Plugin[]; reduce: boolean }) {
 function Options({ p, save }: { p: Plugin; save: (v: Plugin) => void }) {
   return (
     <details>
-      <summary>{p.name} settings</summary>
+      <summary>
+        <Sparkles />
+        {p.name} settings
+      </summary>
       {p.kind === "walker" ? (
         <label>
           Walking pace

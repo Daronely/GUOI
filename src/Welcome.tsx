@@ -25,12 +25,12 @@ const pages = [
   [
     files,
     "Your first little file",
-    "Use New file in Explorer. Try hello.py, type a few lines and press Ctrl + S to save. The house brings you back to the hub.",
+    "Try hello.py in Explorer. Run saves edits first and executes the file on this PC. Only run code you trust.",
   ],
   [
     pets,
     "A little company",
-    "Open Plugins with the puzzle button. Install Pets from GitHub to meet Miso. Choose a pace and watch your cat take little breaks.",
+    "Open Plugins with the puzzle button. Install Pets from GitHub to meet Miso. Choose a pace in Pets settings. Tap your cat for a heart.",
   ],
   [
     prism,
@@ -40,7 +40,7 @@ const pages = [
   [
     labs,
     "Give words a voice",
-    "In Labs, install Gooya or Amir. Type in Persian and select Read aloud. Install Qwen for offline chat with your companion.",
+    "Use Labs → Models to install Gooya, Amir or Qwen. Track each download, then open AI to read Persian aloud.",
   ],
 ];
 const names = [
@@ -108,6 +108,9 @@ const defaults = {
   name: "Guoi",
   coat: 0,
   iris: 0,
+  hairColor: "",
+  hatColor: "",
+  outfitColor: "",
   Hair: 0,
   Eyes: 0,
   Hat: 0,
@@ -117,6 +120,8 @@ type Look = typeof defaults;
 export function saved(): Look {
   try {
     const a = { ...defaults, ...JSON.parse(localStorage.character) };
+    for (const k of ["hairColor", "hatColor", "outfitColor"])
+      if (!/^#[a-f0-9]{6}$/i.test(a[k])) a[k] = "";
     if (
       typeof a.name === "string" &&
       a.name.trim() &&
@@ -181,14 +186,20 @@ export function portrait(a: Look) {
   if (hair)
     svg = svg.replace(
       /<path fill="#ffe28b".*/,
-      '<path fill="' + shade + '" d="' + hair + '"/>',
+      '<path fill="' + (a.hairColor || shade) + '" d="' + hair + '"/>',
     );
+  if (!a.Hat && a.hatColor) svg = svg.replace("#4ac6a5", a.hatColor);
+  const tint = (piece: string, color: string) =>
+    color ? piece.replace(/fill="#[a-f0-9]+"/i, 'fill="' + color + '"') : piece;
   return (
     "data:image/svg+xml," +
     encodeURIComponent(
       svg
         .replace("#91ffda", colors[a.iris])
-        .replace("</svg>", hat + outfit + "</svg>"),
+        .replace(
+          "</svg>",
+          tint(hat, a.hatColor) + tint(outfit, a.outfitColor) + "</svg>",
+        ),
     )
   );
 }
@@ -214,6 +225,9 @@ export function useIcon(win: AppWindow | null, url: string) {
         try {
           if (!stale) {
             await win.setIcon(icon);
+            await invoke("tray_icon", {
+              pixels: Array.from(ctx.getImageData(0, 0, 64, 64).data),
+            }).catch(() => {});
             await invoke("sync_taskbar");
           }
         } finally {
@@ -373,6 +387,14 @@ export function Welcome({
                     </div>
                   );
                 }
+                const tint =
+                  k === "Hair"
+                    ? "hairColor"
+                    : k === "Hat"
+                      ? "hatColor"
+                      : k === "Outfit"
+                        ? "outfitColor"
+                        : null;
                 const list = groups[k];
                 const cycle = (d: number) =>
                   set({ ...a, [k]: (a[k] + list.length + d) % list.length });
@@ -399,6 +421,34 @@ export function Welcome({
                         <ChevronRight />
                       </button>
                     </div>
+                    {tint && (
+                      <input
+                        type="color"
+                        className="tint"
+                        aria-label={label + " color"}
+                        value={
+                          a[tint] ||
+                          (k === "Hair"
+                            ? "#7043ba"
+                            : k === "Hat"
+                              ? "#4ac6a5"
+                              : "#fe8769")
+                        }
+                        onChange={(e) =>
+                          set({
+                            ...a,
+                            [tint]: e.target.value,
+                            ...(k === "Hair" && !a.Hair
+                              ? { Hair: 1 }
+                              : k === "Outfit" && !a.Outfit
+                                ? { Outfit: 1 }
+                                : k === "Hat" && a.Hat === 5
+                                  ? { Hat: 1 }
+                                  : {}),
+                          })
+                        }
+                      />
+                    )}
                   </div>
                 );
               },
