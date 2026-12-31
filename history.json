@@ -8,6 +8,13 @@
   "versioning": "Independent major.feature.fix counters. See AGENTS.md.",
   "releases": [
     {
+      "version": "1.0.2",
+      "title": "Voice selection",
+      "changes": [
+        "Choosing Use in Models opens the Persian reader with your selected voice and keeps the current draft."
+      ]
+    },
+    {
       "version": "1.0.1",
       "title": "Miso in motion",
       "changes": [

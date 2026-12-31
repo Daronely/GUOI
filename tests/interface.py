@@ -21,6 +21,11 @@ def check_labs(page):
         button(back).first.click()
         assert reader.input_value() == draft
         assert voice.input_value() == "speak"
+    voice.select_option("gooya")
+    button("Models").click()
+    page.locator(".model").filter(has_text="Amir").get_by_role("button", name="Use").click()
+    assert reader.is_visible(), "Use left the Persian reader hidden"
+    assert reader.input_value() == draft and voice.input_value() == "speak"
     page.reload()
     button("Labs").first.click()
     assert reader.input_value() != draft
@@ -69,7 +74,7 @@ with sync_playwright() as pw:
               const file = args.id ? args.id + "/plugin.json" : "index.json";
               return (await fetch("/plugins/" + file)).text();
             }
-            return cmd === "engine" ? "{}" : null;
+            return cmd === "engine" ? JSON.stringify({speak:true, gooya:true}) : null;
           }
         };
     """)

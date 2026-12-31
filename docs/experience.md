@@ -50,3 +50,7 @@ The cat kept its raised pose more than 600 pixels away from a stationary pointer
 The [1.0.0](https://github.com/Daronely/GUOI/actions/runs/52952156986) and [1.0.1](https://github.com/Daronely/GUOI/actions/runs/52953446295) public installers each passed signature and signed-version checks. Each clean Windows installation independently downloaded the matching SHA-256 recorded in history.json and logged 19 passes. The runs used Windows pointer input for minimize and restore, pinning, plugin reinstall, file operations and conflicts, Python, the garden, startup registration, tray hiding and exit. Gooya produced Persian audio and Qwen replied locally. [Optional model checks](https://github.com/Daronely/GUOI/actions/runs/52951063618) covered Amir too.
 
 In 1.0.0 Qwen suggested Labs as another way to open a project. In 1.0.1 it correctly suggested Project Hub. Model output varies. Use Project Hub → Open project. Both releases used Chromium with simulated native commands for the dedicated draft test. The 1.0.1 gaze regression used the browser animation clock. No live upgrade between versions, Windows reboot, individual tray commands or external AI providers were tested in these runs.
+
+## 1.0.2 · Voice selection
+
+Before the fix, selecting Amir with Use on Models changed a hidden selector. The reader remained invisible. The Chromium test now verifies that Use opens the AI tab with the requested voice and the original Persian draft. The local model status was simulated in this test.

@@ -199,6 +199,12 @@ export function Labs({
   const { text, write, voice, select } = state;
   const { ready, busy, error, start, audio, transfer } = state;
   const [tab, chooseTab] = useState("AI");
+  const reader = useRef<HTMLTextAreaElement>(null);
+  function useVoice(id: string) {
+    select(id);
+    chooseTab("AI");
+    requestAnimationFrame(() => reader.current?.focus());
+  }
   return (
     <main className="labs">
       <div className="labTabs">
@@ -236,6 +242,7 @@ export function Labs({
               <AudioLines /> Persian reader
             </h2>
             <textarea
+              ref={reader}
               dir="rtl"
               lang="fa"
               maxLength={600}
@@ -285,7 +292,7 @@ export function Labs({
                   id === "chat" ? (
                     <button aria-label="Chat with Qwen" onClick={chat}>Chat</button>
                   ) : (
-                    <button onClick={() => select(id)}>
+                    <button onClick={() => useVoice(id)}>
                       <Check /> Use
                     </button>
                   )

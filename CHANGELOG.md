@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 — Voice selection
+
+- Choosing Use in Models opens the Persian reader with your selected voice and keeps the current draft.
+
 ## 1.0.1 — Miso in motion
 
 - Update Miso’s gaze when the cat approaches or leaves a stationary pointer. Stop tracking on focus loss or reduced motion.
