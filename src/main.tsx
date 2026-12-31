@@ -345,7 +345,10 @@ function App() {
   }
   function modal(s: string) {
     if (s === "Terminal" && solo && p) {
-      dock((value) => !value);
+      if (focusMode) {
+        calm(false);
+        dock(true);
+      } else dock((value) => !value);
       return;
     }
     input("");
@@ -1645,7 +1648,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.45.22
+              v1.45.23
             </footer>
             {busy && (
               <div className="loading" role="status">

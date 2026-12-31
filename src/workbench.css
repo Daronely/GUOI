@@ -220,3 +220,9 @@
 @media (max-width:980px) {
   .codeArt {width:140px;}
 }
+
+/* Keep the shell and secondary view mounted while the writer focuses. */
+.workspace.quiet .editor > .docked,
+.workspace.quiet .panes > :not(:first-child) {
+  display: none;
+}
