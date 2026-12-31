@@ -79,7 +79,16 @@ export const Sprite = memo(function Sprite({ pet }: { pet: Walker }) {
 function Wander({ pet, i, still }: { pet: Walker; i: number; still: boolean }) {
   const [action, play] = useState("");
   const [love, petting] = useState(0);
-  useEffect(()=>{const on=(e:Event)=>{const s=(e as CustomEvent).detail;if(["Commit","Success","Focus complete"].includes(s))petting(n=>n+1);if(s==="Error")play("look")};window.addEventListener("activity",on);return()=>window.removeEventListener("activity",on)},[])
+  useEffect(() => {
+    const on = (e: Event) => {
+      const s = (e as CustomEvent).detail;
+      if (["Commit", "Success", "Focus complete"].includes(s))
+        petting((n) => n + 1);
+      if (s === "Error") play("look");
+    };
+    window.addEventListener("activity", on);
+    return () => window.removeEventListener("activity", on);
+  }, []);
   const body = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (love) {
@@ -172,12 +181,16 @@ function Wander({ pet, i, still }: { pet: Walker; i: number; still: boolean }) {
       <div className={action === "roll" && !love ? "rollFrames" : ""}>
         <Sprite
           pet={
-            love && pet.actions?.sit ? {...pet,frames:pet.actions.sit} : action && pet.actions?.[action]
-              ? { ...pet, frames: pet.actions[action] }
-              : pet
+            love && pet.actions?.sit
+              ? { ...pet, frames: pet.actions.sit }
+              : action && pet.actions?.[action]
+                ? { ...pet, frames: pet.actions[action] }
+                : pet
           }
         />
-        {pet.id === "pets" && ["","sit","stand","look"].includes(action) && <span className="gaze" />}
+        {pet.id === "pets" && ["", "sit", "stand", "look"].includes(action) && (
+          <span className="gaze" />
+        )}
       </div>
     </button>
   );
@@ -203,7 +216,7 @@ export function Walkers({ pets, reduce }: { pets: Plugin[]; reduce: boolean }) {
   );
 }
 function Options({ p, save }: { p: Plugin; save: (v: Plugin) => void }) {
-  if(p.kind==="runner")return null;
+  if (p.kind === "runner") return null;
   return (
     <details>
       <summary>
@@ -305,7 +318,14 @@ export function Plugins({
   const [search, find] = useState(""),
     [updates, offer] = useState<Record<string, Plugin>>({}),
     [filter, select] = useState("All");
-  const [ids, setIds] = useState<string[]>(["pets","prism","python","java","native-c","dotnet"]),
+  const [ids, setIds] = useState<string[]>([
+      "pets",
+      "prism",
+      "python",
+      "java",
+      "native-c",
+      "dotnet",
+    ]),
     [message, set] = useState(""),
     [busy, wait] = useState(false);
   const activeView = useRef(true);
@@ -424,14 +444,32 @@ export function Plugins({
             ],
             label =
               active?.name ??
-              (id === "pets" ? "Pets" : id === "prism" ? "Prism" : ({"python":"Python","native-c":"C and C++",java:"Java",dotnet:"C#"} as Record<string,string>)[id]||id);
+              (id === "pets"
+                ? "Pets"
+                : id === "prism"
+                  ? "Prism"
+                  : (
+                      {
+                        python: "Python",
+                        "native-c": "C and C++",
+                        java: "Java",
+                        dotnet: "C#",
+                      } as Record<string, string>
+                    )[id] || id);
           return (
             <div className="package" key={id}>
               <div className="catalogue">
                 <span className={"pluginIcon " + id}>
                   <Icon />
                 </span>
-                <b>{label}</b><small>{id==="pets"?"Everywhere":id==="prism"?"Editor":"Run"}</small>
+                <b>{label}</b>
+                <small>
+                  {id === "pets"
+                    ? "Everywhere"
+                    : id === "prism"
+                      ? "Editor"
+                      : "Run"}
+                </small>
                 <small>{active?.version}</small>
                 <i />
                 {active ? (

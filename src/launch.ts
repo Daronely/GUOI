@@ -76,7 +76,11 @@ export async function launch(
     if (phase.startsWith("Restarting"))
       return "Update installed. Restart Project Hub manually.";
     if (phase.startsWith("Installing"))
-      return phase + " failed. Check disk space and permissions.";
+      return (
+        phase +
+        " failed. Check disk space and permissions. " +
+        reason.slice(0, 180)
+      );
     return phase + " failed. Continuing with your installed version.";
   } finally {
     await update?.close?.().catch(() => {});

@@ -1,6 +1,6 @@
-import {EditorState} from "@codemirror/state"
-import type {CompletionContext} from "@codemirror/autocomplete"
-import {invoke} from "@tauri-apps/api/core"
+import { EditorState } from "@codemirror/state";
+import type { CompletionContext } from "@codemirror/autocomplete";
+import { invoke } from "@tauri-apps/api/core";
 import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
 import { csharp } from "@exercism/codemirror-lang-csharp";
@@ -67,12 +67,38 @@ export default function Editor({
     );
     return [
       lang(),
-      ...(path.endsWith(".py")&&plugins.some(x=>x.kind==="runner"&&x.id==="python")?[EditorState.languageData.of(()=>[{autocomplete:async(c:CompletionContext)=>{
-       if(!c.explicit)return null
-       const line=c.state.doc.lineAt(c.pos)
-       const options=await invoke<string[]>("utility",{kind:"workspace",args:{op:"complete",path,text:c.state.doc.toString(),position:{line:line.number-1,character:c.pos-line.from}}}).catch(()=>[])
-       return {from:c.matchBefore(/\w*/)?.from??c.pos,options:options.map(label=>({label,detail:"Jedi"}))}
-      }}])]:[]),
+      ...(path.endsWith(".py") &&
+      plugins.some((x) => x.kind === "runner" && x.id === "python")
+        ? [
+            EditorState.languageData.of(() => [
+              {
+                autocomplete: async (c: CompletionContext) => {
+                  if (!c.explicit) return null;
+                  const line = c.state.doc.lineAt(c.pos);
+                  const options = await invoke<string[]>("utility", {
+                    kind: "workspace",
+                    args: {
+                      op: "complete",
+                      path,
+                      text: c.state.doc.toString(),
+                      position: {
+                        line: line.number - 1,
+                        character: c.pos - line.from,
+                      },
+                    },
+                  }).catch(() => []);
+                  return {
+                    from: c.matchBefore(/\w*/)?.from ?? c.pos,
+                    options: options.map((label) => ({
+                      label,
+                      detail: "Jedi",
+                    })),
+                  };
+                },
+              },
+            ]),
+          ]
+        : []),
       ...(quiet ? [EditorView.lineWrapping] : []),
       ...(theme?.kind === "highlight"
         ? [...colors(theme, light), ...languageTools(name)]

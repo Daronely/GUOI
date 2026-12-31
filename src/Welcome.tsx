@@ -15,7 +15,7 @@ const pages = [
   [
     home,
     "Your own corner",
-    "Start at GUOI home. Open Project Hub to work on a folder, or visit Labs to try local AI. The four squares take you home.",
+    "Start at GUOI home. Try Project Hub for files, Labs for local AI or VM for a virtual machine. The four squares take you home.",
   ],
   [
     hub,
@@ -25,7 +25,7 @@ const pages = [
   [
     files,
     "Your first little file",
-    "Try hello.py in Explorer. Run saves edits first and executes the file on this PC. Only run code you trust.",
+    "Try hello.py in Explorer. Enable Python in Plugins. Run saves and executes the file on this PC. Only run code you trust.",
   ],
   [
     pets,
@@ -35,7 +35,7 @@ const pages = [
   [
     prism,
     "Find your colors",
-    "Install Prism from Plugins for colorful code and matching brackets. Choose colors and languages in its settings. Both plugins are optional.",
+    "Install Prism from Plugins for colorful code and matching brackets. Choose colors and languages in its settings. Plugins are optional.",
   ],
   [
     labs,
@@ -115,6 +115,7 @@ const defaults = {
   Eyes: 0,
   Hat: 0,
   Outfit: 0,
+  Motion: 0,
 };
 type Look = typeof defaults;
 export function saved(): Look {
@@ -209,35 +210,39 @@ export function useIcon(win: AppWindow | null, url: string) {
     let stale = false;
     const img = new Image();
     img.src = url;
-    const apply=()=>void img
-      .decode()
-      .then(async () => {
-        const c = document.createElement("canvas");
-        c.width = c.height = 64;
-        const ctx = c.getContext("2d")!;
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(img, 0, 0, 64, 64);
-        const icon = await TauriImage.new(
-          new Uint8Array(ctx.getImageData(0, 0, 64, 64).data.buffer),
-          64,
-          64,
-        );
-        try {
-          if (!stale) {
-            await win.setIcon(icon);
-            await invoke("tray_icon", {
-              pixels: Array.from(ctx.getImageData(0, 0, 64, 64).data),
-            }).catch(() => {});
-            await invoke("sync_taskbar");
+    const apply = () =>
+      void img
+        .decode()
+        .then(async () => {
+          const c = document.createElement("canvas");
+          c.width = c.height = 64;
+          const ctx = c.getContext("2d")!;
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, 0, 0, 64, 64);
+          const icon = await TauriImage.new(
+            new Uint8Array(ctx.getImageData(0, 0, 64, 64).data.buffer),
+            64,
+            64,
+          );
+          try {
+            if (!stale) {
+              await win.setIcon(icon);
+              await invoke("tray_icon", {
+                pixels: Array.from(ctx.getImageData(0, 0, 64, 64).data),
+              }).catch(() => {});
+              await invoke("sync_taskbar");
+            }
+          } finally {
+            await icon.close();
           }
-        } finally {
-          await icon.close();
-        }
-      })
-      .catch(() => console.warn("Window icon unavailable"));
-    apply();const retry=setTimeout(apply,1700);window.addEventListener("focus",apply)
+        })
+        .catch(() => console.warn("Window icon unavailable"));
+    apply();
+    const retry = setTimeout(apply, 1700);
+    window.addEventListener("focus", apply);
     return () => {
-      clearTimeout(retry);window.removeEventListener("focus",apply)
+      clearTimeout(retry);
+      window.removeEventListener("focus", apply);
       stale = true;
     };
   }, [win, url]);
@@ -312,9 +317,15 @@ export function Welcome({
       ) : (
         <section className="maker">
           <div className="sample">
-            <img src={portrait(a)} />
+            <img className={["", "bob", "wave"][a.Motion]} src={portrait(a)} />
             <h2>{a.name.trim() || "Guoi"}</h2>
-            <small>YOUR COMPANION</small>
+            <button
+              className="motionChoice"
+              aria-label="Change animation"
+              onClick={() => set({ ...a, Motion: (a.Motion + 1) % 3 })}
+            >
+              {["Still", "Bounce", "Wiggle"][a.Motion]} ↻
+            </button>
           </div>
           <div className="choices">
             <h2>Make it yours</h2>

@@ -24,6 +24,14 @@ pub fn github() -> Result<(), String> {
         .map(|_| ())
         .map_err(|e| e.to_string())
 }
+#[tauri::command]
+pub fn releases() -> Result<(), String> {
+    hidden("explorer.exe")
+        .arg("https://github.com/Daronely/GUOI/releases/latest")
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
 fn python(
     script: &str,
     payload: Value,

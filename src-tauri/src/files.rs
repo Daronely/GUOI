@@ -162,6 +162,39 @@ pub fn operate(
 mod tests {
     use super::*;
     #[test]
+    fn wide_text_roundtrip() {
+        let dir = tempfile::tempdir().unwrap();
+        for little in [true, false] {
+            let encode = |s: &str| {
+                std::iter::once(0xfeffu16)
+                    .chain(s.encode_utf16())
+                    .flat_map(|x| {
+                        if little {
+                            x.to_le_bytes()
+                        } else {
+                            x.to_be_bytes()
+                        }
+                    })
+                    .collect::<Vec<_>>()
+            };
+            let path = dir.path().join("wide.txt");
+            fs::write(&path, encode("سلام")).unwrap();
+            assert_eq!(read(&path).unwrap(), "سلام");
+            operate(
+                dir.path(),
+                "save",
+                "wide.txt",
+                Some("🌷".into()),
+                Some("سلام".into()),
+            )
+            .unwrap();
+            assert_eq!(fs::read(path).unwrap(), encode("🌷"));
+        }
+        let path = dir.path().join("large.txt");
+        fs::write(&path, "a".repeat(3 * 1024 * 1024)).unwrap();
+        assert_eq!(read(&path).unwrap().len(), 3 * 1024 * 1024);
+    }
+    #[test]
     fn live_listing_and_conflicts() {
         let dir = tempfile::tempdir().unwrap();
         let run = |op: &str, name: &str| operate(dir.path(), op, name, None, None);

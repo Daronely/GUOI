@@ -1308,7 +1308,7 @@ dependencies = [
 
 [[package]]
 name = "guoi"
-version = "1.0.4"
+version = "1.37.19"
 dependencies = [
  "reqwest",
  "serde",

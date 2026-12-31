@@ -111,10 +111,9 @@ $null=Locate 'Remove Pets'
 Hit 'Install Prism'
 $null=Locate 'Remove Prism'
 Capture 'installedPlugins'
-$python=Locate 'Install Python'
-$python.GetCurrentPattern([System.Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView()
-Start-Sleep -Milliseconds 450
-Hit 'Install Python'
+Hit "Search plugins"
+[System.Windows.Forms.SendKeys]::SendWait("python")
+Hit "Install Python"
 $null=Locate 'Remove Python'
 Hit 'Close dialog'
 Write-Host 'PASS GitHub plugin reinstall'

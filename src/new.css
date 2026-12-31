@@ -1,56 +1,460 @@
-body,.app input,.app textarea,.app bdi{font-family:"Manrope Variable","Baloo Bhaijaan 2 Variable","Vazirmatn Variable",sans-serif}
-.app [lang=fa]{font:500 22px/1.9 "Baloo Bhaijaan 2 Variable","Vazirmatn Variable"}
-.app .centerAction{justify-content:center;margin-inline:auto}
-.sky,.sky:after{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.sky:after{content:"";background:linear-gradient(90deg,#191731f7,transparent 74%)}
-.swing{position:absolute;right:28%;top:-3%;height:68%;width:11%;border:solid #ebc588;border-width:0 3px 8px;transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate;z-index:1}
-.swing img{position:absolute;bottom:0;width:100%;left:0;filter:drop-shadow(0 4px 5px #20152f66)}
-@keyframes sway{from{rotate:-12deg}to{rotate:12deg}}
-.hubScroll .suite .shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
-.suite .shelf button{min-width:0;padding:15px}
-.app .garden:has(svg)>span{bottom:6px;top:auto}
-.app .holdRing{left:-34px;top:auto;bottom:7px;z-index:8}
-.walker .heart{left:50%;margin-left:-9px;bottom:97%;font:17px sans-serif;animation:affection 1s ease-out both}
-.loved>div{animation:none}
-@keyframes affection{0%{scale:.25;opacity:0}30%{scale:1;opacity:1}100%{translate:0 -18px;opacity:0}}
-header .pinned:before{content:"";position:absolute;width:4px;height:4px;border-radius:50%;box-shadow:0 17px #ccadff,17px 0 #86f0bb,-13px 12px #ffa6ac,-17px -4px #ccadff,11px -12px #ffa6ac;animation:pinpop .72s both;pointer-events:none}
-@keyframes pinpop{from{scale:.2}to{scale:2;rotate:36deg;opacity:0}}
-.labs .labGrid{grid-template-columns:1fr}
-.readerOnly section+section{display:none}
-.labs{max-width:850px;margin:auto;padding-bottom:100px}
-.labs .labGrid section{padding:clamp(16px,3vw,30px);overflow:visible}
-.labs .labGrid textarea{min-height:144px}
-.labTabs button[aria-pressed=true],.tools button[aria-pressed=true],.picker button[aria-pressed=true]{color:var(--violet);background:#9686ff22}
-.app .meter{position:absolute;bottom:36px;left:14%;right:9%;background:var(--panel);padding:14px 20px;border:1px solid var(--line);border-radius:15px;box-shadow:0 12px 28px #10101e50;z-index:9}
-.picker{position:relative}
-.picker>div{position:absolute;left:0;top:100%;z-index:5;min-width:155px;background:var(--top);border-radius:14px;padding:6px;box-shadow:0 10px 36px #10102060;border:1px solid var(--line);max-height:180px;overflow:auto}
-.picker button,.tools button{background:var(--panel);border:1px solid var(--line);padding:8px 12px;border-radius:11px;gap:8px}
-.picker>div button{width:100%;border:0;background:transparent;justify-content:flex-start}
-.tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
-.machines fieldset{background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:18px}
-.machines label{flex:1;color:var(--muted)}
-.tools input{width:auto;min-width:0;max-width:100%}
-.machines label input{display:block;width:100%;margin-top:6px}
-.machines small{color:var(--muted)}
-.app .editor>.bar,.tabrow{flex:none;min-height:42px;overflow:visible}
-.tabrow{display:flex;gap:3px;padding:4px;overflow:auto;background:var(--top)}
-.tabrow button{padding:3px 12px;white-space:nowrap;max-width:210px;overflow:hidden}
-.tabrow button[aria-pressed=true]{background:var(--panel);color:var(--violet)}
-.panes,.pair,.comparison>div{display:flex;min-height:0;min-width:0}
-.panes,.panes>*,.pair>*,.comparison pre{flex:1;min-width:0;overflow:hidden}
-.panes>*+*{border:0;border-left:2px solid var(--line)}
-.panes iframe{background:white;border:0}
-.palette{border:none;min-width:0;padding:0}
-.palette input{margin-bottom:10px}
-.palette .tools input{margin:0}
-.palette pre,.comparison pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;user-select:text}
-.palette .pair textarea{font:13px/1.6 var(--mono);height:42vh;padding:1em;border:1px solid var(--line);background:var(--bg);color:var(--text)}
-.comparison pre{margin:0;padding:0 8px}
-.comparison{max-height:42vh;overflow:auto}
-.sessionTime{position:absolute;bottom:30px;right:28px;z-index:4;background:var(--top);border:1px solid var(--line);padding:8px;pointer-events:auto}
-.tint{position:absolute;inset:0;pointer-events:none;background:#f6ae63;z-index:2}
-.sky.noon svg{filter:brightness(1.24) hue-rotate(-17deg)}
-.sky.sunrise svg{filter:sepia(.27) brightness(1.2)}
-.sky.Mist:after{background:linear-gradient(90deg,#171936,#e5ceff44)}
-.sky.Rain:before{content:"";position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(108deg,transparent 0 37px,#dde2ff19 38px,transparent 39px);animation:rain 1.8s linear infinite}
-@keyframes rain{to{background-position:-82px 0}}
+body,
+.app input,
+.app textarea,
+.app bdi {
+  font-family:
+    "Manrope Variable", "Baloo Bhaijaan 2 Variable", "Vazirmatn Variable",
+    sans-serif;
+}
+.app [lang="fa"] {
+  font:
+    500 22px/1.9 "Baloo Bhaijaan 2 Variable",
+    "Vazirmatn Variable";
+}
+.app .centerAction {
+  justify-content: center;
+  margin-inline: auto;
+}
+.sky,
+.sky:after {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sky:after {
+  content: "";
+  background: linear-gradient(90deg, #191731f7, transparent 74%);
+}
+.swing {
+  position: absolute;
+  right: 28%;
+  top: -3%;
+  height: 68%;
+  width: 11%;
+  border: solid #ebc588;
+  border-width: 0 3px 8px;
+  transform-origin: 50% 0;
+  animation: sway 5s ease-in-out infinite alternate;
+  z-index: 1;
+}
+.swing img {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  left: 0;
+  filter: drop-shadow(0 4px 5px #20152f66);
+}
+@keyframes sway {
+  from {
+    rotate: -12deg;
+  }
+  to {
+    rotate: 12deg;
+  }
+}
+.hubScroll .suite .shelf {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.suite .shelf button {
+  min-width: 0;
+  padding: 15px;
+}
+.app .garden:has(svg) > span {
+  bottom: 6px;
+  top: auto;
+}
+.app .holdRing {
+  left: -34px;
+  top: auto;
+  bottom: 7px;
+  z-index: 8;
+}
+.walker .heart {
+  left: 50%;
+  margin-left: -9px;
+  bottom: 97%;
+  font: 17px sans-serif;
+  animation: affection 1s ease-out both;
+}
+.loved > div {
+  animation: none;
+}
+@keyframes affection {
+  0% {
+    scale: 0.25;
+    opacity: 0;
+  }
+  30% {
+    scale: 1;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 -18px;
+    opacity: 0;
+  }
+}
+header .pinned:before {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  box-shadow:
+    0 17px #ccadff,
+    17px 0 #86f0bb,
+    -13px 12px #ffa6ac,
+    -17px -4px #ccadff,
+    11px -12px #ffa6ac;
+  animation: pinpop 0.72s both;
+  pointer-events: none;
+}
+@keyframes pinpop {
+  from {
+    scale: 0.2;
+  }
+  to {
+    scale: 2;
+    rotate: 36deg;
+    opacity: 0;
+  }
+}
+.labs .labGrid {
+  grid-template-columns: 1fr;
+}
+.readerOnly section + section {
+  display: none;
+}
+.labs {
+  max-width: 850px;
+  margin: auto;
+  padding-bottom: 100px;
+}
+.labs .labGrid section {
+  padding: clamp(16px, 3vw, 30px);
+  overflow: visible;
+}
+.labs .labGrid textarea {
+  min-height: 144px;
+}
+.labTabs button[aria-pressed="true"],
+.tools button[aria-pressed="true"],
+.picker button[aria-pressed="true"] {
+  color: var(--violet);
+  background: #9686ff22;
+}
+.app .meter {
+  position: absolute;
+  bottom: 36px;
+  left: 14%;
+  right: 9%;
+  background: var(--panel);
+  padding: 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: 0 12px 28px #10101e50;
+  z-index: 9;
+}
+.picker {
+  position: relative;
+}
+.picker > div {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 5;
+  min-width: 155px;
+  background: var(--top);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 10px 36px #10102060;
+  border: 1px solid var(--line);
+  max-height: 180px;
+  overflow: auto;
+}
+.picker button,
+.tools button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border-radius: 11px;
+  gap: 8px;
+}
+.picker > div button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  justify-content: flex-start;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.machines fieldset {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 20px;
+  border-radius: 18px;
+}
+.machines label {
+  flex: 1;
+  color: var(--muted);
+}
+.tools input {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.machines label input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.machines small {
+  color: var(--muted);
+}
+.app .editor > .bar,
+.tabrow {
+  flex: none;
+  min-height: 42px;
+  overflow: visible;
+}
+.tabrow {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  overflow: auto;
+  background: var(--top);
+}
+.tabrow button {
+  padding: 3px 12px;
+  white-space: nowrap;
+  max-width: 210px;
+  overflow: hidden;
+}
+.tabrow button[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--violet);
+}
+.panes,
+.pair,
+.comparison > div {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+}
+.panes,
+.panes > *,
+.pair > *,
+.comparison pre {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.panes > * + * {
+  border: 0;
+  border-left: 2px solid var(--line);
+}
+.panes iframe {
+  background: white;
+  border: 0;
+}
+.palette {
+  border: none;
+  min-width: 0;
+  padding: 0;
+}
+.palette input {
+  margin-bottom: 10px;
+}
+.palette .tools input {
+  margin: 0;
+}
+.palette pre,
+.comparison pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 42vh;
+  overflow: auto;
+  user-select: text;
+}
+.palette .pair textarea {
+  font: 13px/1.6 var(--mono);
+  height: 42vh;
+  padding: 1em;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+}
+.comparison pre {
+  margin: 0;
+  padding: 0 8px;
+}
+.comparison {
+  max-height: 42vh;
+  overflow: auto;
+}
+.sessionTime {
+  position: absolute;
+  bottom: 30px;
+  right: 28px;
+  z-index: 4;
+  background: var(--top);
+  border: 1px solid var(--line);
+  padding: 8px;
+  pointer-events: auto;
+}
+.tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #f6ae63;
+  z-index: 2;
+}
+.sky.noon svg {
+  filter: brightness(1.24) hue-rotate(-17deg);
+}
+.sky.sunrise svg {
+  filter: sepia(0.27) brightness(1.2);
+}
+.sky.Mist:after {
+  background: linear-gradient(90deg, #171936, #e5ceff44);
+}
+.sky.Rain:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    108deg,
+    transparent 0 37px,
+    #dde2ff19 38px,
+    transparent 39px
+  );
+  animation: rain 1.8s linear infinite;
+}
+@keyframes rain {
+  to {
+    background-position: -82px 0;
+  }
+}
+.sky > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tools .primary {
+  background: #bcafff;
+  color: #1d163a;
+  box-shadow: 0 3px #7964b8;
+}
+.app .tools .primary:hover:enabled {
+  background: #d6ccff;
+}
+.hubScroll .suite .intro .primary {
+  background: #ccbdff;
+  color: #211844;
+  box-shadow: 0 3px #8271bd;
+}
+.sky + .intro h1 {
+  font-size: clamp(31px, 4vw, 56px);
+  color: white;
+}
+.app .machines fieldset input:not([type="color"]) {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 8px;
+  border-radius: 9px;
+  color: var(--text);
+}
+.app .machines .tools {
+  margin: 16px 0;
+}
+.app .machines fieldset {
+  background: linear-gradient(130deg, var(--panel), var(--top));
+}
+.app .machines label input {
+  margin-top: 8px;
+}
+@media (max-height: 620px) {
+  .app nav {
+    gap: 3px;
+    padding-block: 4px;
+  }
+  .app nav button {
+    height: 36px;
+    margin-block: 0;
+  }
+}
+.app .sample .motionChoice {
+  background: #1b193cbb;
+  padding: 6px 14px;
+  border-radius: 20px;
+  color: #eeeaff;
+}
+img.bob {
+  animation: bobbling 2s ease-in-out infinite;
+}
+img.wave {
+  animation: wavelet 3s ease-in-out infinite;
+}
+@keyframes bobbling {
+  50% {
+    translate: 0 -9px;
+  }
+}
+@keyframes wavelet {
+  35% {
+    rotate: 8deg;
+  }
+  65% {
+    rotate: -8deg;
+  }
+}
+.sample h2,
+header .word span,
+.app input[dir="auto"] {
+  font-family:
+    "Manrope Variable", "Baloo Bhaijaan 2 Variable", "Vazirmatn Variable",
+    sans-serif;
+}
+.sample img:not(.wave, .bob) {
+  animation: none;
+}
+.app .shade {
+  z-index: 40;
+}
+.app .palette input {
+  width: 100%;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+}
+.app .palette .tools input {
+  width: auto;
+}
+.app .pair textarea {
+  width: 50%;
+  resize: none;
+}
+.app .palette button {
+  min-height: 35px;
+}
+.shade section[role="dialog"] > h2:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--panel);
+  box-shadow:
+    0 -16px var(--panel),
+    0 6px var(--panel);
+  padding: 4px 0;
+}
+.shade [role="dialog"] button {
+  scroll-margin-top: 64px;
+}

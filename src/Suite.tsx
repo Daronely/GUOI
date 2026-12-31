@@ -13,7 +13,8 @@ import {
   Check,
   Paintbrush,
 } from "lucide-react";
-import { Sky } from "./Sky";import {Monitor,ChevronDown} from "lucide-react";
+import { Sky } from "./Sky";
+import { Monitor, ChevronDown } from "lucide-react";
 import { Face } from "./Welcome";
 import guide from "./companion.md?raw";
 type Message = { role: string; content: string };
@@ -152,7 +153,18 @@ export function useEngines() {
       wait("");
     }
   }
-  return { ready, busy, error, start, audio, transfer, text, write, voice, select };
+  return {
+    ready,
+    busy,
+    error,
+    start,
+    audio,
+    transfer,
+    text,
+    write,
+    voice,
+    select,
+  };
 }
 export function Home({
   go,
@@ -167,7 +179,7 @@ export function Home({
   return (
     <main className="suite">
       <section className="hero">
-        <Sky face={face}/>
+        <Sky face={face} />
         <div className="intro">
           <div className="eyebrow">
             <span />
@@ -192,7 +204,8 @@ export function Home({
             "Read Persian aloud and try local AI.",
             "labs",
           ],
-          [Monitor,"VM","Boot a virtual computer.","vm"],[MessageCircle, "My character", "Chat or change your look.", "chat"],
+          [Monitor, "VM", "Boot a virtual computer.", "vm"],
+          [MessageCircle, "My character", "Chat or change your look.", "chat"],
         ].map(([Icon, label, detail, v]: any) => (
           <button key={v} onClick={() => (v === "chat" ? chat() : go(v))}>
             <span>
@@ -207,11 +220,57 @@ export function Home({
     </main>
   );
 }
-function Picker({label,items,selected,pick}:{label:string;items:string[];selected:number;pick:(i:number)=>void}){
- const [expanded,set]=useState(false)
- return <div className="picker" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))set(false)}} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();set(false)}}}>
- <button aria-label={label} aria-expanded={expanded} onClick={()=>set(!expanded)}>{items[selected]}<ChevronDown/></button>
- {expanded&&<div>{items.map((n,i)=><button key={n} aria-pressed={selected===i} onClick={()=>{pick(i);set(false)}}>{n}</button>)}</div>}</div>
+function Picker({
+  label,
+  items,
+  selected,
+  pick,
+}: {
+  label: string;
+  items: string[];
+  selected: number;
+  pick: (i: number) => void;
+}) {
+  const [expanded, set] = useState(false);
+  return (
+    <div
+      className="picker"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) set(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          set(false);
+        }
+      }}
+    >
+      <button
+        aria-label={label}
+        aria-expanded={expanded}
+        onClick={() => set(!expanded)}
+      >
+        {items[selected]}
+        <ChevronDown />
+      </button>
+      {expanded && (
+        <div>
+          {items.map((n, i) => (
+            <button
+              key={n}
+              aria-pressed={selected === i}
+              onClick={() => {
+                pick(i);
+                set(false);
+              }}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 export function Labs({
   state,
@@ -231,9 +290,10 @@ export function Labs({
     const fresh = audio && previousAudio.current !== audio;
     previousAudio.current = audio;
     if (tab !== "AI") player.current?.pause();
-    else if (fresh) void player.current?.play().catch(() => {
-      // Manual controls remain available if the WebView blocks autoplay.
-    });
+    else if (fresh)
+      void player.current?.play().catch(() => {
+        // Manual controls remain available if the WebView blocks autoplay.
+      });
   }, [audio, tab]);
   function useVoice(id: string) {
     select(id);
@@ -285,7 +345,12 @@ export function Labs({
               onChange={(e) => write(e.target.value)}
             />
             <div className="actions">
-              <Picker label="Voice" items={["Gooya","Amir"]} selected={voice==="gooya"?0:1} pick={i=>select(i?"speak":"gooya")}/>
+              <Picker
+                label="Voice"
+                items={["Gooya", "Amir"]}
+                selected={voice === "gooya" ? 0 : 1}
+                pick={(i) => select(i ? "speak" : "gooya")}
+              />
               <i />
               {text.length}/600
               <button
@@ -303,8 +368,12 @@ export function Labs({
               </>
             )}
             <p>
-              {!ready[voice]&&<button onClick={()=>chooseTab("Models")}>Get voices in Models</button>} Your text stays on this
-              computer.
+              {!ready[voice] && (
+                <button onClick={() => chooseTab("Models")}>
+                  Get voices in Models
+                </button>
+              )}{" "}
+              Your text stays on this computer.
             </p>
           </section>
           <section>
@@ -318,7 +387,9 @@ export function Labs({
                 <i />
                 {ready[id] ? (
                   id === "chat" ? (
-                    <button aria-label="Chat with Qwen" onClick={chat}>Chat</button>
+                    <button aria-label="Chat with Qwen" onClick={chat}>
+                      Chat
+                    </button>
                   ) : (
                     <button onClick={() => useVoice(id)}>
                       <Check /> Use
@@ -338,9 +409,10 @@ export function Labs({
               </div>
             ))}
             <p>
-              GUOI sets up private Python 3.12 automatically. Installation downloads verified
-              weights from Hugging Face and runtime dependencies from PyPI or
-              GitHub. Allow extra space for these tools.
+              GUOI sets up private Python 3.12 automatically. Installation
+              downloads verified weights from Hugging Face and runtime
+              dependencies from PyPI or GitHub. Allow extra space for these
+              tools.
             </p>
           </section>
         </div>
@@ -424,7 +496,10 @@ export function Chat({
       {
         role: "system",
         content:
-          guide +
+          (project
+            ? guide
+            : guide.split("For an explicit request")[0] +
+              " No project is open. Answer in plain text. Never return JSON.") +
           "\nCharacter name: " +
           name +
           ". Project open: " +
@@ -494,7 +569,15 @@ export function Chat({
       </div>
       {options && (
         <div className="connection">
-          <Picker label="Provider" items={providers.map(p=>p[0])} selected={source} pick={i=>{change(i);preview([])}}/>
+          <Picker
+            label="Provider"
+            items={providers.map((p) => p[0])}
+            selected={source}
+            pick={(i) => {
+              change(i);
+              preview([]);
+            }}
+          />
           {source !== 0 ? (
             <>
               <input

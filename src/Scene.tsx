@@ -172,9 +172,13 @@ const petals = [
   "#a0dfff",
   "#fdc591",
 ];
-export function Garden({plot="flowers"}:{plot?:string}) {
+export function Garden({ plot = "flowers" }: { plot?: string }) {
   const [count, set] = useState(Number(localStorage[plot] || 0));
-  useEffect(()=>{const sync=()=>set(Number(localStorage[plot]||0));window.addEventListener("grow",sync);return ()=>window.removeEventListener("grow",sync)},[plot])
+  useEffect(() => {
+    const sync = () => set(Number(localStorage[plot] || 0));
+    window.addEventListener("grow", sync);
+    return () => window.removeEventListener("grow", sync);
+  }, [plot]);
   const hold = useRef(0),
     start = useRef(0),
     consumed = useRef(false);
@@ -190,7 +194,7 @@ export function Garden({plot="flowers"}:{plot?:string}) {
     start.current = performance.now();
     function frame() {
       const ratio = Math.min(1, (performance.now() - start.current) / 1150);
-      fill(Math.max(0,(ratio-.2)/.8));
+      fill(Math.max(0, (ratio - 0.2) / 0.8));
       if (ratio < 1) hold.current = requestAnimationFrame(frame);
       else {
         consumed.current = true;

@@ -56,24 +56,36 @@ import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/press-start-2p/latin.css";
 import "./style.css";
-import "./suite.css";import "@fontsource-variable/baloo-bhaijaan-2";import "./new.css";import {Machines} from "./Machines";
+import "./suite.css";
+import "@fontsource-variable/baloo-bhaijaan-2";
+import "./new.css";
+import { Machines } from "./Machines";
 import { Face, Welcome, portrait, saved, useIcon } from "./Welcome";
 import { Scene, Garden, Daylight } from "./Scene";
 const Editor = lazy(() => import("./Editor"));
 import { launch } from "./launch.ts";
-type Project = {
+export type Project = {
   path: string;
   repo: boolean;
   branch: string;
-  changes: [string,string,string?][];
+  changes: [string, string, string?][];
   branches: string[];
   history: string[];
   tracking: string;
 };
 type Recent = { path: string; branch: string; time: number };
 type Entry = [string, boolean];
-import {useDesk,changed,rememberFile,Palette,Patch,Preview} from "./Desk";import {World} from "./World";import {Command,Flower2} from "lucide-react";
-import {version as appVersion} from "../package.json";
+import {
+  useDesk,
+  changed,
+  rememberFile,
+  Palette,
+  Patch,
+  Preview,
+} from "./Desk";
+import { World } from "./World";
+import { Command, Flower2 } from "lucide-react";
+import { version as appVersion } from "../package.json";
 const native = isTauri();
 const win = native ? getCurrentWindow() : null;
 const base = (path: string) => path.split(/[\\/]/).pop() || path;
@@ -101,35 +113,7 @@ function recentList(): Recent[] {
     return [];
   }
 }
-function changeLabel(code: string) {
-  if (code === "??") return "New";
-  if (code.includes("U") || ["AA", "DD"].includes(code)) return "Conflict";
-  const words: Record<string, string> = {
-    A: "Added",
-    M: "Edited",
-    D: "Deleted",
-    R: "Renamed",
-    C: "Copied",
-    T: "Type changed",
-  };
-  return [
-    code[0] !== " " && "Staged: " + (words[code[0]] || code[0]),
-    code[1] !== " " && (words[code[1]] || code[1]),
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-function Still({ title, detail }: { title: string; detail: string }) {
-  return (
-    <section className="stillness">
-      <div className="vista">
-        <Scene />
-      </div>
-      <h3>{title}</h3>
-      <p>{detail}</p>
-    </section>
-  );
-}
+import { Repository } from "./Repository";
 function WorkspaceTheme({
   light,
   reduce,
@@ -190,15 +174,17 @@ function App() {
     [dir, cd] = useState(""),
     [items, list] = useState<Entry[] | null>(null),
     [query, filter] = useState(""),
-
     [patch, setPatch] = useState(""),
     [step, level] = useState(Number(localStorage.step || 0)),
     [limit, more] = useState(120);
   const [quiet, calm] = useState(false);
   const [outside, external] = useState(false);
-  const desk=useDesk(p?.path||"",warn),{doc,edit,tabs,put}=desk
-  const anyDirty=tabs.some(changed)
-  function activity(label:string){window.dispatchEvent(new CustomEvent("activity",{detail:label}))}
+  const desk = useDesk(p?.path || "", warn),
+    { doc, edit, tabs, put } = desk;
+  const anyDirty = tabs.some(changed);
+  function activity(label: string) {
+    window.dispatchEvent(new CustomEvent("activity", { detail: label }));
+  }
   const dirty = doc !== undefined && doc.draft !== normal(doc.raw);
   const focusMode = quiet && !!doc && page === 0;
   useEffect(() => {
@@ -207,13 +193,22 @@ function App() {
     external(false);
   }, [doc?.path, p?.path]);
   const allowed = async () =>
-    !anyDirty || window.confirm("Leave the project with unsaved tabs? Drafts stay on this device.");
+    !anyDirty ||
+    window.confirm(
+      "Leave the project with unsaved tabs? Drafts stay on this device.",
+    );
   const lock = useRef(false),
     pending = useRef(false);
   pending.current = anyDirty;
   const label =
     (title.trim() || "GUOI") +
-    (hub ? "  /  Project Hub" : route === "labs" ? "  /  Labs" : route==="vm"?"  /  VM":"") +
+    (hub
+      ? "  /  Project Hub"
+      : route === "labs"
+        ? "  /  Labs"
+        : route === "vm"
+          ? "  /  VM"
+          : "") +
     (hub && p ? "  /  " + base(p.path) : "");
   useEffect(() => {
     document.title = label;
@@ -229,10 +224,14 @@ function App() {
       warn("Finish the current model operation before updating.");
       return;
     }
-    if(!manual&&localStorage.installingFrom===appVersion){
-       reportUpdate("The previous installer did not finish. Close other GUOI windows, check Windows Security and retry manually.");start("");return
+    if (!manual && localStorage.installingFrom === appVersion) {
+      reportUpdate(
+        "The previous installer did not finish. Close other GUOI windows, check Windows Security and retry manually.",
+      );
+      start("");
+      return;
     }
-    delete localStorage.installingFrom
+    delete localStorage.installingFrom;
     lock.current = true;
     reportUpdate("");
     show("");
@@ -240,7 +239,8 @@ function App() {
     const msg = await launch(
       check,
       (s, n) => {
-        if(s.startsWith("Installing "))localStorage.installingFrom=appVersion;
+        if (s.startsWith("Installing "))
+          localStorage.installingFrom = appVersion;
         if (manual) setBusy(s + (n == null ? "" : " " + n + "%"));
         else start(s);
         progress(n);
@@ -271,7 +271,13 @@ function App() {
     const sub = listen<string>("tray-action", ({ payload }) =>
       trayAction.current(payload),
     );
-    void invoke<boolean>("startup", { enabled:localStorage.hasStartup?null:true }).then(v=>{localStorage.hasStartup="1";return v})
+    void invoke<boolean>("startup", {
+      enabled: localStorage.hasStartup ? null : true,
+    })
+      .then((v) => {
+        localStorage.hasStartup = "1";
+        return v;
+      })
       .then(setStartup)
       .catch(() => {});
     return () => {
@@ -297,7 +303,7 @@ function App() {
       if (
         lock.current ||
         (pending.current &&
-          !window.confirm("Discard unsaved changes and close GUOI?"))
+          !window.confirm("Close GUOI with unsaved drafts on this device?"))
       )
         ev.preventDefault();
       else await depart();
@@ -490,8 +496,12 @@ function App() {
       go(0);
       return;
     }
-    const previous=tabs.find(x=>x.path===path)
-    if(previous){edit(previous);go(0);return}
+    const previous = tabs.find((x) => x.path === path);
+    if (previous) {
+      edit(previous);
+      go(0);
+      return;
+    }
     void run("Opening file", async () => {
       const raw = await disk<string>("read", path);
       edit({ path, raw, draft: normal(raw) });
@@ -508,7 +518,7 @@ function App() {
           ? doc.draft.replaceAll("\n", "\r\n")
           : doc.draft;
         await disk("copy", path, raw);
-        put(old=>[{path,raw,draft:doc.draft},...old.slice(1)]);
+        put((old) => [{ path, raw, draft: doc.draft }, ...old.slice(1)]);
         external(false);
         show("");
         await browse(parent);
@@ -540,8 +550,24 @@ function App() {
   }
   function save(execute = false) {
     if (!doc || (!dirty && !execute)) return;
-    const runner=({py:"python",java:"java",c:"native-c",cpp:"native-c",cc:"native-c",cs:"dotnet"} as Record<string,string>)[doc.path.split(".").pop()!.toLowerCase()]
-    if(execute&&!activePlugins.some(x=>x.kind==="runner"&&x.id===runner)){modal("Plugins");tell("Install and enable "+runner+" to run this file.");return}
+    const runner = (
+      {
+        py: "python",
+        java: "java",
+        c: "native-c",
+        cpp: "native-c",
+        cc: "native-c",
+        cs: "dotnet",
+      } as Record<string, string>
+    )[doc.path.split(".").pop()!.toLowerCase()];
+    if (
+      execute &&
+      !activePlugins.some((x) => x.kind === "runner" && x.id === runner)
+    ) {
+      modal("Plugins");
+      tell("Install and enable " + runner + " to run this file.");
+      return;
+    }
     void run(dirty ? "Saving file" : "Running", async () => {
       if (dirty) {
         const raw = doc.raw.includes("\r\n")
@@ -549,8 +575,11 @@ function App() {
           : doc.draft;
         try {
           await disk("save", doc.path, raw, doc.raw);
-          if(p)await rememberFile(p.path,doc.path,doc.raw).catch(()=>warn("Saved without a history entry."))
-          activity("Saved")
+          if (p)
+            await rememberFile(p.path, doc.path, doc.raw).catch(() =>
+              warn("Saved without a history entry."),
+            );
+          activity("Saved");
         } catch (e) {
           if (String(e).includes("changed on disk")) {
             external(true);
@@ -573,16 +602,30 @@ function App() {
         setBusy("Running");
         print("");
         const data = await invoke<string>("run_file", { relative: doc.path });
-        activity(/Exit code|Stopped after/.test(data)?"Error":"Success");print(data || "Finished without output.");
+        activity(/Exit code|Stopped after/.test(data) ? "Error" : "Success");
+        print(data || "Finished without output.");
       }
     });
   }
-  useEffect(()=>{
-    if(!desk.auto||!doc||!dirty||outside||dialog||busy||!hub||page!==0)return
-    const id=setTimeout(()=>save(),1500)
-    return ()=>clearTimeout(id)
-  },[doc,dirty,outside,desk.auto,dialog,busy,hub,page])
-  useEffect(()=>{if(doc&&p&&!lock.current)void checkText().catch(e=>warn(String(e)))},[doc?.path,p?.path])
+  useEffect(() => {
+    if (
+      !desk.auto ||
+      !doc ||
+      !dirty ||
+      outside ||
+      dialog ||
+      busy ||
+      !hub ||
+      page !== 0
+    )
+      return;
+    const id = setTimeout(() => save(), 1500);
+    return () => clearTimeout(id);
+  }, [doc, dirty, outside, desk.auto, dialog, busy, hub, page]);
+  useEffect(() => {
+    if (doc && p && !lock.current)
+      void checkText().catch((e) => warn(String(e)));
+  }, [doc?.path, p?.path]);
   async function home() {
     if (await allowed()) {
       setProject(undefined);
@@ -614,7 +657,11 @@ function App() {
       }
       if (dialog || !(e.ctrlKey || e.metaKey) || (!hub && e.key !== ","))
         return;
-      if(e.shiftKey&&e.key.toLowerCase()==="p"){e.preventDefault();modal("Commands");return}
+      if (e.shiftKey && e.key.toLowerCase() === "p") {
+        e.preventDefault();
+        modal("Commands");
+        return;
+      }
       switch (e.key.toLowerCase()) {
         case "o":
           e.preventDefault();
@@ -724,7 +771,8 @@ function App() {
                 <Maximize2 />
               </button>
               <button
-                className={pinned?"pinned":""} aria-pressed={pinned}
+                className={pinned ? "pinned" : ""}
+                aria-pressed={pinned}
                 aria-label="Always on top"
                 data-tip={pinned ? "Unpin window" : "Always on top"}
                 onClick={async () => {
@@ -767,7 +815,7 @@ function App() {
               >
                 <ExternalLink />
               </button>
-              {hub && (
+              {
                 <button
                   data-tip="Plugins"
                   aria-label="Plugins"
@@ -776,7 +824,7 @@ function App() {
                 >
                   <Puzzle />
                 </button>
-              )}
+              }
               <button
                 data-tip="First steps"
                 aria-label="First steps"
@@ -817,8 +865,14 @@ function App() {
             {!dialog && !error && updateError && (
               <div role="alert">
                 {updateError}
-                <button disabled={dirty || !!busy} onClick={() => update(true)}>
+                <button
+                  disabled={anyDirty || !!busy}
+                  onClick={() => update(true)}
+                >
                   Retry
+                </button>
+                <button onClick={() => invoke("releases")}>
+                  Get installer
                 </button>
                 <button
                   data-tip="Dismiss update"
@@ -839,9 +893,33 @@ function App() {
                 >
                   <Grid2x2 />
                 </button>
-                {hub&&p&&<button data-tip="Memory Lane" aria-label="Memory Lane" onClick={()=>modal("Memory Lane")}><Flower2/></button>}
-                {hub&&<button aria-label="Commands" data-tip="Commands (Ctrl + Shift + P)" onClick={()=>modal("Commands")}><Command/></button>}
-                {hub&&<button aria-label="Labs" data-tip="Labs" onClick={()=>visit("labs")}><FlaskConical/></button>}
+                {hub && p && (
+                  <button
+                    data-tip="Memory Lane"
+                    aria-label="Memory Lane"
+                    onClick={() => modal("Memory Lane")}
+                  >
+                    <Flower2 />
+                  </button>
+                )}
+                {hub && (
+                  <button
+                    aria-label="Commands"
+                    data-tip="Commands (Ctrl + Shift + P)"
+                    onClick={() => modal("Commands")}
+                  >
+                    <Command />
+                  </button>
+                )}
+                {hub && (
+                  <button
+                    aria-label="Labs"
+                    data-tip="Labs"
+                    onClick={() => visit("labs")}
+                  >
+                    <FlaskConical />
+                  </button>
+                )}
                 {hub ? (
                   <>
                     <button
@@ -920,7 +998,9 @@ function App() {
               </nav>
               {!hub ? (
                 <div className="hubScroll">
-                  {route==="vm"?<Machines/>:route === "labs" ? (
+                  {route === "vm" ? (
+                    <Machines />
+                  ) : route === "labs" ? (
                     <Labs state={models} chat={() => modal("My character")} />
                   ) : (
                     <Home
@@ -1169,7 +1249,21 @@ function App() {
                     <section className="editor">
                       {doc ? (
                         <>
-                          {tabs.length>1&&!focusMode&&<div className="tabrow">{tabs.map(x=><button key={x.path} title={x.path} aria-pressed={x===doc} onClick={()=>edit(x)}>{base(x.path)}{changed(x)?" •":""}</button>)}</div>}
+                          {tabs.length > 1 && !focusMode && (
+                            <div className="tabrow">
+                              {tabs.map((x) => (
+                                <button
+                                  key={x.path}
+                                  title={x.path}
+                                  aria-pressed={x === doc}
+                                  onClick={() => edit(x)}
+                                >
+                                  {base(x.path)}
+                                  {changed(x) ? " •" : ""}
+                                </button>
+                              ))}
+                            </div>
+                          )}
                           <div className="bar">
                             <FileCode2 />
                             <code>{doc.path}</code>
@@ -1219,7 +1313,15 @@ function App() {
                               data-tip="Close file"
                               aria-label="Close file"
                               onClick={async () => {
-                                if(!dirty||confirm("Discard unsaved edits to "+doc.path+"?"))put(tabs.slice(1));
+                                if (
+                                  !dirty ||
+                                  confirm(
+                                    "Discard unsaved edits to " +
+                                      doc.path +
+                                      "?",
+                                  )
+                                )
+                                  put(tabs.slice(1));
                               }}
                             >
                               <X />
@@ -1229,12 +1331,20 @@ function App() {
                             <div className="conflict" role="alert">
                               This file changed outside Project Hub. Your edits
                               are still here.
-                              <button onClick={()=>modal("Merge edits")}>Merge</button><button onClick={() => modal("Keep a copy")}>
+                              <button onClick={() => modal("Merge edits")}>
+                                Merge
+                              </button>
+                              <button onClick={() => modal("Keep a copy")}>
                                 Keep a copy
                               </button>
                               <button
                                 onClick={async () => {
-                                  if (await allowed())
+                                  if (
+                                    !dirty ||
+                                    confirm(
+                                      "Discard this draft and load the file from disk?",
+                                    )
+                                  )
                                     void run("Reloading", async () => {
                                       const raw = await disk<string>(
                                         "read",
@@ -1254,21 +1364,41 @@ function App() {
                               </button>
                             </div>
                           )}
-                          <div className="panes"><Suspense fallback={<p>Loading editor…</p>}>
-                            <Editor
-                              plugins={activePlugins}
-                              quiet={focusMode}
-                              key={JSON.stringify([doc.path, doc.revision])}
-                              path={doc.path}
-                              value={doc.draft}
-                              light={light}
-                              locked={!!busy}
-                              change={(draft) =>
-                                edit((prev) => prev && { ...prev, draft })
-                              }
-                            />
-                          {desk.split&&tabs[1]&&<Editor path={tabs[1].path} key={"side:"+tabs[1].path} plugins={activePlugins} quiet={focusMode} value={tabs[1].draft} light={light} locked={!!busy} change={draft=>put(old=>old.map((x,i)=>i===1?{...x,draft}:x))}/>}
-                          {desk.preview&&<Preview file={doc}/>}</Suspense></div>
+                          <div className="panes">
+                            <Suspense fallback={<p>Loading editor…</p>}>
+                              <Editor
+                                plugins={activePlugins}
+                                quiet={focusMode}
+                                key={JSON.stringify([doc.path, doc.revision])}
+                                path={doc.path}
+                                value={doc.draft}
+                                light={light}
+                                locked={!!busy}
+                                change={(draft) =>
+                                  edit((prev) => prev && { ...prev, draft })
+                                }
+                              />
+                              {desk.split && tabs[1] && (
+                                <Editor
+                                  path={tabs[1].path}
+                                  key={"side:" + tabs[1].path}
+                                  plugins={activePlugins}
+                                  quiet={focusMode}
+                                  value={tabs[1].draft}
+                                  light={light}
+                                  locked={!!busy}
+                                  change={(draft) =>
+                                    put((old) =>
+                                      old.map((x, i) =>
+                                        i === 1 ? { ...x, draft } : x,
+                                      ),
+                                    )
+                                  }
+                                />
+                              )}
+                              {desk.preview && <Preview file={doc} />}
+                            </Suspense>
+                          </div>
                           {output && (
                             <div className="output">
                               <button
@@ -1284,7 +1414,7 @@ function App() {
                           {focusMode && (
                             <div className="horizon">
                               <Scene />
-                              <Garden key={p.path} plot={"plot:"+p.path}/>
+                              <Garden key={p.path} plot={"plot:" + p.path} />
                             </div>
                           )}
                         </>
@@ -1321,127 +1451,35 @@ function App() {
                     </section>
                   </div>
                   {page > 0 && (
-                    <article key={page}>
-                      <h2>
-                        {pages[page]}{p.repo&&<button className="newFile" onClick={()=>modal("Git")}>Git tools</button>}
-                        <i />
-                        {search}
-                        <button
-                          data-tip="Refresh"
-                          aria-label="Refresh"
-                          onClick={refresh}
-                        >
-                          <RefreshCw />
-                        </button>
-                      </h2>
-                      {!p.repo ? (
-                        <button
-                          className="primary"
-                          onClick={() => load(p.path, "init")}
-                        >
-                          Initialize Git
-                        </button>
-                      ) : page === 1 ? (
-                        <>
-                          {p.changes.length > 0 && !noHits && (
-                            <p>Pick a change to explore it.</p>
-                          )}
-                          {p.changes
-                            .filter(([, f]) => matches(f))
-                            .map(([s, f, old]) => (
-                              <button
-                                className="row"
-                                key={f}
-                                onClick={() =>
-                                  s === "??"
-                                    ? f.endsWith("/")
-                                      ? run("Reading folder", async () => {
-                                          await browse(f.slice(0, -1));
-                                          go(0);
-                                        })
-                                      : openFile(f)
-                                    : run("Reading changes", async () => {
-                                        setPatch(
-                                          await invoke("patch", {
-                                            path: p.path,
-                                            file: f,
-                                          }),
-                                        );
-                                        modal("Diff");
-                                      })
-                                }
-                              >
-                                <span className="tag" data-tip={s}>
-                                  {changeLabel(s)}
-                                </span>
-                                {old?old+" → ":""}{f}
-                              </button>
-                            ))}
-                          {!p.changes.length && (
-                            <Still
-                              title="All caught up"
-                              detail="No pending changes in this project."
-                            />
-                          )}
-                        </>
-                      ) : (
-                        (page === 2 ? p.history : p.branches)
-                          .filter(matches)
-                          .map((s) => (
-                            <div
-                              className={
-                                page === 2 ? "row commit" : "row branch"
-                              }
-                              key={s}
-                            >
-                              {page === 2 ? (
-                                <GitCommitHorizontal />
-                              ) : (
-                                <GitBranch />
-                              )}
-                              {page === 2 ? (
-                                <div>
-                                  <strong>
-                                    {s.split("  ").slice(2).join("  ") || s}
-                                  </strong>
-                                  <small>
-                                    <code>{s.split("  ")[0]}</code> ·{" "}
-                                    {s.split("  ")[1]}
-                                  </small>
-                                </div>
-                              ) : (
-                                <code>{s}</code>
-                              )}
-                              {page === 3 && s === p.branch && (
-                                <span className="tag">Current</span>
-                              )}
-                            </div>
-                          ))
-                      )}
-                      {p.repo &&
-                        page > 1 &&
-                        !(page === 2 ? p.history : p.branches).length &&
-                        (page === 2 ? (
-                          <Still
-                            title="No history yet"
-                            detail="Your first Git commit will appear here."
-                          />
-                        ) : (
-                          <Still
-                            title={p.branch}
-                            detail="Your starting branch. Git will list it after the first commit."
-                          />
-                        ))}
-                      {p.repo && noHits && (
-                        <>
-                          <Still
-                            title="No matches"
-                            detail="Try another search or clear the filter."
-                          />
-                          {clearFilter}
-                        </>
-                      )}
-                    </article>
+                    <Repository
+                      p={p}
+                      page={page}
+                      title={pages[page]}
+                      matches={matches}
+                      search={search}
+                      noHits={noHits}
+                      clearFilter={clearFilter}
+                      refresh={refresh}
+                      tools={() => modal("Git")}
+                      init={() => load(p.path, "init")}
+                      inspect={(status, file) => {
+                        if (status === "??") {
+                          if (file.endsWith("/"))
+                            void run("Reading folder", async () => {
+                              await browse(file.slice(0, -1));
+                              go(0);
+                            });
+                          else void openFile(file);
+                          return;
+                        }
+                        void run("Reading changes", async () => {
+                          setPatch(
+                            await invoke("patch", { path: p.path, file }),
+                          );
+                          modal("Diff");
+                        });
+                      }}
+                    />
                   )}
                 </div>
               )}
@@ -1478,22 +1516,28 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.0.4
+              v1.37.19
             </footer>
             {busy && (
               <div className="loading" role="status">
                 {busy}…
               </div>
             )}
-            {p&&<World root={p.path} open={dialog==="Memory Lane"} show={()=>modal(dialog?"":"Memory Lane")}/>}
-            {dialog&&dialog!=="Memory Lane" && (
+            {p && (
+              <World
+                root={p.path}
+                open={dialog === "Memory Lane"}
+                show={() => modal(dialog ? "" : "Memory Lane")}
+              />
+            )}
+            {dialog && dialog !== "Memory Lane" && (
               <div className="shade">
                 <section
                   role="dialog"
                   aria-modal="true"
                   aria-label={dialog}
                   className={
-                    ["Commands","Git","Merge edits","Diff"].includes(dialog)
+                    ["Commands", "Git", "Merge edits", "Diff"].includes(dialog)
                       ? "wide"
                       : ["My character", "Plugins", "First steps"].includes(
                             dialog,
@@ -1514,7 +1558,23 @@ function App() {
                     </button>
                   </h2>
                   {alert}
-                  {["Commands","Git","Merge edits"].includes(dialog)?<Palette initial={dialog} root={p?.path||""} desk={desk} close={show} refresh={refresh} load={load} openFile={openFile} dirty={anyDirty} changes={p?.changes||[]} python={activePlugins.some(x=>x.id==="python"&&x.kind==="runner")} event={activity}/>:dialog === "My character" ? (
+                  {["Commands", "Git", "Merge edits"].includes(dialog) ? (
+                    <Palette
+                      initial={dialog}
+                      root={p?.path || ""}
+                      desk={desk}
+                      close={show}
+                      refresh={refresh}
+                      load={load}
+                      openFile={openFile}
+                      dirty={anyDirty}
+                      changes={p?.changes || []}
+                      python={activePlugins.some(
+                        (x) => x.id === "python" && x.kind === "runner",
+                      )}
+                      event={activity}
+                    />
+                  ) : dialog === "My character" ? (
                     <Chat
                       state={chat}
                       name={character.name}
@@ -1633,14 +1693,21 @@ function App() {
                         </button>
                       )}
                       {native && (
-                        <button className="centerAction" disabled={dirty} onClick={() => update(true)}>
+                        <button
+                          className="centerAction"
+                          disabled={anyDirty}
+                          onClick={() => update(true)}
+                        >
                           <Download />
-                          {dirty
+                          {anyDirty
                             ? "Save your draft before updating"
                             : "Check for updates"}
                         </button>
                       )}
-                      <button className="centerAction" onClick={() => show("Shortcuts")}>
+                      <button
+                        className="centerAction"
+                        onClick={() => show("Shortcuts")}
+                      >
                         <Keyboard />
                         Keyboard shortcuts
                       </button>
@@ -1667,13 +1734,14 @@ function App() {
                       "Ctrl + O     Open project",
                       "Ctrl + N     New file or project",
                       "Ctrl + S     Save file",
-                      "Ctrl + F     Find in editor","Ctrl + Shift + P     Commands in Project Hub",
+                      "Ctrl + F     Find in editor",
+                      "Ctrl + Shift + P     Commands in Project Hub",
                       "Ctrl + Z     Undo",
                       "Ctrl + ,     Settings",
                       "Esc          Close dialog",
                     ].map((s) => <pre key={s}>{s}</pre>)
                   ) : dialog === "Diff" ? (
-                    <Patch text={patch}/>
+                    <Patch text={patch} />
                   ) : dialog === "First steps" ? (
                     <div className="book">
                       <div className="bookHero">

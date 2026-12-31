@@ -183,6 +183,7 @@ fn main() {
             tools::ask,
             tools::run_file,
             tools::github,
+            tools::releases,
             tools::taskbar_x,
             plugins::plugin_fetch
         ])

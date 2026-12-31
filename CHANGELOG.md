@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.37.19 — Starlight clearing
+
+- New — starlight home with a swing, custom character movement, time and weather lighting, pin particles, Baloo Bhaijaan 2 for Persian, global plugins.
+- New — four language runner packs, VM creation and boot, VM hardware and case customization, offline disk snapshots, UTF-16 editing, larger text files.
+- New — tabs, split editing, command palette, project search and replace, optional autosave, local history.
+- New — session and draft recovery, live Markdown and HTML preview, Python LSP, command terminal, staging and unstaging, commits.
+- New — remote sync, branch operations, commit graph, side-by-side comparisons, interactive merge review, stash management.
+- New — GitHub cloning, activity gardens per project, focus timer, pet reactions, Memory Lane, ambient mixer.
+- New — optional badges.
+- Fixed — rename paths, full paginated diff, Windows icon restoration, duplicate running instances, interrupted installer loop.
+- Fixed — private Python and speech setup, jumping install progress, duplicate model list and native pickers, garden hover jump, obscured hold indicator.
+- Fixed — seated gaze, moving heart pose, settings alignment and defaults, Labs navigation from Project Hub.
+
 ## 1.0.4 — Playback on your terms
 
 - Returning to Labs keeps the last preview available without replaying it. Opening Models pauses playback.
