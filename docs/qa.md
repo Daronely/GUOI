@@ -66,3 +66,11 @@ The [final runner test](https://github.com/Daronely/GUOI/actions/runs/5298860360
 5. Check on a non-admin account with App Installer absent and again with WinGet installed. Confirm Windows can request approval and cancelling it leaves a recoverable state.
 
 [Windows candidate](https://github.com/Daronely/GUOI/actions/runs/52994739008) passed 19 frontend and six Rust tests, pointer automation, interactive input, private Python, web completion, PHP responding with 42 and QEMU 11.2.0 detection after setup. .NET 10 produced CSharp42 in 26.9, 0.2 and 0.1 seconds with a fresh CLI home. [FreeDOS and restore](https://github.com/Daronely/GUOI/actions/runs/52994099664) used an independent Chocolatey installation. [Managed Python, speech, chat and Jedi](https://github.com/Daronely/GUOI/actions/runs/52994106802) also passed. Installation on restricted non-admin systems and an end-to-end external browser handoff remain manual checks.
+
+## 1.45.25 regression checks
+
+Start Vite, install the Python Playwright package and point GUOI_URL at Vite. Run these tests with Chromium available on PATH.
+
+- `python tests/interface.py` checks color input hit targets and row bounds at both window sizes, default shades, generated coat colors, recoloring, persistence, Labs and reduced motion.
+- `python tests/editor-layout.py` checks the compact editor, long unsaved names, preview restoration, terminal focus and the number of shell starts.
+- For manual verification on Windows, type a value at a prompt in the dock. Toggle Quiet mode, open Commands → Terminal, then check the same shell still has that value.

@@ -166,7 +166,9 @@ Open **Plugins** from the shared header. Install **Pets** to meet Miso and tap t
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
-## Version 1.45.20 · A desk for code
+## Version 1.45.25 · Character colors and focused editing
+
+Pick hair, headwear and outfit colors beside each item. Quiet mode hides the terminal and preview until you leave. **Commands → Terminal** focuses the same running Editor session.
 
 See the [release checklist](docs/qa.md) for what was tested on Windows, in a browser and with actual guest media.
 

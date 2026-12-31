@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.45.25 — Character colors and focused editing
+
+- Restore separate, clickable hair, headwear and outfit color controls. The focus timer overlay had covered all three inputs.
+- Keep filenames and unsaved markers readable when several long tabs share a narrow window.
+- Hide the terminal, split pane and live preview during Quiet mode. Leaving Quiet mode restores the existing views.
+- Reuse the Editor terminal from Commands. Opening a second terminal could end a running shell.
+- Match the default color swatches to the selected coat, headwear and outfit while keeping custom colors.
+
 ## 1.45.20 — A desk for code
 
 Choose **Editor** on the home screen and open a folder. You can edit without setting up Git. Start with **Tool setup** on a fresh Windows PC.

@@ -1,3 +1,11 @@
+# GUOI 1.45.25 · Character colors and focused editing
+
+The first compact capture showed a stray orange square at the top left. The character picker inherited absolute positioning and disabled pointer events from the timer overlay. Separate selectors restored all three controls. A second visual pass showed a green swatch for a gold crown. The picker now uses the item color and respects saved custom values.
+
+At 840×540 four tabs clipped the beginnings of their labels and hid the dirty markers. Names now truncate within the buttons and the markers keep their space. With a preview and terminal open, Quiet mode left 99 px of editor height. Hiding those views increased that to 284 px without closing the session. Selecting Terminal from Commands had mounted two terminal views backed by a single shell slot. The command now focuses the dock.
+
+Chromium tests use a simulated Tauri bridge. The editor test checks that opening Terminal through both paths issues one start request and that the original terminal survives Quiet mode. Windows CI tests the native terminal independently.
+
 # GUOI 1.45.20 · A desk for code
 
 Previously, opening a single page meant entering Project Hub. The command panel could run a command but could not answer a prompt. Editor now starts with a folder picker and has its own plugin filter. The terminal docks below the document. Tool setup uses two columns on wide screens and a scrolling single column in compact windows.

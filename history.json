@@ -8,6 +8,25 @@
   "versioning": "Independent major.feature.fix counters. See AGENTS.md.",
   "releases": [
     {
+      "version": "1.45.25",
+      "title": "Character colors and focused editing",
+      "changes": [
+        "Restore separate, clickable hair, headwear and outfit color controls. The focus timer overlay had covered all three inputs.",
+        "Keep filenames and unsaved markers readable when several long tabs share a narrow window.",
+        "Hide the terminal, split pane and live preview during Quiet mode. Leaving Quiet mode restores the existing views.",
+        "Reuse the Editor terminal from Commands. Opening a second terminal could end a running shell.",
+        "Match the default color swatches to the selected coat, headwear and outfit while keeping custom colors."
+      ],
+      "versioning": "1.45.20 + 5 fixes. Intermediate build counters 1.45.21 through 1.45.24.",
+      "commits": [
+        "d98b2ea",
+        "197e072",
+        "fef45c2",
+        "52b2b25",
+        "10e7958"
+      ]
+    },
+    {
       "version": "1.45.20",
       "title": "A desk for code",
       "changes": [
