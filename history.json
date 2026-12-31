@@ -8,6 +8,13 @@
   "versioning": "Independent major.feature.fix counters. See AGENTS.md.",
   "releases": [
     {
+      "version": "1.0.3",
+      "title": "Current voice preview",
+      "changes": [
+        "Editing the draft or changing the voice clears outdated audio. Late speech results can no longer replace the current preview."
+      ]
+    },
+    {
       "version": "1.0.2",
       "title": "Voice selection",
       "changes": [

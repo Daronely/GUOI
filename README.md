@@ -111,7 +111,9 @@ Open **Plugins** in Project Hub. Install **Pets** to meet Miso and tap the cat f
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
-## Version 1.0.2
+## Version 1.0.3
+
+Editing the draft or changing the voice clears outdated audio. Late speech results can no longer replace the current preview.
 
 Choosing Use in Models opens the Persian reader with your selected voice and keeps the current draft.
 

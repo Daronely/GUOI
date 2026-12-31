@@ -98,10 +98,10 @@ function Meter({ data }: { data: Transfer & { at: number } }) {
   );
 }
 export function useEngines() {
-  const [text, write] = useState(
+  const [text, setText] = useState(
       "سلام! به گوی خوش آمدی. امروز چه چیزی می‌سازی؟",
     ),
-    [voice, select] = useState("gooya");
+    [voice, setVoice] = useState("gooya");
   const [transfer, report] = useState<Transfer & { at: number }>();
   useEffect(() => {
     const sub = listen<Transfer>("engine-progress", ({ payload }) =>
@@ -115,21 +115,39 @@ export function useEngines() {
     [busy, wait] = useState(""),
     [error, warn] = useState(""),
     [audio, play] = useState("");
+  // Synthesis can finish after the user edits the draft or changes voice.
+  const revision = useRef(0);
+  function invalidateAudio() {
+    revision.current++;
+    play("");
+  }
+  function write(value: string) {
+    if (text !== value) invalidateAudio();
+    setText(value);
+  }
+  function select(value: string) {
+    if (voice !== value) invalidateAudio();
+    setVoice(value);
+  }
   const refresh = async () => set(JSON.parse(await engine("status")));
   useEffect(() => {
     void refresh().catch(() => {});
   }, []);
   async function start(op: string, text = "") {
     if (busy) return;
+    const installing = op.startsWith("install");
+    const requested = revision.current;
+    if (!installing) play("");
     report(undefined);
     wait(op);
     warn("");
     try {
       const data = await engine(op, text);
-      if (op.startsWith("install")) await refresh();
-      else play("data:audio/wav;base64," + data);
+      if (installing) await refresh();
+      else if (requested === revision.current)
+        play("data:audio/wav;base64," + data);
     } catch (e) {
-      warn(String(e));
+      if (installing || requested === revision.current) warn(String(e));
     } finally {
       wait("");
     }

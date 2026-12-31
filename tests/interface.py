@@ -26,6 +26,22 @@ def check_labs(page):
     page.locator(".model").filter(has_text="Amir").get_by_role("button", name="Use").click()
     assert reader.is_visible(), "Use left the Persian reader hidden"
     assert reader.input_value() == draft and voice.input_value() == "speak"
+    button("Read aloud").click()
+    player = page.locator("audio")
+    player.wait_for()
+    reader.fill("متن بعدی")
+    assert not player.count(), "Old audio is still marked ready for edited text"
+    button("Read aloud").click()
+    player.wait_for()
+    voice.select_option("gooya")
+    assert not player.count(), "Old audio remains after switching voices"
+    page.evaluate("window.delaySpeech = true")
+    button("Read aloud").click()
+    page.wait_for_function("!!window.completeSpeech")
+    reader.fill("یک ویرایش تازه")
+    page.evaluate("window.completeSpeech()")
+    page.wait_for_function("!document.querySelector('.labs .actions button').disabled")
+    assert not player.count(), "Late result replaced a newer draft"
     page.reload()
     button("Labs").first.click()
     assert reader.input_value() != draft
@@ -73,6 +89,12 @@ with sync_playwright() as pw:
             if (cmd === "plugin_fetch") {
               const file = args.id ? args.id + "/plugin.json" : "index.json";
               return (await fetch("/plugins/" + file)).text();
+            }
+            if (cmd === "engine" && args.op !== "status") {
+              if (window.delaySpeech) {
+                await new Promise(resolve => { window.completeSpeech = resolve; });
+              }
+              return "UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
             }
             return cmd === "engine" ? JSON.stringify({speak:true, gooya:true}) : null;
           }

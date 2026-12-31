@@ -54,3 +54,7 @@ In 1.0.0 Qwen suggested Labs as another way to open a project. In 1.0.1 it corre
 ## 1.0.2 · Voice selection
 
 Before the fix, selecting Amir with Use on Models changed a hidden selector. The reader remained invisible. The Chromium test now verifies that Use opens the AI tab with the requested voice and the original Persian draft. The local model status was simulated in this test.
+
+## 1.0.3 · Audio validity
+
+Previously the player still said Audio ready after an edit, even though it held the previous sentence. The simulated engine now returns a tiny WAV fixture and can hold a response until the test has changed the text. Tests verify that editing, changing the voice and completing an outdated synthesis leave no stale player. The test also exercises the Models → Use flow from 1.0.2.

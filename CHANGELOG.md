@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 — Current voice preview
+
+- Editing the draft or changing the voice clears outdated audio. Late speech results can no longer replace the current preview.
+
 ## 1.0.2 — Voice selection
 
 - Choosing Use in Models opens the Persian reader with your selected voice and keeps the current draft.
