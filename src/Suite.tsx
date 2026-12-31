@@ -218,6 +218,17 @@ export function Labs({
   const { ready, busy, error, start, audio, transfer } = state;
   const [tab, chooseTab] = useState("AI");
   const reader = useRef<HTMLTextAreaElement>(null);
+  const player = useRef<HTMLAudioElement>(null);
+  // Only a fresh result in the visible reader should start playback.
+  const previousAudio = useRef(audio);
+  useEffect(() => {
+    const fresh = audio && previousAudio.current !== audio;
+    previousAudio.current = audio;
+    if (tab !== "AI") player.current?.pause();
+    else if (fresh) void player.current?.play().catch(() => {
+      // Manual controls remain available if the WebView blocks autoplay.
+    });
+  }, [audio, tab]);
   function useVoice(id: string) {
     select(id);
     chooseTab("AI");
@@ -288,7 +299,7 @@ export function Labs({
             </div>
             {audio && (
               <>
-                <audio controls autoPlay src={audio} />
+                <audio ref={player} controls src={audio} />
                 <small role="status">Audio ready</small>
               </>
             )}

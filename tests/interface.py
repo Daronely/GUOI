@@ -26,9 +26,19 @@ def check_labs(page):
     page.locator(".model").filter(has_text="Amir").get_by_role("button", name="Use").click()
     assert reader.is_visible(), "Use left the Persian reader hidden"
     assert reader.input_value() == draft and voice.input_value() == "speak"
+    page.evaluate("window.starts = 0;document.addEventListener('play', () => window.starts++, true)")
     button("Read aloud").click()
     player = page.locator("audio")
     player.wait_for()
+    page.wait_for_function("window.starts === 1")
+    button("GUOI home").click()
+    button("Labs").first.click()
+    player.wait_for()
+    page.wait_for_timeout(600)
+    print("play count after navigation", page.evaluate("window.starts"))
+    assert page.evaluate("window.starts") == 1, "Previous audio restarted on returning to Labs"
+    player.evaluate("element => element.play()")
+    page.wait_for_function("window.starts === 2")
     reader.fill("متن بعدی")
     assert not player.count(), "Old audio is still marked ready for edited text"
     button("Read aloud").click()

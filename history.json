@@ -8,6 +8,13 @@
   "versioning": "Independent major.feature.fix counters. See AGENTS.md.",
   "releases": [
     {
+      "version": "1.0.4",
+      "title": "Playback on your terms",
+      "changes": [
+        "Returning to Labs keeps the last preview available without replaying it. Opening Models pauses playback."
+      ]
+    },
+    {
       "version": "1.0.3",
       "title": "Current voice preview",
       "changes": [

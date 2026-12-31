@@ -58,3 +58,7 @@ Before the fix, selecting Amir with Use on Models changed a hidden selector. The
 ## 1.0.3 · Audio validity
 
 Previously the player still said Audio ready after an edit, even though it held the previous sentence. The simulated engine now returns a tiny WAV fixture and can hold a response until the test has changed the text. Tests verify that editing, changing the voice and completing an outdated synthesis leave no stale player. The test also exercises the Models → Use flow from 1.0.2.
+
+## 1.0.4 · Playback
+
+A simulated WAV produced two play events from a single Read aloud click after a round trip through Home. Playback now starts only for fresh results on the visible AI tab. The same test registered one play after navigation and two only after manual replay. The Models tab pauses the player.

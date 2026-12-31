@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 — Playback on your terms
+
+- Returning to Labs keeps the last preview available without replaying it. Opening Models pauses playback.
+
 ## 1.0.3 — Current voice preview
 
 - Editing the draft or changing the voice clears outdated audio. Late speech results can no longer replace the current preview.

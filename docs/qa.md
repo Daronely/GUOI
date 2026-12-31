@@ -35,3 +35,5 @@ Also verify that a filter without matches has a reset button, navigation stays d
 Start Vite with `npm run dev`. With Playwright for Python and Chromium installed, run `python tests/interface.py`. Set GUOI_URL when using a different local port. Native IPC is simulated. Type Persian text, select Amir, switch between Models and AI, then visit Home and return to Labs. The draft and selection should survive navigation and reset on a fresh start.
 
 The same test installs the repository copy of Pets through simulated IPC, pauses patrol and advances the animation clock. Check that the cat approaches and leaves the pointer even without mouse movement. Turn on reduced motion and check that the curious pose clears.
+
+For the voice controls, use the fixtures in tests/interface.py for both installed voices and a delayed response. Check that Models → Use opens the reader without losing text. Changing either input should remove the old preview. Returning to Labs should leave the player stopped, with manual playback available. On Windows, repeat with real model weights and verify audio output.
