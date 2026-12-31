@@ -1,6 +1,16 @@
 import { memo, useState, useRef, useEffect } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { Download, RefreshCw, Trash2 } from "lucide-react";
+import {
+  Cat,
+  Triangle,
+  CodeXml,
+  Leaf,
+  Moon,
+  Sparkles,
+  Download,
+  RefreshCw,
+  Trash2,
+} from "lucide-react";
 
 import { parsePlugin, validId, type Plugin, type Walker } from "./plugin";
 
@@ -9,7 +19,15 @@ export function installed(): Plugin[] {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? "null");
     if (Array.isArray(data))
-      return data.slice(0, 12).map((p) => parsePlugin(p, p.id));
+      return data
+        .slice(0, 12)
+        .map((p) => ({
+          ...parsePlugin(
+            { ...p, icon: p.icon ?? (p.id === "pets" ? "cat" : "prism") },
+            p.id,
+          ),
+          disabled: p.disabled === true,
+        }));
   } catch {
     /* Ignore damaged storage. */
   }
@@ -72,9 +90,9 @@ function Wander({ pet, i, still }: { pet: Walker; i: number; still: boolean }) {
       timer = window.setTimeout(
         () => {
           play("");
-          timer = window.setTimeout(step, 4400 + i * 300);
+          timer = window.setTimeout(step, 6600 + i * 360);
         },
-        key === "roll" ? 1550 : 2200,
+        key === "roll" ? 1680 : key === "sit" || key === "stand" ? 5200 : 3000,
       );
     }
     if (keys.length && !still) timer = window.setTimeout(step, 4000 + i * 400);
@@ -90,7 +108,7 @@ function Wander({ pet, i, still }: { pet: Walker; i: number; still: boolean }) {
         animationDelay: -pet.seconds * (0.07 + i * 0.31) + "s",
       }}
     >
-      <div className={action === "roll" ? "roll" : ""}>
+      <div className={action === "roll" ? "rollFrames" : ""}>
         <Sprite
           pet={
             action && pet.actions?.[action]
@@ -175,6 +193,10 @@ function Options({ p, save }: { p: Plugin; save: (v: Plugin) => void }) {
           </p>
           <div className="swatches">
             {[
+              "C",
+              "Cpp",
+              "CSharp",
+              "Java",
               "Python",
               "HTML",
               "CSS",
@@ -198,7 +220,7 @@ function Options({ p, save }: { p: Plugin; save: (v: Plugin) => void }) {
                   })
                 }
               >
-                {l}
+                {l === "Cpp" ? "C++" : l === "CSharp" ? "C#" : l}
               </button>
             ))}
           </div>
@@ -214,6 +236,9 @@ export function Plugins({
   pets: Plugin[];
   change: (p: Plugin[]) => void;
 }) {
+  const [search, find] = useState(""),
+    [updates, offer] = useState<Record<string, Plugin>>({}),
+    [filter, select] = useState("All");
   const [ids, setIds] = useState<string[]>(["pets", "prism"]),
     [message, set] = useState(""),
     [busy, wait] = useState(false);
@@ -251,7 +276,25 @@ export function Plugins({
   async function install(id: string) {
     const pet = parsePlugin(await download(id), id);
     if (!activeView.current) return "";
+    const old = pets.find((p) => p.id === id);
+    if (old) {
+      pet.disabled = old.disabled;
+      if (pet.kind === "walker" && old.kind === "walker")
+        pet.seconds = old.seconds;
+      if (pet.kind === "highlight" && old.kind === "highlight") {
+        pet.palette = old.palette;
+        pet.languages = [
+          ...new Set([
+            ...old.languages,
+            ...pet.languages.filter((l) =>
+              ["C", "Cpp", "CSharp", "Java"].includes(l),
+            ),
+          ]),
+        ];
+      }
+    }
     save([...pets.filter((p) => p.id !== id), pet]);
+    offer({});
     return pet.name + " installed.";
   }
   return (
@@ -267,71 +310,147 @@ export function Plugins({
         Download optional plugins from GitHub. Your settings stay on this
         device.
       </p>
-      {[...new Set([...pets.map((p) => p.id), ...ids])].map((id) => {
-        const active = pets.find((p) => p.id === id),
-          info = active,
-          label =
-            active?.name ??
-            (id === "pets" ? "Pets" : id === "prism" ? "Prism" : id);
-        return (
-          <div className="package" key={id}>
-            <div className="catalogue">
-              {info?.kind === "walker" && <Sprite pet={info} />}
-              <b>{label}</b>
-              <small>{info?.version}</small>
-              <i />
-              {active ? (
-                <>
+      <div className="actions">
+        <input
+          className="find"
+          aria-label="Search plugins"
+          placeholder="Search plugins…"
+          value={search}
+          onChange={(e) => find(e.target.value)}
+        />
+        <select
+          aria-label="Filter plugins"
+          value={filter}
+          onChange={(e) => select(e.target.value)}
+        >
+          {["All", "Installed", "Disabled", "Available"].map((f) => (
+            <option key={f}>{f}</option>
+          ))}
+        </select>
+      </div>
+      {[...new Set([...pets.map((p) => p.id), ...ids])]
+        .filter((id) => {
+          const p = pets.find((p) => p.id === id);
+          return (
+            (id + " " + (p?.name || ""))
+              .toLowerCase()
+              .includes(search.toLowerCase()) &&
+            (filter === "All" ||
+              (filter === "Installed" && p) ||
+              (filter === "Disabled" && p?.disabled) ||
+              (filter === "Available" && !p))
+          );
+        })
+        .map((id) => {
+          const active = pets.find((p) => p.id === id),
+            Icon = (
+              {
+                cat: Cat,
+                prism: Triangle,
+                code: CodeXml,
+                spark: Sparkles,
+                leaf: Leaf,
+                moon: Moon,
+              } as Record<string, typeof Cat>
+            )[
+              active?.icon ??
+                (id === "pets" ? "cat" : id === "prism" ? "prism" : "spark")
+            ],
+            label =
+              active?.name ??
+              (id === "pets" ? "Pets" : id === "prism" ? "Prism" : id);
+          return (
+            <div className="package" key={id}>
+              <div className="catalogue">
+                <span className={"pluginIcon " + id}>
+                  <Icon />
+                </span>
+                <b>{label}</b>
+                <small>{active?.version}</small>
+                <i />
+                {active ? (
+                  <>
+                    <button
+                      disabled={busy}
+                      onClick={() =>
+                        save(
+                          pets.map((p) =>
+                            p === active ? { ...p, disabled: !p.disabled } : p,
+                          ),
+                        )
+                      }
+                    >
+                      {active.disabled ? "Enable" : "Disable"}
+                    </button>
+                    <button
+                      disabled={busy}
+                      aria-label={
+                        (updates[id] ? "Update " : "Check for updates ") + label
+                      }
+                      onClick={() =>
+                        run(async () => {
+                          if (updates[id]) return install(id);
+                          const remote = parsePlugin(await download(id), id);
+                          if (
+                            remote.version.localeCompare(
+                              active.version,
+                              undefined,
+                              { numeric: true },
+                            ) <= 0
+                          )
+                            return label + " is up to date.";
+                          offer({ ...updates, [id]: remote });
+                          return (
+                            label + " " + remote.version + " is available."
+                          );
+                        })
+                      }
+                    >
+                      {updates[id] ? "Update" : "Check for updates"}
+                    </button>
+                    <button
+                      aria-label={"Remove " + label}
+                      disabled={busy}
+                      onClick={() =>
+                        run(async () => {
+                          save(pets.filter((p) => p.id !== id));
+                          return active.name + " removed.";
+                        })
+                      }
+                    >
+                      <Trash2 />
+                      Remove
+                    </button>
+                  </>
+                ) : (
                   <button
+                    className="primary"
+                    aria-label={"Install " + label}
                     disabled={busy}
-                    aria-label={"Update " + label}
                     onClick={() => run(() => install(id))}
                   >
-                    Update
+                    <Download />
+                    Install
                   </button>
-                  <button
-                    aria-label={"Remove " + label}
-                    disabled={busy}
-                    onClick={() =>
-                      run(async () => {
-                        save(pets.filter((p) => p.id !== id));
-                        return active.name + " removed.";
-                      })
-                    }
-                  >
-                    <Trash2 />
-                    Remove
-                  </button>
-                </>
-              ) : (
-                <button
-                  className="primary"
-                  aria-label={"Install " + label}
-                  disabled={busy}
-                  onClick={() => run(() => install(id))}
-                >
-                  <Download />
-                  Install
-                </button>
+                )}
+              </div>
+              <p>
+                {active?.description ??
+                  (id === "pets"
+                    ? "A pixel cat to keep you company."
+                    : id === "prism"
+                      ? "Syntax colors and matching bracket pairs."
+                      : "")}
+              </p>
+              {active && (
+                <Options
+                  p={active}
+                  save={(v) => save(pets.map((p) => (p.id === id ? v : p)))}
+                />
               )}
             </div>
-            <p>
-              {active?.description ??
-                (id === "pets"
-                  ? "A pixel cat to keep you company."
-                  : id === "prism"
-                    ? "Syntax colors and matching bracket pairs."
-                    : "")}
-            </p>
-            {active && (
-              <Options
-                p={active}
-                save={(v) => save(pets.map((p) => (p.id === id ? v : p)))}
-              />
-            )}
-          </div>
-        );
-      })}
+          );
+        })}
       <p role="status">{message}</p>
     </>
   );

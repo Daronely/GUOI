@@ -2,6 +2,7 @@
 mod files;
 mod git;
 mod plugins;
+mod tools;
 use git::read;
 use std::{
     fs,
@@ -172,6 +173,11 @@ fn main() {
             disk,
             patch,
             sync_taskbar,
+            tools::engine,
+            tools::ask,
+            tools::run_file,
+            tools::github,
+            tools::taskbar_x,
             plugins::plugin_fetch
         ])
         .run(tauri::generate_context!())

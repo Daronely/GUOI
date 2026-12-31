@@ -1,0 +1,497 @@
+import { useState, useEffect, useContext, useRef } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import {
+  ArrowUpRight,
+  FolderOpen,
+  FlaskConical,
+  Send,
+  Settings2,
+  AudioLines,
+  Download,
+  MessageCircle,
+  Check,
+  Paintbrush,
+} from "lucide-react";
+import { Scene } from "./Scene";
+import { Face } from "./Welcome";
+import guide from "./companion.md?raw";
+type Message = { role: string; content: string };
+type Proposal = { folder?: string; file?: string; text?: string };
+const providers = [
+  ["Local · Qwen", "", "Qwen 2.5 1.5B"],
+  [
+    "Groq",
+    "https://api.groq.com/openai/v1/chat/completions",
+    "llama-3.3-70b-versatile",
+  ],
+  ["OpenAI", "https://api.openai.com/v1/chat/completions", "gpt-4.1-mini"],
+  [
+    "Gemini",
+    "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "gemini-2.5-flash",
+  ],
+  [
+    "OpenRouter",
+    "https://openrouter.ai/api/v1/chat/completions",
+    "openai/gpt-4.1-mini",
+  ],
+  ["Custom", "http://localhost:11434/v1/chat/completions", ""],
+];
+const engine = (op: string, text = "", messages: Message[] = []) =>
+  invoke<string>("engine", { op, text, messages });
+const models = [
+  [
+    "gooya",
+    "Gooya · Persian",
+    "Negara + RizehPizeh v2 · 69 MB",
+    "installGooya",
+  ],
+  ["speak", "Amir · Persian", "Piper · 63 MB", "installVoice"],
+  ["chat", "Qwen 2.5 · Chat", "1.5B Instruct · 1.12 GB", "installChat"],
+];
+export function useEngines() {
+  const [ready, set] = useState<Record<string, boolean>>({}),
+    [busy, wait] = useState(""),
+    [error, warn] = useState(""),
+    [audio, play] = useState("");
+  const refresh = async () => set(JSON.parse(await engine("status")));
+  useEffect(() => {
+    void refresh().catch(() => {});
+  }, []);
+  async function start(op: string, text = "") {
+    if (busy) return;
+    wait(op);
+    warn("");
+    try {
+      const data = await engine(op, text);
+      if (op.startsWith("install")) await refresh();
+      else play("data:audio/wav;base64," + data);
+    } catch (e) {
+      warn(String(e));
+    } finally {
+      wait("");
+    }
+  }
+  return { ready, busy, error, start, audio };
+}
+export function Home({
+  go,
+  chat,
+  name,
+}: {
+  go: (v: string) => void;
+  chat: () => void;
+  name: string;
+}) {
+  const face = useContext(Face);
+  return (
+    <main className="suite">
+      <section className="hero">
+        <Scene />
+        <div className="intro">
+          <div className="eyebrow">
+            <span />
+            GUOI　 /　 HOME
+          </div>
+          <h1>Welcome back.</h1>
+          <p>Make something, or take a moment to explore.</p>
+          <button className="primary" onClick={chat}>
+            <MessageCircle />
+            Chat with <bdi>{name}</bdi>
+          </button>
+        </div>
+      </section>
+      <div className="shelf">
+        {[
+          [FolderOpen, "Project Hub", "Code, files, Git and plugins.", "hub"],
+          [
+            FlaskConical,
+            "Labs",
+            "Read Persian aloud and try local AI.",
+            "labs",
+          ],
+          [MessageCircle, "My character", "Chat or change your look.", "chat"],
+        ].map(([Icon, label, detail, v]: any) => (
+          <button key={v} onClick={() => (v === "chat" ? chat() : go(v))}>
+            <span>
+              {v === "chat" ? <img src={face} width="42" /> : <Icon />}
+            </span>
+            <ArrowUpRight />
+            <strong>{label}</strong>
+            <small>{detail}</small>
+          </button>
+        ))}
+      </div>
+    </main>
+  );
+}
+export function Labs({
+  state,
+  chat,
+}: {
+  state: ReturnType<typeof useEngines>;
+  chat: () => void;
+}) {
+  const [text, write] = useState(
+      "سلام! به گوی خوش آمدی. امروز چه چیزی می‌سازی؟",
+    ),
+    [voice, select] = useState("gooya");
+  const { ready, busy, error, start, audio } = state;
+  return (
+    <main className="labs">
+      <div className="eyebrow">GUOI　 /　 LABS　 /　 AI</div>
+      <h1>Voice studio</h1>
+      <div className="labGrid">
+        <section>
+          <h2>
+            <AudioLines /> Persian reader
+          </h2>
+          <textarea
+            dir="rtl"
+            lang="fa"
+            maxLength={600}
+            value={text}
+            onChange={(e) => write(e.target.value)}
+          />
+          <div className="actions">
+            <select
+              aria-label="Voice"
+              value={voice}
+              onChange={(e) => select(e.target.value)}
+            >
+              <option value="gooya">Gooya</option>
+              <option value="speak">Amir</option>
+            </select>
+            <i />
+            {text.length}/600
+            <button
+              className="primary"
+              disabled={!ready[voice] || !text.trim() || !!busy}
+              onClick={() => start(voice, text)}
+            >
+              Read aloud
+            </button>
+          </div>
+          {audio && <audio controls autoPlay src={audio} />}
+          <p>
+            Install a voice from the library. Your text stays on this computer.
+          </p>
+        </section>
+        <section>
+          <h2>Model library</h2>
+          {models.map(([id, label, size, op]) => (
+            <div key={id} className="model">
+              <div>
+                <strong>{label}</strong>
+                <small>{size}</small>
+              </div>
+              <i />
+              {ready[id] ? (
+                id === "chat" ? (
+                  <button onClick={chat}>Chat</button>
+                ) : (
+                  <button onClick={() => select(id)}>
+                    <Check /> Use
+                  </button>
+                )
+              ) : (
+                <button
+                  className="newFile"
+                  disabled={!!busy}
+                  aria-label={"Install " + label}
+                  onClick={() => start(op)}
+                >
+                  <Download />
+                  Install
+                </button>
+              )}
+            </div>
+          ))}
+          <p>
+            Requires Python 3.12 on PATH. Installation downloads verified
+            weights from Hugging Face and runtime dependencies from PyPI or
+            GitHub. Allow extra space for these tools.
+          </p>
+        </section>
+      </div>
+      {busy && (
+        <p role="status">
+          {busy.startsWith("install")
+            ? "Downloading and preparing your model…"
+            : "Reading your text…"}{" "}
+          <progress />
+        </p>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </main>
+  );
+}
+export function useChat() {
+  const [source, pick] = useState(0),
+    [key, token] = useState(""),
+    [model, choose] = useState(providers[0][2]),
+    [endpoint, url] = useState(""),
+    [history, record] = useState<Message[]>([]);
+  function change(i: number) {
+    pick(i);
+    token("");
+    choose(providers[i][2]);
+    url(providers[i][1]);
+    record([]);
+  }
+  return {
+    source,
+    key,
+    token,
+    model,
+    choose,
+    endpoint,
+    url,
+    history,
+    record,
+    change,
+  };
+}
+export function Chat({
+  state,
+  name,
+  edit,
+  project,
+  apply,
+  ready,
+  labs,
+}: {
+  state: ReturnType<typeof useChat>;
+  name: string;
+  edit: () => void;
+  project: string;
+  apply: (items: Proposal[]) => Promise<void>;
+  ready: boolean;
+  labs: () => void;
+}) {
+  const face = useContext(Face),
+    {
+      source,
+      key,
+      token,
+      model,
+      choose,
+      endpoint,
+      url,
+      history,
+      record,
+      change,
+    } = state;
+  const [draft, write] = useState(""),
+    [busy, wait] = useState(false),
+    [error, warn] = useState(""),
+    [options, config] = useState(!history.length),
+    [plan, preview] = useState<Proposal[]>([]);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "nearest" });
+  }, [history, plan]);
+  async function send() {
+    if (!draft.trim() || busy) return;
+    const next = [...history, { role: "user", content: draft.trim() }];
+    const messages = [
+      {
+        role: "system",
+        content:
+          guide +
+          "\nCharacter name: " +
+          name +
+          ". Project open: " +
+          Boolean(project),
+      },
+      ...next.slice(-6),
+    ];
+    wait(true);
+    warn("");
+    preview([]);
+    config(false);
+    try {
+      const answer = source
+        ? await invoke<string>("ask", { endpoint, key, model, messages })
+        : await engine("chat", "", messages);
+      let reply = answer;
+      try {
+        const obj = JSON.parse(answer.replace(/^`{3}(json)?\s*|\s*`{3}$/g, ""));
+        if (
+          project &&
+          Array.isArray(obj.actions) &&
+          obj.actions.length > 0 &&
+          obj.actions.length <= 8 &&
+          obj.actions.every((p: Proposal) => {
+            const path = p.file || p.folder;
+            return (
+              typeof path === "string" &&
+              path.length <= 240 &&
+              path
+                .split("/")
+                .every((x) => x && !x.startsWith(".") && !/[\\:]/.test(x)) &&
+              (p.folder ? !p.file : typeof p.text === "string")
+            );
+          })
+        ) {
+          preview(obj.actions);
+          reply = "Review these new items before creating them.";
+        }
+      } catch {}
+      record([...next, { role: "assistant", content: reply }]);
+      write("");
+    } catch (e) {
+      warn(String(e));
+      config(true);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <div className="chat">
+      <div className="actions">
+        <img width={40} src={face} />
+        <strong dir="auto">{name}</strong>
+        <i />
+        <button onClick={edit}>
+          <Paintbrush /> Edit character
+        </button>
+        <button
+          aria-label="Connection"
+          disabled={busy}
+          onClick={() => config(!options)}
+        >
+          <Settings2 />
+        </button>
+      </div>
+      {options && (
+        <div className="connection">
+          <select
+            aria-label="Provider"
+            value={source}
+            onChange={(e) => {
+              change(+e.target.value);
+              preview([]);
+            }}
+          >
+            {providers.map(([n], i) => (
+              <option key={n} value={i}>
+                {n}
+              </option>
+            ))}
+          </select>
+          {source !== 0 ? (
+            <>
+              <input
+                aria-label="Model"
+                placeholder="Model ID"
+                value={model}
+                onChange={(e) => choose(e.target.value)}
+              />
+              {source === 5 && (
+                <input
+                  aria-label="Endpoint"
+                  value={endpoint}
+                  onChange={(e) => {
+                    token("");
+                    url(e.target.value);
+                  }}
+                />
+              )}
+              <input
+                type="password"
+                autoComplete="off"
+                placeholder="API key · session only"
+                value={key}
+                onChange={(e) => token(e.target.value)}
+              />
+              <small>
+                Messages and character name go to the selected provider. Use a
+                trusted OpenAI-compatible endpoint. Keys stay in memory.
+              </small>
+            </>
+          ) : !ready ? (
+            <button onClick={labs}>Get Qwen in Labs</button>
+          ) : (
+            <small>Offline · ready</small>
+          )}
+        </div>
+      )}
+      <div className="conversation">
+        {!history.length && (
+          <p>
+            Ask me about GUOI or open a project and ask me to create a file.
+          </p>
+        )}
+        {history.map((m, i) => (
+          <div className={m.role} key={i} dir="auto">
+            {m.content}
+          </div>
+        ))}
+        {plan.length > 0 && (
+          <div>
+            <b>{project}</b>
+            {plan.map((p, i) => (
+              <pre key={i}>
+                {p.file || p.folder}
+                {"\n"}
+                {p.text}
+              </pre>
+            ))}
+            <button
+              disabled={busy}
+              onClick={async () => {
+                wait(true);
+                warn("");
+                try {
+                  await apply(plan);
+                  record([
+                    ...history,
+                    {
+                      role: "assistant",
+                      content: "Created the approved items.",
+                    },
+                  ]);
+                  preview([]);
+                } catch (e) {
+                  warn(String(e));
+                } finally {
+                  wait(false);
+                }
+              }}
+            >
+              Create items
+            </button>
+            <button onClick={() => preview([])}>Discard</button>
+          </div>
+        )}
+        {busy && <progress />}
+        <div ref={end} />
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <form
+        className="actions"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send();
+        }}
+      >
+        <input
+          dir="auto"
+          maxLength={1500}
+          placeholder="Write a message…"
+          disabled={busy}
+          value={draft}
+          onChange={(e) => write(e.target.value)}
+        />
+        <button
+          className="primary"
+          aria-label="Send"
+          disabled={busy || (!source && !ready) || !draft.trim()}
+        >
+          <Send />
+        </button>
+      </form>
+    </div>
+  );
+}

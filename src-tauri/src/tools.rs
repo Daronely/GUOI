@@ -1,0 +1,189 @@
+use serde_json::{json, Value};
+use std::{
+    io::Write,
+    path::Path,
+    process::{Command, Stdio},
+    time::Duration,
+};
+use tauri::Manager;
+
+fn hidden(exe: &str) -> Command {
+    let mut c = Command::new(exe);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x08000000);
+    }
+    c
+}
+#[tauri::command]
+pub fn github() -> Result<(), String> {
+    hidden("explorer.exe")
+        .arg("https://github.com/Daronely/GUOI")
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+fn python(script: &str, payload: Value) -> Result<String, String> {
+    let mut child = hidden(if cfg!(windows) {
+        "python.exe"
+    } else {
+        "python3"
+    })
+    .args(["-I", "-X", "utf8", "-c", script])
+    .stdin(Stdio::piped())
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped())
+    .spawn()
+    .map_err(|_| "Install Python 3.12 and add it to PATH first.")?;
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(payload.to_string().as_bytes())
+        .map_err(|e| e.to_string())?;
+    let out = child.wait_with_output().map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        let reason = String::from_utf8_lossy(&out.stderr);
+        return Err(if reason.contains("HTTP Error") {
+            "Download failed. Check access to GitHub and Hugging Face."
+        } else if reason.contains("verification") {
+            "Model verification failed. Installation stopped."
+        } else if reason.contains("No such file") || reason.contains("WinError 2") {
+            "Required tool missing. Check Python, your compiler or model installation."
+        } else if reason.contains("TimeoutExpired") {
+            "Time limit exceeded."
+        } else {
+            "Engine failed. Check Python 3.12, available disk space and installed dependencies."
+        }
+        .into());
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).trim_end().to_string())
+}
+
+#[tauri::command]
+pub async fn engine(
+    app: tauri::AppHandle,
+    op: String,
+    text: String,
+    messages: Value,
+) -> Result<String, String> {
+    let root = app
+        .path()
+        .app_local_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("engines");
+    if op == "status" {
+        return Ok(json!({"gooya":root.join("gooya.ready").exists(),"speak":root.join("voice.ready").exists(),"chat":root.join("qwen.gguf").exists()&&root.join("llama/llama-completion.exe").exists()}).to_string());
+    }
+    if !matches!(
+        op.as_str(),
+        "installGooya" | "installChat" | "installVoice" | "gooya" | "speak" | "chat"
+    ) {
+        return Err("Unknown model".into());
+    }
+    tauri::async_runtime::spawn_blocking(move||python(include_str!("runtime.py"),json!({"root":root,"op":op,"text":text,"messages":messages,"gooya":include_str!("gooya.py")}))).await.map_err(|e|e.to_string())?
+}
+#[tauri::command]
+pub async fn ask(
+    endpoint: String,
+    key: String,
+    model: String,
+    messages: Value,
+) -> Result<String, String> {
+    let url = reqwest::Url::parse(&endpoint).map_err(|_| "Enter the full chat completions URL.")?;
+    if url.scheme() != "https"
+        && !(url.scheme() == "http"
+            && matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]")))
+    {
+        return Err("Use HTTPS or a local server.".into());
+    }
+    let client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(90))
+        .build()
+        .map_err(|_| "Could not start client.")?;
+    let mut post = client
+        .post(url)
+        .header("Content-Type", "application/json")
+        .body(json!({"model":model,"messages":messages,"stream":false}).to_string());
+    if !key.trim().is_empty() {
+        post = post.bearer_auth(key.trim())
+    }
+    let mut response = post
+        .send()
+        .await
+        .map_err(|_| "Provider unreachable. Check the endpoint and network.")?;
+    if !response.status().is_success() {
+        return Err(format!(
+            "Provider returned {}. Check the model, key and quota.",
+            response.status()
+        ));
+    }
+    let mut data = vec![];
+    while let Some(b) = response
+        .chunk()
+        .await
+        .map_err(|_| "Response interrupted.")?
+    {
+        if data.len() + b.len() > 2_000_000 {
+            return Err("Response too long.".into());
+        }
+        data.extend_from_slice(&b)
+    }
+    let result: Value = serde_json::from_slice(&data).map_err(|_| "Expected a JSON response.")?;
+    result["choices"][0]["message"]["content"]
+        .as_str()
+        .map(String::from)
+        .ok_or("Expected OpenAI-compatible chat completions.".into())
+}
+fn execute(root: &Path, rel: &str) -> Result<String, String> {
+    let file = crate::files::resolve(root, rel)?;
+    if !file.is_file() {
+        return Err("Save the file first.".into());
+    }
+    python(include_str!("run.py"), json!({"root":root,"file":file}))
+}
+#[tauri::command]
+pub async fn run_file(
+    active: tauri::State<'_, crate::Active>,
+    relative: String,
+) -> Result<String, String> {
+    let root = active
+        .lock()
+        .unwrap()
+        .clone()
+        .ok_or("Open a project first.")?;
+    tauri::async_runtime::spawn_blocking(move || execute(&root, &relative))
+        .await
+        .map_err(|e| e.to_string())?
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn python_runner() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("hello.py"), "print(6 * 7)").unwrap();
+        assert!(execute(d.path(), "hello.py").unwrap().contains("42"));
+        assert!(execute(d.path(), "../outside.py").is_err());
+    }
+}
+#[tauri::command]
+pub async fn taskbar_x() -> Option<i32> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let result = hidden("powershell.exe")
+            .args([
+                "-NonInteractive",
+                "-NoProfile",
+                "-Command",
+                include_str!("taskbar.ps1"),
+            ])
+            .output()
+            .ok()?;
+        String::from_utf8_lossy(&result.stdout).trim().parse().ok()
+    })
+    .await
+    .ok()
+    .flatten()
+}

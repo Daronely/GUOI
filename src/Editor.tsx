@@ -1,3 +1,7 @@
+import { cpp } from "@codemirror/lang-cpp";
+import { java } from "@codemirror/lang-java";
+import { csharp } from "@replit/codemirror-lang-csharp";
+import { languageTools } from "./LanguageTools";
 import type { Plugin } from "./plugin";
 import { colors } from "./Colors";
 import CodeMirror, { EditorView } from "@uiw/react-codemirror";
@@ -13,6 +17,12 @@ import { useEffect, useRef, useMemo } from "react";
 function language(file: string): [string, () => any] {
   const ext = file.split(".").pop()?.toLowerCase() || "";
   const langs: Record<string, [string, () => any]> = {
+    c: ["C", cpp],
+    cpp: ["Cpp", cpp],
+    cc: ["Cpp", cpp],
+    h: ["C", cpp],
+    cs: ["CSharp", csharp],
+    java: ["Java", java],
     ts: ["TypeScript", () => javascript({ typescript: true })],
     tsx: ["TSX", () => javascript({ typescript: true, jsx: true })],
     js: ["JavaScript", javascript],
@@ -55,7 +65,9 @@ export default function Editor({
     return [
       lang(),
       ...(quiet ? [EditorView.lineWrapping] : []),
-      ...(theme?.kind === "highlight" ? colors(theme, light) : []),
+      ...(theme?.kind === "highlight"
+        ? [...colors(theme, light), ...languageTools(name)]
+        : []),
     ];
   }, [path, quiet, plugins, light]);
   return (

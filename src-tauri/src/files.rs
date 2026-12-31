@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 const LIMIT: usize = 2 * 1024 * 1024;
-fn resolve(root: &Path, rel: &str) -> Result<PathBuf, String> {
+pub(crate) fn resolve(root: &Path, rel: &str) -> Result<PathBuf, String> {
     let mut path = root.to_owned();
     if rel.is_empty() {
         return Ok(path);

@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import {
   currentMonitor,
@@ -10,102 +11,149 @@ function still() {
     matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
+const app = () => document.querySelector<HTMLElement>(".app")!;
+let target = 0,
+  taskX: number | null = null,
+  animating = false;
 function frames(x: number) {
   return [
-    { transform: "none", offset: 0 },
-    { transform: "scale(1.012,.973)", offset: 0.16 },
+    { transform: "translate(0,0) scale(1)", opacity: 1, offset: 0 },
     {
-      transform: `translate(${x * 0.46}px,25vh) skewX(${-x / 80 - 6}deg) rotate(3deg) scale(.48,.66)`,
-      offset: 0.64,
+      transform: "translate(0,0.8vh) scale(1.004,.97)",
+      opacity: 1,
+      offset: 0.14,
     },
     {
-      transform: `translate(${x}px,50vh) scale(.045,.01)`,
-      opacity: 0.2,
+      transform:
+        "translate(" +
+        x * 0.42 +
+        "px,21vh) skewX(" +
+        (-x / 80 - 4) +
+        "deg) scale(.61,.69)",
+      opacity: 0.96,
+      offset: 0.56,
+    },
+    {
+      transform: "translate(" + x * 0.9 + "px,45vh) scale(.14,.08)",
+      opacity: 0.65,
+      offset: 0.9,
+    },
+    {
+      transform: "translate(" + x + "px,50vh) scale(.03,.012)",
+      opacity: 0,
       offset: 1,
     },
   ];
 }
-let target = 0;
+function enter() {
+  const el = app();
+  el.style.opacity = "1";
+  if (!still())
+    el.animate(frames(target), {
+      duration: 570,
+      direction: "reverse",
+      easing: "cubic-bezier(.49,0,.62,1)",
+      fill: "backwards",
+    });
+}
 export async function depart() {
   if (still()) return;
-  await document
-    .querySelector(".app")
-    ?.animate(frames(target), {
-      duration: 380,
-      easing: "cubic-bezier(.5,0,.7,1)",
-      fill: "forwards",
-    })
-    .finished.catch(() => {});
+  const el = app();
+  const effect = el.animate(frames(target), {
+    duration: 550,
+    easing: "cubic-bezier(.49,0,.62,1)",
+    fill: "forwards",
+  });
+  await effect.finished.catch(() => {});
+  el.style.opacity = "0";
+  effect.cancel();
+}
+export async function zoom(win: AppWindow) {
+  if (animating || minimized) return;
+  animating = true;
+  try {
+    const max = await win.isMaximized();
+    if (!still())
+      await app().animate(
+        [{ transform: "scale(1)" }, { transform: "scale(.967)", opacity: 0.9 }],
+        { duration: 135, easing: "ease-in" },
+      ).finished;
+    await win.toggleMaximize();
+    app().classList.toggle("maxed", !max);
+    if (!still())
+      app().animate(
+        [
+          { transform: "scale(" + (max ? 1.03 : 0.91) + ")", opacity: 0.9 },
+          { transform: "scale(1)", opacity: 1 },
+        ],
+        { duration: 310, easing: "cubic-bezier(.2,.8,.25,1)" },
+      );
+  } finally {
+    animating = false;
+  }
 }
 export async function minimize(win: AppWindow) {
-  if (minimized) return;
-  minimized = true;
-  const app = document.querySelector<HTMLElement>(".app")!;
-  let effect: Animation | undefined;
+  if (minimized || animating) return;
+  animating = true;
   try {
-    if (!still()) {
-      target = 0;
-      try {
-        const [screen, pos, size, scale] = await Promise.all([
-          currentMonitor(),
-          win.outerPosition(),
-          win.outerSize(),
-          win.scaleFactor(),
-        ]);
-        if (screen)
-          target = Math.max(
-            -innerWidth * 0.46,
-            Math.min(
-              innerWidth * 0.46,
-              (screen.position.x +
-                screen.size.width / 2 -
-                pos.x -
-                size.width / 2) /
-                scale,
-            ),
-          );
-      } catch {
-        /* Center the animation when monitor geometry is unavailable. */
-      }
-      effect = app.animate(frames(target), {
-        duration: 410,
-        easing: "cubic-bezier(.5,0,.65,1)",
-        fill: "forwards",
-      });
-      await effect.finished;
-    }
+    const [screen, pos, size, scale] = await Promise.all([
+      currentMonitor(),
+      win.outerPosition(),
+      win.outerSize(),
+      win.scaleFactor(),
+    ]).catch(() => [null, null, null, null] as const);
+    if (screen && pos && size && scale)
+      target = Math.max(
+        -innerWidth * 0.46,
+        Math.min(
+          innerWidth * 0.46,
+          ((taskX ?? screen.position.x + screen.size.width / 2) -
+            pos.x -
+            size.width / 2) /
+            scale,
+        ),
+      );
+    await depart();
+    minimized = true;
     await win.minimize();
   } catch {
     minimized = false;
+    enter();
   } finally {
-    effect?.cancel();
+    animating = false;
   }
 }
 export function useRestore(win: AppWindow | null) {
   useEffect(() => {
+    enter();
     if (!win) return;
-    if (!still())
-      document.querySelector(".app")?.animate(frames(0), {
-        direction: "reverse",
-        duration: 450,
-        easing: "cubic-bezier(.5,0,.7,1)",
-      });
+    const find = () =>
+      void invoke<number | null>("taskbar_x")
+        .then((x) => (taskX = x))
+        .catch(() => {});
+    const timer = setTimeout(find, 1400);
     const restore = async () => {
-      if (!minimized) return;
-      if ((await win.isMinimized()) || !minimized) return;
+      if (!minimized || animating || (await win.isMinimized()) || !minimized)
+        return;
       minimized = false;
-      if (!still())
-        document.querySelector(".app")?.animate(frames(target), {
-          direction: "reverse",
-          duration: 520,
-          easing: "cubic-bezier(.18,.76,.18,1)",
-        });
+      enter();
+      find();
     };
-    const handler = win.onFocusChanged(({ payload }) => {
+    const focus = win.onFocusChanged(({ payload }) => {
       if (payload) void restore();
     });
+    const resize = win.onResized(() => {
+      void restore();
+      void win.isMaximized().then((m) => app()?.classList.toggle("maxed", m));
+    });
+    const poll = setInterval(() => {
+      if (minimized && !animating) void restore();
+    }, 350);
     return () => {
-      void handler.then((off) => off());
+      clearTimeout(timer);
+      clearInterval(poll);
+      void focus.then((off) => off());
+      void resize.then((off) => off());
     };
   }, [win]);
 }
@@ -132,7 +180,7 @@ export function Tooltips() {
           above = r.bottom > innerHeight - 78;
         set({
           text: el.dataset.tip!,
-          x: Math.max(114, Math.min(innerWidth - 114, r.left + r.width / 2)),
+          x: r.left + r.width / 2,
           y: above ? r.top - 8 : r.bottom + 8,
           above,
         });
@@ -153,6 +201,12 @@ export function Tooltips() {
   return tip ? (
     <div
       role="tooltip"
+      ref={(el) => {
+        if (el) {
+          const w = el.offsetWidth / 2 + 5;
+          el.style.left = Math.min(innerWidth - w, Math.max(w, tip.x)) + "px";
+        }
+      }}
       style={{
         left: tip.x,
         top: tip.y,

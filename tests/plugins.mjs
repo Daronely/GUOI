@@ -50,3 +50,7 @@ test("Reject untrusted animation frames and invalid theme data", () => {
     parsePlugin({ ...prism, palette: Array(6).fill("url(bad)") }, "prism"),
   );
 });
+test("An icon is required before publication", () => {
+  for (const icon of [undefined, "", "javascript:bad", "unknown"])
+    assert.throws(() => parsePlugin({ ...pet, icon }, "pets"));
+});

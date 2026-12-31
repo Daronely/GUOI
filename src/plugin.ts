@@ -1,4 +1,6 @@
 type Base = {
+  icon: string;
+  disabled?: boolean;
   api: 1;
   id: string;
   name: string;
@@ -23,6 +25,8 @@ export function parsePlugin(value: unknown, id: string): Plugin {
     !validId(id) ||
     p?.id !== id ||
     p.api !== 1 ||
+    typeof p.icon !== "string" ||
+    !["cat", "prism", "spark", "code", "leaf", "moon"].includes(p.icon) ||
     typeof p.name !== "string" ||
     !p.name.trim() ||
     p.name.length > 40 ||
@@ -37,7 +41,7 @@ export function parsePlugin(value: unknown, id: string): Plugin {
   )
     throw Error("Invalid plugin package.");
   const { api, name, description, version, palette, kind } = p;
-  const base = { api, id, name, description, version, palette };
+  const base = { icon: p.icon, api, id, name, description, version, palette };
   if (kind === "highlight") {
     const { languages } = p;
     if (
@@ -92,7 +96,7 @@ export function parsePlugin(value: unknown, id: string): Plugin {
         typeof actions !== "object" ||
         Object.entries(actions).some(
           ([k, f]) =>
-            !["sit", "look", "scratch", "lick", "roll"].includes(k) ||
+            !["sit", "look", "scratch", "lick", "stand", "roll"].includes(k) ||
             !valid(f),
         )))
   )

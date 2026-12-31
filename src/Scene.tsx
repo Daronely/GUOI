@@ -188,15 +188,15 @@ export function Garden() {
     >
       {Array.from({ length: Math.min(count, 10) }, (_, i) => {
         const level = Math.floor((count - i - 1) / 10),
-          stage = Math.min(3, level);
+          stage = Math.min(6, level);
         return (
           <svg
             key={i + "-" + level}
             style={{
               left: 5 + ((i * 3) % 10) * 9.4 + "%",
               bottom: 9 + (i % 2) * 17 + ((i * 7) % 9) + "%",
-              color: petals[(i + Math.max(0, level - 3)) % 8],
-              width: [3, 5, 8, 9 + (i % 3)][stage] + "%",
+              color: petals[(i + Math.max(0, level - 6)) % 8],
+              width: [3, 5, 7, 9, 10, 12, 13][stage] + "%",
             }}
             viewBox="0 0 9 12"
             shapeRendering="crispEdges"
@@ -208,19 +208,25 @@ export function Garden() {
             {stage >= 2 && (
               <path
                 fill={
-                  stage === 3
+                  stage >= 4
                     ? ["#428a79", "#468987", "#38856b"][i % 3]
                     : "#5fc697"
                 }
                 d={
-                  stage === 3
+                  stage >= 4
                     ? "M4 0h1v2h1v2h1v2h1v2h1v2H0V8h1V6h1V4h1V2h1z"
                     : "M1 7h1V5h5v2h1v4H1z"
                 }
               />
             )}
-            {stage >= 2 && (
+            {stage === 3 && (
+              <path fill="#90db87" d="M0 11V8l2 2V7l2 3V6l2 4V8l3 3z" />
+            )}
+            {stage >= 6 && (
               <path fill="currentColor" d="M2 8h1v1H2zm4-1h1v1H6zM4 5h1v1H4z" />
+            )}
+            {stage >= 6 && (
+              <path fill="currentColor" d="M2 7h2v2H2zm3-2h2v2H5z" />
             )}
             {stage === 1 && (
               <>
@@ -232,7 +238,13 @@ export function Garden() {
           </svg>
         );
       })}
-      <span>{count ? "+ Tend garden" : "+ Plant a flower"}</span>
+      <span>
+        {count >= 60
+          ? "+ Ripen fruit"
+          : count
+            ? "+ Tend garden"
+            : "+ Plant a flower"}
+      </span>
     </button>
   );
 }

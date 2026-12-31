@@ -1,7 +1,18 @@
+import { Home, Chat, Labs, useChat, useEngines } from "./Suite";
+import {
+  FlaskConical,
+  BookMarked,
+  Play,
+  Grid2x2,
+  CodeXml,
+  ExternalLink,
+} from "lucide-react";
+import "@fontsource-variable/vazirmatn";
+import "@fontsource-variable/manrope";
 import { installed, Plugins, Walkers } from "./Plugins";
-import { depart, minimize, useRestore, Tooltips } from "./WindowEffects";
+import { zoom, depart, minimize, useRestore, Tooltips } from "./WindowEffects";
 import { Puzzle, Download } from "lucide-react";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useMemo, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -43,6 +54,7 @@ import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/press-start-2p/latin.css";
 import "./style.css";
+import "./suite.css";
 import { Face, Welcome, portrait, saved, useIcon } from "./Welcome";
 import { Scene, Garden, Daylight } from "./Scene";
 const Editor = lazy(() => import("./Editor"));
@@ -136,16 +148,28 @@ function WorkspaceTheme({
 }
 function App() {
   useRestore(win);
+  const [route, move] = useState("home"),
+    [output, print] = useState("");
+  const hub = route === "hub",
+    chat = useChat(),
+    models = useEngines();
+  function visit(v: string) {
+    show("");
+    move(v);
+    filter("");
+  }
+
   const [character, customize] = useState(saved),
     [setup, stage] = useState(localStorage.character ? "" : "tour");
   const logo = portrait(character);
   useIcon(win, logo);
   const [pets, setPets] = useState(installed);
+  const activePlugins = useMemo(() => pets.filter((x) => !x.disabled), [pets]);
   const [updateError, reportUpdate] = useState("");
   const [light, theme] = useState(localStorage.theme === "light"),
     [reduce, motion] = useState(localStorage.motion === "off"),
-    [title, rename] = useState(localStorage.title || "Project Hub");
-  const [boot, start] = useState("Starting Project Hub"),
+    [title, rename] = useState(localStorage.title || "GUOI");
+  const [boot, start] = useState("Starting GUOI"),
     [pct, progress] = useState<number>(),
     [busy, setBusy] = useState(""),
     [error, warn] = useState(""),
@@ -167,6 +191,7 @@ function App() {
   const dirty = doc !== undefined && doc.draft !== normal(doc.raw);
   const focusMode = quiet && !!doc && page === 0;
   useEffect(() => {
+    print("");
     calm(false);
     external(false);
   }, [doc?.path, p?.path]);
@@ -177,7 +202,9 @@ function App() {
     pending = useRef(false);
   pending.current = dirty;
   const label =
-    (title.trim() || "Project Hub") + (p ? "  /  " + base(p.path) : "");
+    (title.trim() || "GUOI") +
+    (hub ? "  /  Project Hub" : route === "labs" ? "  /  Labs" : "") +
+    (hub && p ? "  /  " + base(p.path) : "");
   useEffect(() => {
     document.title = label;
     void win?.setTitle(label);
@@ -204,7 +231,7 @@ function App() {
     lock.current = false;
     reportUpdate(msg);
     if (manual) setBusy("");
-    if (manual && !msg) tell("Project Hub is up to date");
+    if (manual && !msg) tell("GUOI is up to date");
     start("");
   }
   useEffect(() => {
@@ -214,9 +241,7 @@ function App() {
       if (
         lock.current ||
         (pending.current &&
-          !(await window.confirm(
-            "Discard unsaved changes and close Project Hub?",
-          )))
+          !(await window.confirm("Discard unsaved changes and close GUOI?")))
       )
         ev.preventDefault();
       else await depart();
@@ -306,6 +331,7 @@ function App() {
           name,
         });
       }
+      move("hub");
       setProject(project);
       edit(undefined);
       go(0);
@@ -496,7 +522,7 @@ function App() {
         ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r")
       ) {
         e.preventDefault();
-        if (!lock.current && p && !dialog) refresh();
+        if (hub && !lock.current && p && !dialog) refresh();
         return;
       }
       if (lock.current || boot) return;
@@ -506,7 +532,8 @@ function App() {
         warn("");
         return;
       }
-      if (dialog || !(e.ctrlKey || e.metaKey)) return;
+      if (dialog || !(e.ctrlKey || e.metaKey) || (!hub && e.key !== ","))
+        return;
       switch (e.key.toLowerCase()) {
         case "o":
           e.preventDefault();
@@ -611,7 +638,7 @@ function App() {
               <button
                 data-tip="Maximize or restore"
                 aria-label="Maximize or restore"
-                onClick={() => win.toggleMaximize()}
+                onClick={() => zoom(win)}
               >
                 <Maximize2 />
               </button>
@@ -619,10 +646,10 @@ function App() {
           )}
           <button
             className="word"
-            data-tip="Go home"
-            aria-label={label + " · Go home"}
+            data-tip="My character"
+            aria-label="My character"
             disabled={!!boot || !!busy || !!dialog || !!setup}
-            onClick={home}
+            onClick={() => modal("My character")}
           >
             <img src={logo} />
             <span>{character.name}</span>
@@ -634,13 +661,26 @@ function App() {
           {!boot && (
             <>
               <button
-                data-tip="Plugins"
-                aria-label="Plugins"
-                disabled={!!busy || !!dialog || !!setup}
-                onClick={() => modal("Plugins")}
+                aria-label="GitHub"
+                data-tip="GitHub"
+                onClick={() =>
+                  void invoke("github").catch(() =>
+                    warn("Visit github.com/Daronely/GUOI"),
+                  )
+                }
               >
-                <Puzzle />
+                <ExternalLink />
               </button>
+              {hub && (
+                <button
+                  data-tip="Plugins"
+                  aria-label="Plugins"
+                  disabled={!!busy || !!dialog || !!setup}
+                  onClick={() => modal("Plugins")}
+                >
+                  <Puzzle />
+                </button>
+              )}
               <button
                 data-tip="First steps"
                 aria-label="First steps"
@@ -671,7 +711,7 @@ function App() {
         {boot ? (
           <div className="launch" role="status">
             <img src={logo} />
-            <strong>{title.trim() || "Project Hub"}</strong>
+            <strong>{title.trim() || "GUOI"}</strong>
             <progress max="100" value={pct} />
             {boot} {pct != null && pct + "%"}
           </div>
@@ -694,68 +734,104 @@ function App() {
               </div>
             )}
             <div className="body" inert={!!dialog || !!busy || !!setup}>
-              <nav hidden={focusMode}>
+              <nav hidden={hub && focusMode}>
                 <button
-                  data-tip="Project hub"
-                  aria-label="Project hub"
-                  className={!p ? "active" : ""}
-                  onClick={home}
+                  aria-label="GUOI home"
+                  data-tip="GUOI home"
+                  className={route === "home" ? "active" : ""}
+                  onClick={() => visit("home")}
                 >
-                  <House />
+                  <Grid2x2 />
                 </button>
-                {p ? (
-                  icons.map((Icon, n) => (
+                {hub ? (
+                  <>
                     <button
-                      data-tip={pages[n]}
-                      aria-label={pages[n]}
-                      key={n}
-                      aria-current={page === n ? "page" : undefined}
-                      className={page === n ? "active" : ""}
-                      onClick={() => {
-                        go(n);
-                        filter("");
-                        if (n === 0)
-                          void run("Reading folder", () => browse(dir));
-                        else void run("Reading Git", refreshGit);
-                      }}
+                      data-tip="Project hub"
+                      aria-label="Project hub"
+                      className={!p ? "active" : ""}
+                      onClick={home}
                     >
-                      <Icon />
+                      <House />
                     </button>
-                  ))
+                    {p ? (
+                      icons.map((Icon, n) => (
+                        <button
+                          data-tip={pages[n]}
+                          aria-label={pages[n]}
+                          key={n}
+                          aria-current={page === n ? "page" : undefined}
+                          className={page === n ? "active" : ""}
+                          onClick={() => {
+                            go(n);
+                            filter("");
+                            if (n === 0)
+                              void run("Reading folder", () => browse(dir));
+                            else void run("Reading Git", refreshGit);
+                          }}
+                        >
+                          <Icon />
+                        </button>
+                      ))
+                    ) : (
+                      <>
+                        <button
+                          data-tip="Open folder"
+                          aria-label="Open folder"
+                          onClick={() => load()}
+                        >
+                          <FolderOpen />
+                        </button>
+                        <button
+                          data-tip="Create project"
+                          aria-label="Create project"
+                          onClick={() => modal("New project")}
+                        >
+                          <FolderPlus />
+                        </button>
+
+                        <button
+                          data-tip="Plugin library"
+                          aria-label="Plugin library"
+                          onClick={() => modal("Plugins")}
+                        >
+                          <Puzzle />
+                        </button>
+                      </>
+                    )}
+                  </>
                 ) : (
                   <>
                     <button
-                      data-tip="Open folder"
-                      aria-label="Open folder"
-                      onClick={() => load()}
+                      aria-label="Project Hub"
+                      data-tip="Project Hub"
+                      onClick={() => visit("hub")}
                     >
                       <FolderOpen />
                     </button>
                     <button
-                      data-tip="Create project"
-                      aria-label="Create project"
-                      onClick={() => modal("New project")}
+                      aria-label="Labs"
+                      data-tip="Labs"
+                      className={route === "labs" ? "active" : ""}
+                      onClick={() => visit("labs")}
                     >
-                      <FolderPlus />
-                    </button>
-                    <button
-                      data-tip="My character"
-                      aria-label="My character"
-                      onClick={() => stage("edit")}
-                    >
-                      <img width={23} src={logo} />
-                    </button>
-                    <button
-                      data-tip="Plugin library"
-                      aria-label="Plugin library"
-                      onClick={() => modal("Plugins")}
-                    >
-                      <Puzzle />
+                      <FlaskConical />
                     </button>
                   </>
                 )}
               </nav>
-              {!p ? (
+              {!hub ? (
+                <div className="hubScroll">
+                  {route === "labs" ? (
+                    <Labs state={models} chat={() => modal("My character")} />
+                  ) : (
+                    <Home
+                      name={character.name}
+                      go={visit}
+                      chat={() => modal("My character")}
+                    />
+                  )}
+                </div>
+              ) : !p ? (
                 <div className="hubScroll">
                   <main>
                     <section className="hero">
@@ -1005,6 +1081,32 @@ function App() {
                               />
                             )}
                             <i />
+                            {/\.(py|c|cpp|cc|java|cs)$/i.test(doc.path) && (
+                              <button
+                                aria-label="Run file"
+                                className="runFile"
+                                data-tip="Run saved file"
+                                disabled={dirty || outside || !!busy}
+                                onClick={() => {
+                                  if (
+                                    window.confirm(
+                                      "Run this saved file on your computer? Only run code you trust.",
+                                    )
+                                  )
+                                    void run("Running", async () => {
+                                      print("");
+                                      const data = await invoke<string>(
+                                        "run_file",
+                                        { relative: doc.path },
+                                      );
+                                      print(data || "Finished without output.");
+                                    });
+                                }}
+                              >
+                                <Play />
+                                Run
+                              </button>
+                            )}
                             <button
                               className="quietButton"
                               aria-pressed={focusMode}
@@ -1068,7 +1170,7 @@ function App() {
                           )}
                           <Suspense fallback={<p>Loading editor…</p>}>
                             <Editor
-                              plugins={pets}
+                              plugins={activePlugins}
                               quiet={focusMode}
                               key={JSON.stringify([doc.path, doc.revision])}
                               path={doc.path}
@@ -1080,6 +1182,18 @@ function App() {
                               }
                             />
                           </Suspense>
+                          {output && (
+                            <div className="output">
+                              <button
+                                aria-label="Close output"
+                                onClick={() => print("")}
+                              >
+                                <X />
+                              </button>
+                              <b>Output</b>
+                              <pre dir="auto">{output}</pre>
+                            </div>
+                          )}
                           {focusMode && (
                             <div className="horizon">
                               <Scene />
@@ -1245,9 +1359,9 @@ function App() {
                 </div>
               )}
             </div>
-            <Walkers reduce={reduce} pets={pets} />
+            {hub && <Walkers reduce={reduce} pets={activePlugins} />}
             <footer inert={!!dialog || !!busy || !!setup}>
-              {p?.branch ? (
+              {hub && p?.branch ? (
                 <>
                   <GitBranch />
                   {p.branch} {p.tracking && " ↑ " + p.tracking}
@@ -1258,7 +1372,7 @@ function App() {
                   Local workspace
                 </>
               )}
-              {doc && (
+              {hub && doc && (
                 <small>
                   {base(doc.path).includes(".")
                     ? doc.path.split(".").pop()?.slice(0, 12).toUpperCase()
@@ -1269,7 +1383,7 @@ function App() {
               )}
               <i />
               <div role="status">{notice}</div>
-              {p && !focusMode && quest}
+              {hub && p && !focusMode && quest}
               <button
                 data-tip="Shortcuts"
                 aria-label="Shortcuts"
@@ -1277,7 +1391,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v0.11.7
+              v0.23.16
             </footer>
             {busy && (
               <div className="loading" role="status">
@@ -1290,7 +1404,15 @@ function App() {
                   role="dialog"
                   aria-modal="true"
                   aria-label={dialog}
-                  className={dialog === "Diff" ? "wide" : ""}
+                  className={
+                    dialog === "Diff"
+                      ? "wide"
+                      : ["My character", "Plugins", "First steps"].includes(
+                            dialog,
+                          )
+                        ? "room"
+                        : ""
+                  }
                 >
                   <h2>
                     {dialog}
@@ -1304,7 +1426,36 @@ function App() {
                     </button>
                   </h2>
                   {alert}
-                  {dialog === "Plugins" ? (
+                  {dialog === "My character" ? (
+                    <Chat
+                      state={chat}
+                      name={character.name}
+                      ready={!!models.ready.chat}
+                      edit={() => {
+                        show("");
+                        stage("edit");
+                      }}
+                      labs={() => visit("labs")}
+                      project={hub ? p?.path || "" : ""}
+                      apply={async (items) => {
+                        if (!p || !hub || lock.current)
+                          throw Error("Open a project first.");
+                        lock.current = true;
+                        try {
+                          for (const item of items)
+                            await disk(
+                              item.folder ? "folder" : "copy",
+                              item.folder || item.file!,
+                              item.text,
+                            );
+                        } finally {
+                          lock.current = false;
+                          await browse(dir);
+                          await refreshGit();
+                        }
+                      }}
+                    />
+                  ) : dialog === "Plugins" ? (
                     <Plugins pets={pets} change={setPets} />
                   ) : dialog === "Settings" ? (
                     <>
@@ -1348,10 +1499,12 @@ function App() {
                           }}
                         />
                       </label>
-                      <button onClick={() => show("Plugins")}>
-                        <Puzzle />
-                        Plugins
-                      </button>
+                      {hub && (
+                        <button onClick={() => show("Plugins")}>
+                          <Puzzle />
+                          Plugins
+                        </button>
+                      )}
                       {native && (
                         <button disabled={dirty} onClick={() => update(true)}>
                           <Download />
@@ -1393,7 +1546,15 @@ function App() {
                       ))}
                     </pre>
                   ) : dialog === "First steps" ? (
-                    <>
+                    <div className="book">
+                      <div className="bookHero">
+                        <Scene />
+                        <strong>GUOI field guide</strong>
+                        <p>
+                          Project Hub for making things. Labs for voices and
+                          local AI.
+                        </p>
+                      </div>
                       <button
                         className="newFile"
                         onClick={() => {
@@ -1404,7 +1565,8 @@ function App() {
                         Replay tour
                       </button>
                       {steps.map((s, i) => (
-                        <div key={s}>
+                        <div className="chapter" key={s}>
+                          {[<FolderOpen />, <FilePlus2 />, <Save />][i]}
                           <h3>
                             {step > i ? "✓ " : i + 1 + ". "}
                             {s}
@@ -1416,6 +1578,7 @@ function App() {
                         className="primary"
                         onClick={() => {
                           show("");
+                          move("hub");
                           if (!p) void load();
                           else if (!doc) modal("New file");
                           else go(0);
@@ -1448,7 +1611,21 @@ function App() {
                         permission. Third-party components retain their own
                         licenses.
                       </p>
-                    </>
+                      <h3>
+                        <BookMarked /> About GUOI
+                      </h3>
+                      <p>
+                        By Daronely · A personal desktop for projects,
+                        experiments and a little company. Open My character to
+                        chat. Review each proposed file before you create it.
+                      </p>
+                      <button
+                        className="newFile"
+                        onClick={() => void invoke("github")}
+                      >
+                        <ExternalLink /> GitHub · Daronely/GUOI
+                      </button>
+                    </div>
                   ) : (
                     <form
                       onSubmit={(e) => {
