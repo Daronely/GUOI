@@ -1,8 +1,30 @@
-# Project Hub · GUOI
+# GUOI
 
-Open a local project, write code and inspect Git changes in one Windows workspace.
+## About
 
-![Project hub with pixel art and a three-step introduction](assets/screenshots/welcome.png)
+GUOI is a Windows desktop companion for local projects, coding, Git and voice experiments. Choose **Project Hub** for your workspace, **Labs** for local models, or **My character** to chat and customize your companion.
+
+Topics · `windows` `tauri` `react` `git` `code-editor` `plugins` `persian-tts` `local-ai` `pixel-art`
+
+![GUOI home](assets/screenshots/home.png)
+
+## Labs and My character
+
+Use Python 3.12 x64 on PATH with pip and venv. The models are optional. The first install downloads weights and an isolated runtime under the current user's local GUOI data folder. Allow at least 3 GB of free space for all engines. The installer checks the downloaded weights and llama.cpp archive against SHA-256 values in [runtime.py](src-tauri/src/runtime.py). Local inference works without a cloud key.
+
+| Option | Source | Use |
+|---|---|---|
+| Gooya | [RizehPizeh v2](https://huggingface.co/Reza2kn/Gooya-RizehPizeh-v2) and [Negara v7](https://huggingface.co/Reza2kn/gooya-v1-ONNX-int4/tree/main/negara-g2p-v7/onnx) | Convert Persian text to phonemes and read aloud. About 69 MB of weights. |
+| Amir | [Piper fa_IR](https://huggingface.co/rhasspy/piper-voices/tree/main/fa/fa_IR/amir/medium) | A second Persian voice. About 63 MB of weights. |
+| Qwen | [Qwen2.5 1.5B Instruct GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) and [llama.cpp b7690](https://github.com/ggml-org/llama.cpp/releases/tag/b7690) | Local chat. About 1.12 GB of weights plus CPU runtime. |
+
+The [PersianML community](https://t.me/PersianML) links to [PersianML models](https://huggingface.co/PersianML). GUOI uses the lighter Piper-compatible Gooya variant by Reza2kn. Model authors retain their respective licenses. See the upstream cards before redistributing models. GUOI does not bundle them.
+
+![Voice studio](assets/screenshots/labs.png)
+
+**Chat** supports Groq, OpenAI, Gemini, OpenRouter and custom OpenAI-compatible chat completions endpoints. Use HTTPS or localhost. Enter a model ID available to your account. Keys and chat history are kept in memory. Online providers receive the system prompt, character name, project-open flag and recent messages, including any code you paste. The assistant does not upload project files automatically. It can propose up to eight folders or new files. Review each path and all content before you approve creation. A later error does not roll back earlier items. The assistant cannot run commands or overwrite files.
+
+**Run** executes the saved file on your computer with your permissions. Only run code you trust. Install Python 3.12 for the launcher, GCC/G++ for C/C++, a JDK with source-file support for Java, or .NET 10 for C# file-based apps. The output pane shows up to 64 KiB with a 30-second limit per command. There is no interactive stdin. Install Prism for parser-based syntax diagnostics, local symbol and keyword suggestions, colors and bracket pairs. Compiler and runtime errors appear in Output.
 
 ## Start here
 
@@ -10,7 +32,7 @@ Open a local project, write code and inspect Git changes in one Windows workspac
 
 Download the x64 setup executable from [Releases](https://github.com/Daronely/GUOI/releases). Use Windows 10 or 11 with WebView2 and Git for Windows. The installer uses the current Windows account. Updater signatures protect in-app downloads. The installer does not carry a Microsoft Authenticode publisher signature.
 
-1. Select **Open project** to choose a trusted folder, or **New project** to initialize a fresh Git repository under a parent folder.
+1. Open **Project Hub**. Select **Open project** to choose a trusted folder, or **New project** to initialize a fresh Git repository under a parent folder.
 2. Press **Ctrl+N** inside the project. Name your file `hello.md` and select **Create**.
 3. Type a line and press **Ctrl+S**. Open **Changes** to see what Git sees. A new untracked file has the status `??`.
 
@@ -24,7 +46,7 @@ Open a file, then click **Quiet mode** beside Save. Tool panels fold away and te
 
 ## Build a plugin with us
 
-Open **Plugins** with the puzzle button to download Pets and Prism from GitHub. Clean installs start empty. Miso walks, rests, scratches, grooms and rolls over. Prism adds configurable syntax and nested bracket colors. Adjust each package in its settings. Update reinstalls the package defaults. Remove deletes the local copy. Previously saved packages remain available offline.
+Open **Plugins** with the puzzle button to download Pets and Prism from GitHub. Clean installs start empty. Miso walks, rests, scratches, grooms and rolls over. Prism adds configurable syntax and nested bracket colors. Adjust each package in its settings. Search, disable or re-enable packages. Check for updates before installing a newer version. Remove deletes the local copy. Previously saved packages remain available offline.
 
 The first visit includes a short illustrated tour and character studio. Select the book to replay the tour or use Settings to customize your companion and window title. Windows shows the companion on the running window. The installer and pinned shortcut retain the GUOI identity for upgrades.
 
@@ -32,7 +54,7 @@ We’d love to see what you make. The [plugin guide](plugins/README.md) includes
 
 ![Companion manager](assets/screenshots/plugins.png)
 
-## Version 0.11.7
+## Version 0.23.16
 
 - A new pixel mascot, a history timeline, themed tooltips and a softer window transition. Reduce motion keeps companions still.
 - Retry failed startup checks or use **Settings → Check for updates** after saving your work.

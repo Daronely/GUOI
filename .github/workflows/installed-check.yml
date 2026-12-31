@@ -20,6 +20,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - name: Download the public installer and verify the exact build
         shell: pwsh
         env:
@@ -36,6 +39,7 @@ jobs:
       - name: Walk through GUOI with Windows mouse input
         shell: pwsh
         run: |
+          $env:GUOI_AI='yes'
           $env:GUOI_CAPTURE_DIR=(New-Item -ItemType Directory -Path screenshots).FullName
           ./tests/windows-mouse.ps1
       - uses: actions/upload-artifact@v4

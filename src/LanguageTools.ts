@@ -1,3 +1,4 @@
+import { syntaxIssue } from "./syntax";
 import { syntaxTree, ensureSyntaxTree } from "@codemirror/language";
 import { linter, type Diagnostic } from "@codemirror/lint";
 import { type CompletionContext } from "@codemirror/autocomplete";
@@ -60,7 +61,7 @@ export function languageTools(name: string) {
           ensureSyntaxTree(state, state.doc.length, 40) ?? syntaxTree(state);
         tree.iterate({
           enter(n) {
-            if (n.type.isError && issues.length < 40)
+            if (syntaxIssue(n) && issues.length < 40)
               issues.push({
                 from: n.from,
                 to: n.to,

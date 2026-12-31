@@ -1,6 +1,6 @@
 import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
-import { csharp } from "@replit/codemirror-lang-csharp";
+import { csharp } from "@exercism/codemirror-lang-csharp";
 import { languageTools } from "./LanguageTools";
 import type { Plugin } from "./plugin";
 import { colors } from "./Colors";

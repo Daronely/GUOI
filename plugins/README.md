@@ -6,13 +6,14 @@ We’d love to meet your creature. Try a moth with glowing wings, a sleepy turtl
 
 1. Copy [pets/plugin.json](pets/plugin.json) to `plugins/firefly/plugin.json`. Set `id` to `firefly` and add `"firefly"` to [index.json](index.json).
 2. Replace the name, description and artwork. This complete example draws a blinking firefly.
-3. Run `npm ci`, `npm test` and `npm run dev` from the project root. In the Vite preview open **Plugins → Find plugins → Install plugin**. The preview reads your local plugin folder. The Windows app downloads from the public main branch.
+3. Run `npm ci`, `npm test` and `npm run dev` from the project root. In the Vite preview open **Plugins → Find plugins → Install**. The preview reads your local plugin folder. The Windows app downloads from the public main branch.
 4. Test both themes, Reduce motion, removal and reinstallation. Open a pull request with a screenshot, art credits and the terms under which you offer your contribution. Use only work you have permission to share.
 
 ```json
 {
   "api": 1,
   "id": "firefly",
+  "icon": "spark",
   "kind": "walker",
   "name": "Firefly",
   "description": "A tiny light for late nights.",
@@ -46,8 +47,8 @@ For the main application's evaluation terms see [LICENSE](../LICENSE). Please di
 
 ## Project Hub 0.11.7
 
-Install packages from the GitHub catalogue. No package is included with the executable. The host only accepts validated data. Update reinstalls the latest defaults.
+Install packages from the GitHub catalogue. No package is included with the executable. The host only accepts validated data. Specify a required icon from cat, prism, code, leaf, moon or spark. Check for updates compares versions before installation.
 
-Walkers can add an optional actions object with sit, look, scratch, lick and roll frame arrays. Match the dimensions and palette of the walking animation. See Pets 1.1.0. Omit actions when building a simple walker.
+Walkers can add an optional actions object with sit, look, scratch, lick, stand and roll frame arrays. Match the dimensions and palette of the walking animation. See Pets 1.1.0. Omit actions when building a simple walker.
 
 For an editor theme, copy prism/plugin.json and change the ID, metadata and languages. The highlight kind uses six hex colors for keywords, strings, numbers, tags and functions, properties, and types. Bracket pairs cycle through that same palette. Test with Python and HTML before submitting.

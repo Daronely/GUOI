@@ -16,9 +16,9 @@ Start-Sleep -Seconds 6
 $app.Refresh()
 $window=[System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
 [Pointer]::SetForegroundWindow($app.MainWindowHandle)
-function Locate([string]$name) {
+function Locate([string]$name, [int]$tries=24) {
  $cond=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$name)
- for ($i=0;$i -lt 24;$i++) {
+ for ($i=0;$i -lt $tries;$i++) {
   $el=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$cond)
   if ($el) {return $el}
   if ($name -eq "Meadow") { $el=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like "Meadow *" } | Select-Object -First 1; if ($el){return $el} }
@@ -190,6 +190,26 @@ Hit 'Save copy'
 if ((Get-Content "$env:RUNNER_TEMP/Meadow/hello.md") -ne 'External version') { throw 'Disk version lost' }
 if ((Get-Content "$env:RUNNER_TEMP/Meadow/draft.md") -ne 'The meadow is quiet draft') { throw 'Draft lost' }
 Write-Host 'PASS conflicting edits preserved'
+if ($env:GUOI_AI -eq 'yes') {
+ Hit 'GUOI home'
+ Hit 'Labs'
+ Hit 'Install Gooya · Persian'
+ $null=Locate 'Use' 480
+ Hit 'Read aloud'
+ $null=Locate 'Audio ready' 240
+ Capture 'gooya'
+ Write-Host 'PASS downloaded Gooya and synthesized Persian audio in GUOI'
+ Hit 'Install Qwen 2.5 · Chat'
+ $null=Locate 'Chat' 800
+ Hit 'Chat'
+ Hit 'Message'
+ [System.Windows.Forms.SendKeys]::SendWait('Where can I open a project?')
+ Hit 'Send'
+ $null=Locate 'Companion reply' 600
+ Capture 'qwen'
+ Write-Host 'PASS local companion response'
+ Hit 'Close dialog'
+}
 Hit 'Close'
 if (!$app.WaitForExit(5500)) {throw 'Close failed'}
 Write-Host 'PASS exit'

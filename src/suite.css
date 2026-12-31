@@ -554,3 +554,12 @@ audio {
 .app .onboarding .story {
   padding: 30px;
 }
+.app [role="tooltip"] {
+  width: max-content;
+}
+.app [role="tooltip"]:not(:empty) {
+  text-align: center;
+}
+.app .onboarding .story h2 {
+  flex: none;
+}

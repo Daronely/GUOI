@@ -172,7 +172,12 @@ export function Labs({
               Read aloud
             </button>
           </div>
-          {audio && <audio controls autoPlay src={audio} />}
+          {audio && (
+            <>
+              <audio controls autoPlay src={audio} />
+              <small role="status">Audio ready</small>
+            </>
+          )}
           <p>
             Install a voice from the library. Your text stays on this computer.
           </p>
@@ -316,7 +321,9 @@ export function Chat({
         : await engine("chat", "", messages);
       let reply = answer;
       try {
-        const obj = JSON.parse(answer.replace(/^`{3}(json)?\s*|\s*`{3}$/g, ""));
+        const obj = JSON.parse(
+          answer.trim().replace(/^`{3}(json)?\s*|\s*`{3}$/g, ""),
+        );
         if (
           project &&
           Array.isArray(obj.actions) &&
@@ -424,7 +431,15 @@ export function Chat({
           </p>
         )}
         {history.map((m, i) => (
-          <div className={m.role} key={i} dir="auto">
+          <div
+            className={m.role}
+            key={i}
+            dir="auto"
+            role="group"
+            aria-label={
+              m.role === "assistant" ? "Companion reply" : "Your message"
+            }
+          >
             {m.content}
           </div>
         ))}
@@ -479,6 +494,7 @@ export function Chat({
         <input
           dir="auto"
           maxLength={1500}
+          aria-label="Message"
           placeholder="Write a message…"
           disabled={busy}
           value={draft}
