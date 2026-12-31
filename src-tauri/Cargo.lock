@@ -1337,7 +1337,7 @@ dependencies = [
 
 [[package]]
 name = "guoi"
-version = "1.45.21"
+version = "1.45.22"
 dependencies = [
  "portable-pty",
  "reqwest",

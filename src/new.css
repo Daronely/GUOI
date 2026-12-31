@@ -233,7 +233,17 @@ header .pinned:before {
   padding: 3px 12px;
   white-space: nowrap;
   max-width: 210px;
+  min-width: min(104px, 100%);
   overflow: hidden;
+}
+.tabrow button span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tabrow button b {
+  flex: none;
+  color: var(--violet);
 }
 .tabrow button[aria-pressed="true"] {
   background: var(--panel);

@@ -189,6 +189,10 @@ function App() {
   const [outside, external] = useState(false);
   const desk = useDesk(p?.path || "", warn),
     { doc, edit, tabs, put } = desk;
+  const tabRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (tabRow.current) tabRow.current.scrollLeft = 0;
+  }, [doc?.path]);
   const anyDirty = tabs.some(changed);
   function activity(label: string) {
     window.dispatchEvent(new CustomEvent("activity", { detail: label }));
@@ -1362,16 +1366,16 @@ function App() {
                       {doc ? (
                         <>
                           {tabs.length > 1 && !focusMode && (
-                            <div className="tabrow">
+                            <div className="tabrow" ref={tabRow}>
                               {tabs.map((x) => (
                                 <button
                                   key={x.path}
-                                  title={x.path}
+                                  data-tip={x.path}
                                   aria-pressed={x === doc}
                                   onClick={() => edit(x)}
                                 >
-                                  {base(x.path)}
-                                  {changed(x) ? " •" : ""}
+                                  <span dir="auto">{base(x.path)}</span>
+                                  {changed(x) && <b aria-label="Unsaved changes">•</b>}
                                 </button>
                               ))}
                             </div>
@@ -1641,7 +1645,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.45.21
+              v1.45.22
             </footer>
             {busy && (
               <div className="loading" role="status">
