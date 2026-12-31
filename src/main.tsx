@@ -1648,7 +1648,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.45.24
+              v1.45.25
             </footer>
             {busy && (
               <div className="loading" role="status">

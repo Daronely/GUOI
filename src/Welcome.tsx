@@ -104,6 +104,15 @@ const groups = {
   Hat: ["Sprouts", "Crown", "Beanie", "Leaf", "Santa", "None"],
   Outfit: ["Classic", "Scarf", "Holly", "Sailor", "Bow"],
 };
+// Color inputs require six-digit hex, including for generated coat shades.
+const shadePicker = document.createElement("canvas").getContext("2d");
+const hairShades = coats.map(([, shade]) => {
+  if (!shadePicker) return "#7043ba";
+  shadePicker.fillStyle = shade;
+  return shadePicker.fillStyle;
+});
+const hatShades = ["#4ac6a5", "#ffcb5c", "#fc785f", "#6bea93", "#e3465c", "#ffcb5c"];
+const outfitShades = ["#fe8769", "#fe8769", "#cd3157", "#ffffff", "#fc7ac2"];
 const defaults = {
   name: "Guoi",
   coat: 0,
@@ -189,7 +198,7 @@ export function portrait(a: Look) {
       /<path fill="#ffe28b".*/,
       '<path fill="' + (a.hairColor || shade) + '" d="' + hair + '"/>',
     );
-  if (!a.Hat && a.hatColor) svg = svg.replace("#4ac6a5", a.hatColor);
+  if (!a.Hat && a.hatColor) svg = svg.replace(hatShades[0], a.hatColor);
   const tint = (piece: string, color: string) =>
     color ? piece.replace(/fill="#[a-f0-9]+"/i, 'fill="' + color + '"') : piece;
   return (
@@ -199,7 +208,8 @@ export function portrait(a: Look) {
         .replace("#91ffda", colors[a.iris])
         .replace(
           "</svg>",
-          tint(hat, a.hatColor) + tint(outfit, a.outfitColor) + "</svg>",
+          tint(hat, a.hatColor || hatShades[a.Hat]) +
+            tint(outfit, a.outfitColor || outfitShades[a.Outfit]) + "</svg>",
         ),
     )
   );
@@ -442,10 +452,10 @@ export function Welcome({
                         value={
                           a[tint] ||
                           (k === "Hair"
-                            ? "#7043ba"
+                            ? hairShades[a.coat]
                             : k === "Hat"
-                              ? "#4ac6a5"
-                              : "#fe8769")
+                              ? hatShades[a.Hat]
+                              : outfitShades[a.Outfit])
                         }
                         onChange={(e) =>
                           set({

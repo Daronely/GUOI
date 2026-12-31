@@ -9,6 +9,20 @@ def check_labs(page):
         return page.get_by_role("button", name=name, exact=True)
 
     button("Skip tour").click()
+    for item, shades in [
+        ("Hat", ["#ffcb5c", "#fc785f", "#6bea93", "#e3465c", "#ffcb5c", "#4ac6a5"]),
+        ("Outfit", ["#fe8769", "#cd3157", "#ffffff", "#fc7ac2", "#fe8769"]),
+    ]:
+        for shade in shades:
+            button("Next "+item).click()
+            assert page.get_by_label(item+" color",exact=True).input_value() == shade
+    button("Next Hair").click()
+    button("Body Mint").click()
+    assert page.get_by_label("Hair color",exact=True).input_value() == "#24897a"
+    button("More colors").click()
+    button("Body 7").click()
+    assert page.get_by_label("Hair color",exact=True).input_value() not in ("#000000","#7043ba")
+    button("More colors").click()
     for width,height in [(840,540),(1300,820)]:
         page.set_viewport_size(dict(width=width,height=height))
         for item, color in zip(("Hair","Hat","Outfit"), ("#c14296","#31c99f","#ffab62")):
@@ -70,6 +84,8 @@ def check_labs(page):
     page.reload()
     button("Labs").first.click()
     assert reader.input_value() != draft
+    saved = page.evaluate("JSON.parse(localStorage.character)")
+    assert [saved[k] for k in ("hairColor","hatColor","outfitColor")] == ["#c14296","#31c99f","#ffab62"]
 
 
 def check_gaze(page):
