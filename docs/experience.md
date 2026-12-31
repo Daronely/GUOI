@@ -36,3 +36,7 @@ The installed app minimized, restored, pinned, unpinned, set both icon sizes and
 Screenshots confirmed Python output and a playable four-second Gooya result. Qwen replied locally but suggested Labs as a place to open projects. The correct path is Project Hub → Open project. [Separate model tests](https://github.com/Daronely/GUOI/actions/runs/52948302485) also synthesized Persian speech with Amir. Treat generated instructions as suggestions.
 
 The test did not click every tray menu entry, reboot Windows, test live online chat providers or perform an in-place upgrade from 0.23.16. Backup recovery and progress-meter timing were exercised with simulated native events.
+
+## 1.0.0 · Voice studio
+
+On 0.34.24, navigating from Labs to Home and back replaced a Persian draft with the sample and changed Amir to Gooya. The reader now uses session state owned by the app. A Chromium regression test with simulated Tauri commands retained the draft and voice across both tab changes and Home navigation, then verified the draft was gone after a reload. The six tour crops were captured again at 3× with identical pixels. Both themes passed keyboard navigation at 840×540 and 1300×820. The gallery reflects the new footer.
