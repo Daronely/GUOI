@@ -13,6 +13,6 @@ with tempfile.TemporaryDirectory() as root:
   print('Voice frames',f.getnframes(),flush=True)
   assert f.getnframes()>10000
  call('installChat')
- out=call('chat',messages=[dict(role='system',content=pathlib.Path('src/companion.md').read_text(encoding='utf-8')),dict(role='user',content='What is the name of the app for opening a project?')])
+ out=call('chat',messages=[dict(role='system',content=pathlib.Path('src/companion.md').read_text(encoding='utf-8').split('For an explicit request')[0]+' No project is open. Answer in plain text. Never return JSON.'),dict(role='user',content='What is the name of the app for opening a project?')])
  print('Answer',out,flush=True)
- assert 'project hub' in out.lower()
+ assert 'project hub' in out.lower() and 'actions' not in out

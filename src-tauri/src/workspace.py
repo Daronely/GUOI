@@ -5,7 +5,7 @@ from pathlib import Path
 def language(root, path, data):
     if not path.endswith('.py'): return []
     server = [sys.executable, '-I','-c','from jedi_language_server.cli import cli; cli()']
-    proc = sp.Popen(server,cwd=root,stdin=sp.PIPE,stdout=sp.PIPE,stderr=sp.DEVNULL)
+    proc = sp.Popen(server,cwd=Path(sys.executable).parent,stdin=sp.PIPE,stdout=sp.PIPE,stderr=sp.DEVNULL)
     timer=threading.Timer(12,proc.kill)
     timer.start()
     def rpc(method,params,ident=None):
@@ -29,6 +29,10 @@ def language(root, path, data):
         rpc('initialized',{})
         rpc('textDocument/didOpen',dict(textDocument=dict(uri=uri,version=1,languageId='python',text=data['text'])))
         result=rpc('textDocument/completion',dict(textDocument=dict(uri=uri),position=data['position']),2)
+        rpc('shutdown',None,3)
+        rpc('exit',None)
+        try:proc.wait(timeout=2)
+        except sp.TimeoutExpired:pass
         return [x['label'] for x in (result if isinstance(result,list) else result['items'])][:200]
     finally:
         timer.cancel()
