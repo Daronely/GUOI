@@ -6,6 +6,8 @@ At 840×540 four tabs clipped the beginnings of their labels and hid the dirty m
 
 Chromium tests use a simulated Tauri bridge. The editor test checks that opening Terminal through both paths issues one start request and that the original terminal survives Quiet mode. Windows CI tests the native terminal independently.
 
+The [Windows candidate](https://github.com/Daronely/GUOI/actions/runs/52999261653) passed. The first public installer run navigated into notes but did not find it at the expected temporary path. The test now waits for the Windows folder dialog and navigates its address bar explicitly. No installer changes were made. The [clean rerun](https://github.com/Daronely/GUOI/actions/runs/53001859869) verified the same signed installer hash, passed 23 checks and produced 31 reviewed screenshots. In particular, a variable set in the live shell survived both Quiet mode and reopening Terminal from Commands. The Windows screenshots show the swatches and the input behavior was exercised in Chromium.
+
 # GUOI 1.45.20 · A desk for code
 
 Previously, opening a single page meant entering Project Hub. The command panel could run a command but could not answer a prompt. Editor now starts with a folder picker and has its own plugin filter. The terminal docks below the document. Tool setup uses two columns on wide screens and a scrolling single column in compact windows.

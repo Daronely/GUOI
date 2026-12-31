@@ -24,7 +24,20 @@
         "fef45c2",
         "52b2b25",
         "10e7958"
-      ]
+      ],
+      "verification": {
+        "sha256": "bde860651f877ee35927bb5708e895e3a3d6ef6426ec30a6252f073bb65d4159",
+        "signature": "Verified GUOI updater signature, no Authenticode certificate",
+        "checks": "23 installed checks passed with the same installer after improving the native folder picker test. Reviewed 31 Windows screenshots. Chromium coverage uses mock IPC.",
+        "runs": {
+          "candidate": "https://github.com/Daronely/GUOI/actions/runs/52999261653",
+          "guest": "https://github.com/Daronely/GUOI/actions/runs/52998903347",
+          "models": "https://github.com/Daronely/GUOI/actions/runs/52998911342",
+          "release": "https://github.com/Daronely/GUOI/actions/runs/53000987587",
+          "first_install": "https://github.com/Daronely/GUOI/actions/runs/53001521130",
+          "installed": "https://github.com/Daronely/GUOI/actions/runs/53001859869"
+        }
+      }
     },
     {
       "version": "1.45.20",
