@@ -60,7 +60,7 @@ import "./suite.css";
 import "@fontsource-variable/baloo-bhaijaan-2";
 import "./new.css";
 import "./workbench.css";
-import { EditorStart, ToolSetup } from "./Workbench";
+import { Shell, EditorStart, ToolSetup } from "./Workbench";
 import { TerminalSquare, Wrench, Square, PanelsTopLeft } from "lucide-react";
 import { Machines } from "./Machines";
 import { Face, Welcome, portrait, saved, useIcon } from "./Welcome";
@@ -145,6 +145,7 @@ function App() {
     trayAction = useRef((action: string) => {});
   const [route, move] = useState("home"),
     [output, print] = useState("");
+  const [docked, dock] = useState(false);
   const [server, serverUrl] = useState("");
   const solo = route === "editor";
   const hub = route === "hub" || solo,
@@ -153,6 +154,7 @@ function App() {
   function visit(v: string) {
     show("");
     if (v === "editor") go(0);
+    if (v !== "editor") dock(false);
     move(v);
     filter("");
   }
@@ -338,6 +340,10 @@ function App() {
     localStorage.recent = JSON.stringify(r);
   }
   function modal(s: string) {
+    if (s === "Terminal" && solo && p) {
+      dock((value) => !value);
+      return;
+    }
     input("");
     warn("");
     show(s);
@@ -658,6 +664,7 @@ function App() {
       .catch((e) => warn(String(e)));
   }
   useEffect(() => {
+    dock(false);
     if (server) stopWeb();
   }, [p?.path]);
   async function home() {
@@ -670,7 +677,14 @@ function App() {
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if ((e.target as Element)?.closest?.(".shellBox")) return;
+      if ((e.target as Element)?.closest?.(".shellBox")) {
+        if (e.ctrlKey && e.code === "Backquote") {
+          e.preventDefault();
+          if (solo) dock(false);
+          else show("");
+        }
+        return;
+      }
       if (setup) {
         if (e.key === "Escape" && setup === "edit") stage("");
         return;
@@ -1548,6 +1562,11 @@ function App() {
                           </div>
                         </div>
                       )}
+                      {solo && docked && (
+                        <div className="docked">
+                          <Shell />
+                        </div>
+                      )}
                     </section>
                   </div>
                   {page > 0 && (
@@ -1584,7 +1603,7 @@ function App() {
                 </div>
               )}
             </div>
-            <Walkers reduce={reduce} pets={activePlugins} />
+            {!solo && <Walkers reduce={reduce} pets={activePlugins} />}
             <footer inert={!!dialog || !!busy || !!setup}>
               {hub && !solo && p?.branch ? (
                 <>
@@ -1721,7 +1740,7 @@ function App() {
                       }}
                     />
                   ) : dialog === "Plugins" ? (
-                    <Plugins pets={pets} change={setPets} />
+                    <Plugins editor={solo} pets={pets} change={setPets} />
                   ) : dialog === "Settings" ? (
                     <Preferences
                       logo={logo}

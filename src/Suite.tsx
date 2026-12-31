@@ -209,7 +209,11 @@ export function Home({
           [Monitor, "VM", "Boot a virtual computer.", "vm"],
           [MessageCircle, "My character", "Chat or change your look.", "chat"],
         ].map(([Icon, label, detail, v]: any) => (
-          <button key={v} onClick={() => (v === "chat" ? chat() : go(v))}>
+          <button
+            key={v}
+            aria-label={label}
+            onClick={() => (v === "chat" ? chat() : go(v))}
+          >
             <span>
               {v === "chat" ? <img src={face} width="42" /> : <Icon />}
             </span>

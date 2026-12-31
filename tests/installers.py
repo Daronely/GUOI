@@ -12,3 +12,35 @@ with tempfile.TemporaryDirectory() as storage:
     assert 'result' in web,web
     subprocess.run([sys.executable,'tests/weblsp.py',storage],check=True)
     print('PASS web language server installation and completion')
+    import os
+    if os.name == 'nt' and os.environ.get('GITHUB_ACTIONS') == 'true':
+        import socket, time, urllib.request
+        from urllib.error import URLError
+        php=call('php','install')
+        assert 'result' in php, php
+        executable=call('php','path')['result']
+        root=Path(storage)/'site'
+        root.mkdir()
+        (root/'index.php').write_text('<?php echo 21*2; ?>')
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1',0))
+            addr='127.0.0.1:'+str(sock.getsockname()[1])
+        server=subprocess.Popen([executable,'-S',addr,'-t',str(root)],cwd=root)
+        try:
+            for i in range(10):
+                try:
+                    with urllib.request.urlopen('http://'+addr+'/index.php',timeout=3) as r:
+                        assert r.read()==b'42'
+                    break
+                except URLError:
+                    if i==9: raise
+                    time.sleep(.25)
+            print('PASS PHP install and localhost response')
+        finally:
+            server.terminate()
+            server.wait()
+        qemu=call('qemu','check')
+        if 'error' in qemu:
+            qemu=call('qemu','install')
+        assert 'result' in qemu,qemu
+        print('PASS QEMU setup and version probe', qemu['result'])

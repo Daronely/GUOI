@@ -77,10 +77,18 @@ pub async fn terminal(
             }
             cmd.cwd(root);
             cmd.env("TERM", "xterm-256color");
-            if let Some(parent) = tools::RUNTIME
+            let runtime = tools::RUNTIME
                 .get()
-                .and_then(|s| std::path::Path::new(s).parent())
-            {
+                .map(std::path::PathBuf::from)
+                .or_else(|| {
+                    let exe = app
+                        .path()
+                        .app_local_data_dir()
+                        .ok()?
+                        .join("cpython31216/python.exe");
+                    exe.is_file().then_some(exe)
+                });
+            if let Some(parent) = runtime.as_deref().and_then(|s| s.parent()) {
                 let path = std::env::var_os("PATH").unwrap_or_default();
                 if let Ok(value) = std::env::join_paths(
                     std::iter::once(parent.to_owned()).chain(std::env::split_paths(&path)),
@@ -163,7 +171,7 @@ pub async fn web_preview(app: tauri::AppHandle, relative: String) -> Result<Stri
             "php" => {
                 let storage = app.path().app_local_data_dir().map_err(err)?;
                 let result = tools::python(
-                    concat!(include_str!("paths.py"),"\n",include_str!("setup.py")),
+                    concat!(include_str!("paths.py"), "\n", include_str!("setup.py")),
                     json!({"storage":storage,"args":{"name":"php","op":"path"}}),
                     None,
                 )?;

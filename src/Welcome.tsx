@@ -15,7 +15,7 @@ const pages = [
   [
     home,
     "Your own corner",
-    "Start at GUOI home. Try Project Hub for files, Labs for local AI or VM for a virtual machine. The four squares take you home.",
+    "Choose Editor for code and previews, Project Hub for Git, Labs for local AI or VM for a guest. The four squares take you home.",
   ],
   [
     hub,
@@ -25,7 +25,7 @@ const pages = [
   [
     files,
     "Your first little file",
-    "Try hello.py in Explorer. Enable Python in Plugins. Run saves and executes the file on this PC. Only run code you trust.",
+    "Try index.html in Editor. Run saves it and opens your browser. For hello.py, enable Python in Plugins. Only run trusted files.",
   ],
   [
     pets,

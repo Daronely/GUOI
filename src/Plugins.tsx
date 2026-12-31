@@ -309,15 +309,17 @@ function Options({ p, save }: { p: Plugin; save: (v: Plugin) => void }) {
   );
 }
 export function Plugins({
+  editor = false,
   pets,
   change,
 }: {
+  editor?: boolean;
   pets: Plugin[];
   change: (p: Plugin[]) => void;
 }) {
   const [search, find] = useState(""),
     [updates, offer] = useState<Record<string, Plugin>>({}),
-    [filter, select] = useState("All");
+    [filter, select] = useState(editor ? "Editor" : "All");
   const [ids, setIds] = useState<string[]>([
       "pets",
       "prism",
@@ -410,12 +412,18 @@ export function Plugins({
           value={filter}
           onChange={(e) => select(e.target.value)}
         >
-          {["All", "Installed", "Disabled", "Available"].map((f) => (
+          {["All", "Editor", "Installed", "Disabled", "Available"].map((f) => (
             <option key={f}>{f}</option>
           ))}
         </select>
       </div>
-      {[...new Set([...pets.map((p) => p.id), ...ids])]
+      {[
+        ...new Set([
+          ...(editor ? ["web-lens"] : []),
+          ...pets.map((p) => p.id),
+          ...ids,
+        ]),
+      ]
         .filter((id) => {
           const p = pets.find((p) => p.id === id);
           return (
@@ -423,6 +431,17 @@ export function Plugins({
               .toLowerCase()
               .includes(search.toLowerCase()) &&
             (filter === "All" ||
+              (filter === "Editor" &&
+                (p
+                  ? p.kind !== "walker"
+                  : [
+                      "python",
+                      "native-c",
+                      "web-lens",
+                      "java",
+                      "prism",
+                      "dotnet",
+                    ].includes(id))) ||
               (filter === "Installed" && p) ||
               (filter === "Disabled" && p?.disabled) ||
               (filter === "Available" && !p))

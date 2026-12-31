@@ -51,6 +51,32 @@ export function EditorStart({
 }) {
   return (
     <main className="codeStart">
+      <svg
+        className="codeArt"
+        viewBox="0 0 224 132"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path d="M26 112H210" stroke="currentColor" opacity=".3" />
+        <g stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round">
+          <path d="M76 99V110M115 99V110M62 110H129" />
+          <rect x="34" y="23" width="125" height="76" rx="8" fill="#211e39" />
+          <path d="M34 39H159M50 30h2m5 0h2m5 0h2" />
+          <path
+            stroke="#72e6be"
+            d="M53 56h32m-23 10h39m-39 10h20m-29 10h15"
+            strokeLinecap="round"
+          />
+          <path d="M91 56h17M88 76h35" stroke="#fcbb8e" strokeLinecap="round" />
+          <path
+            d="M157 111v-11c-8-3-10-10-10-17V64l13 7h15l14-7v19c0 8-2 12-9 17v11z"
+            fill="#9482e1"
+          />
+          <path d="M156 85h4m15 0h4m-13 5h4" stroke="#211e39" />
+          <path d="M180 110c25 0 24-19 18-21m-32 21v-6m6 6v-6" />
+          <path d="M183 20v16m-8-8h16M16 53v12m-6-6h12M124 6v9m-4-4h8" />
+        </g>
+      </svg>
       <div className="codeIntro">
         <CodeMark />
         <div>
@@ -100,6 +126,7 @@ const kits = [
   ["dotnet", ".NET 10 SDK", "Single-file C# projects", Blocks],
   ["node", "Node.js", "LTS runtime and npm", TerminalSquare],
   ["java", "Java", "Temurin 21 JDK", Coffee],
+  ["native", "C and C++", "WinLibs · GCC and G++", CodeXml],
   ["git", "Git", "Git for Windows", GitBranch],
 ] as const;
 const setup = (name: string, op: string) =>
@@ -129,7 +156,7 @@ export function ToolSetup() {
         licenses before installing.
       </p>
       {kits.map(([id, label, hint, Icon]) => (
-        <section className="kitRow" key={id}>
+        <div className="kitRow" key={id}>
           <Icon />
           <div>
             <strong>{label}</strong>
@@ -169,7 +196,7 @@ export function ToolSetup() {
             )}
             {results[id]?.ok ? "Ready" : "Install"}
           </button>
-        </section>
+        </div>
       ))}
     </div>
   );
