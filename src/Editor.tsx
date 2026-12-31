@@ -1,3 +1,4 @@
+import { php } from "@codemirror/lang-php";
 import { EditorState } from "@codemirror/state";
 import type { CompletionContext } from "@codemirror/autocomplete";
 import { invoke } from "@tauri-apps/api/core";
@@ -32,6 +33,8 @@ function language(file: string): [string, () => any] {
     jsx: ["JSX", () => javascript({ jsx: true })],
     json: ["JSON", json],
     html: ["HTML", html],
+    htm: ["HTML", html],
+    php: ["PHP", php],
     css: ["CSS", css],
     py: ["Python", python],
     rs: ["Rust", rust],
@@ -67,8 +70,7 @@ export default function Editor({
     );
     return [
       lang(),
-      ...(path.endsWith(".py") &&
-      plugins.some((x) => x.kind === "runner" && x.id === "python")
+      ...(/\.(py|tsx?|jsx?|html?|css|json)$/i.test(path)
         ? [
             EditorState.languageData.of(() => [
               {
@@ -91,7 +93,7 @@ export default function Editor({
                     from: c.matchBefore(/\w*/)?.from ?? c.pos,
                     options: options.map((label) => ({
                       label,
-                      detail: "Jedi",
+                      detail: name === "Python" ? "Jedi" : name + " LSP",
                     })),
                   };
                 },

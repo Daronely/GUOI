@@ -10,11 +10,13 @@ def tool(name):
 def execute(*args):
  with tempfile.TemporaryFile() as output:
   p=subprocess.Popen(args,cwd=request['root'],stdout=output,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL)
-  try:p.wait(timeout=30)
+  limit=150 if ext=='.cs' else 30
+  try:p.wait(timeout=limit)
   except subprocess.TimeoutExpired:
+   if os.name=='nt':subprocess.run(['taskkill.exe','/PID',str(p.pid),'/T','/F'],capture_output=True)
    p.kill()
    p.wait()
-   print('Stopped after 30 seconds.')
+   print(f'Stopped after {limit} seconds.')
   size=output.tell()
   output.seek(0)
   print(output.read(65536).decode('utf-8','replace'),end='')
@@ -29,6 +31,8 @@ with tempfile.TemporaryDirectory() as d:
  elif ext in ['.c','.cpp','.cc']:
   if execute(tool('gcc' if ext=='.c' else 'g++'),file,'-o',exe):execute(exe)
  elif ext=='.cs':
-  if shutil.which('dotnet'):execute(tool('dotnet'),'run','--file',file)
+  if shutil.which('dotnet'):
+   os.environ.update(DOTNET_NOLOGO='1',DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='1')
+   execute(tool('dotnet'),'run','--file',file)
   elif execute(tool('csc'),'/nologo','/out:'+str(exe),file):execute(exe)
  else:raise ValueError('Unsupported file')

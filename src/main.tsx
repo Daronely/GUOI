@@ -59,6 +59,9 @@ import "./style.css";
 import "./suite.css";
 import "@fontsource-variable/baloo-bhaijaan-2";
 import "./new.css";
+import "./workbench.css";
+import { EditorStart, ToolSetup } from "./Workbench";
+import { TerminalSquare, Wrench, Square, PanelsTopLeft } from "lucide-react";
 import { Machines } from "./Machines";
 import { Face, Welcome, portrait, saved, useIcon } from "./Welcome";
 import { Scene, Garden, Daylight } from "./Scene";
@@ -142,11 +145,14 @@ function App() {
     trayAction = useRef((action: string) => {});
   const [route, move] = useState("home"),
     [output, print] = useState("");
-  const hub = route === "hub",
+  const [server, serverUrl] = useState("");
+  const solo = route === "editor";
+  const hub = route === "hub" || solo,
     chat = useChat(),
     models = useEngines();
   function visit(v: string) {
     show("");
+    if (v === "editor") go(0);
     move(v);
     filter("");
   }
@@ -203,7 +209,9 @@ function App() {
   const label =
     (title.trim() || "GUOI") +
     (hub
-      ? "  /  Project Hub"
+      ? solo
+        ? "  /  Editor"
+        : "  /  Project Hub"
       : route === "labs"
         ? "  /  Labs"
         : route === "vm"
@@ -378,7 +386,7 @@ function App() {
       try {
         project = await invoke<Project>("inspect", {
           path: selected,
-          action,
+          action: solo && action === "open" ? "browse" : action,
           name,
         });
       } catch (e) {
@@ -393,7 +401,7 @@ function App() {
           name,
         });
       }
-      move("hub");
+      move(solo ? "editor" : "hub");
       await desk.restore(project.path);
       setProject(project);
       go(0);
@@ -552,6 +560,8 @@ function App() {
     if (!doc || (!dirty && !execute)) return;
     const runner = (
       {
+        php: "web-lens",
+        css: "web-lens",
         py: "python",
         java: "java",
         c: "native-c",
@@ -562,6 +572,7 @@ function App() {
     )[doc.path.split(".").pop()!.toLowerCase()];
     if (
       execute &&
+      runner &&
       !activePlugins.some((x) => x.kind === "runner" && x.id === runner)
     ) {
       modal("Plugins");
@@ -601,6 +612,21 @@ function App() {
         }
         setBusy("Running");
         print("");
+        if (/\.(php|html?|css)$/i.test(doc.path)) {
+          if (
+            /\.php$/i.test(doc.path) &&
+            !window.confirm(
+              "Run PHP in this trusted folder? Its files will be available on localhost until you stop the server.",
+            )
+          )
+            return;
+          const url = await invoke<string>("web_preview", {
+            relative: doc.path,
+          });
+          if (url.startsWith("http:")) serverUrl(url);
+          tell("Opened in your browser");
+          return;
+        }
         const data = await invoke<string>("run_file", { relative: doc.path });
         activity(/Exit code|Stopped after/.test(data) ? "Error" : "Success");
         print(data || "Finished without output.");
@@ -626,6 +652,14 @@ function App() {
     if (doc && p && !lock.current)
       void checkText().catch((e) => warn(String(e)));
   }, [doc?.path, p?.path]);
+  function stopWeb() {
+    void invoke("web_preview", { relative: "" })
+      .then(() => serverUrl(""))
+      .catch((e) => warn(String(e)));
+  }
+  useEffect(() => {
+    if (server) stopWeb();
+  }, [p?.path]);
   async function home() {
     if (await allowed()) {
       setProject(undefined);
@@ -636,6 +670,7 @@ function App() {
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
+      if ((e.target as Element)?.closest?.(".shellBox")) return;
       if (setup) {
         if (e.key === "Escape" && setup === "edit") stage("");
         return;
@@ -657,6 +692,11 @@ function App() {
       }
       if (dialog || !(e.ctrlKey || e.metaKey) || (!hub && e.key !== ","))
         return;
+      if (p && e.code === "Backquote") {
+        e.preventDefault();
+        modal("Terminal");
+        return;
+      }
       if (e.shiftKey && e.key.toLowerCase() === "p") {
         e.preventDefault();
         modal("Commands");
@@ -805,6 +845,14 @@ function App() {
           {!boot && (
             <>
               <button
+                aria-label="Tool setup"
+                data-tip="Tool setup"
+                disabled={!!busy || !!dialog || !!setup}
+                onClick={() => modal("Tool setup")}
+              >
+                <Wrench />
+              </button>
+              <button
                 aria-label="GitHub"
                 data-tip="GitHub"
                 onClick={() =>
@@ -884,7 +932,10 @@ function App() {
               </div>
             )}
             <div className="body" inert={!!dialog || !!busy || !!setup}>
-              <nav hidden={hub && focusMode}>
+              <nav
+                className={solo ? "editorRail" : ""}
+                hidden={hub && focusMode}
+              >
                 <button
                   aria-label="GUOI home"
                   data-tip="GUOI home"
@@ -893,7 +944,7 @@ function App() {
                 >
                   <Grid2x2 />
                 </button>
-                {hub && p && (
+                {hub && !solo && p && (
                   <button
                     data-tip="Memory Lane"
                     aria-label="Memory Lane"
@@ -911,7 +962,7 @@ function App() {
                     <Command />
                   </button>
                 )}
-                {hub && (
+                {hub && !solo && (
                   <button
                     aria-label="Labs"
                     data-tip="Labs"
@@ -920,7 +971,46 @@ function App() {
                     <FlaskConical />
                   </button>
                 )}
-                {hub ? (
+                {hub && p && (
+                  <button
+                    aria-label="Terminal"
+                    data-tip="Terminal (Ctrl + `)"
+                    onClick={() => modal("Terminal")}
+                  >
+                    <TerminalSquare />
+                  </button>
+                )}
+                {solo ? (
+                  <>
+                    <button
+                      aria-label="Open another folder"
+                      data-tip="Open folder"
+                      onClick={() => load()}
+                    >
+                      <FolderOpen />
+                    </button>
+                    {doc && (
+                      <button
+                        aria-label="Live preview"
+                        aria-pressed={desk.preview}
+                        data-tip="Live preview"
+                        onClick={() => {
+                          desk.divide(false);
+                          desk.view(!desk.preview);
+                        }}
+                      >
+                        <PanelsTopLeft />
+                      </button>
+                    )}
+                    <button
+                      aria-label="Editor plugins"
+                      data-tip="Editor plugins"
+                      onClick={() => modal("Plugins")}
+                    >
+                      <Puzzle />
+                    </button>
+                  </>
+                ) : hub ? (
                   <>
                     <button
                       data-tip="Project hub"
@@ -999,7 +1089,7 @@ function App() {
               {!hub ? (
                 <div className="hubScroll">
                   {route === "vm" ? (
-                    <Machines />
+                    <Machines tools={() => modal("Tool setup")} />
                   ) : route === "labs" ? (
                     <Labs state={models} chat={() => modal("My character")} />
                   ) : (
@@ -1009,6 +1099,14 @@ function App() {
                       chat={() => modal("My character")}
                     />
                   )}
+                </div>
+              ) : solo && !p ? (
+                <div className="hubScroll">
+                  <EditorStart
+                    open={() => load()}
+                    tools={() => modal("Tool setup")}
+                    plugins={() => modal("Plugins")}
+                  />
                 </div>
               ) : !p ? (
                 <div className="hubScroll">
@@ -1236,7 +1334,7 @@ function App() {
                           <p>No matches in this folder.</p>
                         )}
                       </div>
-                      {!p.repo && (
+                      {!p.repo && !solo && (
                         <button
                           className="link"
                           onClick={() => load(p.path, "init")}
@@ -1275,7 +1373,9 @@ function App() {
                               />
                             )}
                             <i />
-                            {/\.(py|c|cpp|cc|java|cs)$/i.test(doc.path) && (
+                            {/\.(py|c|cpp|cc|java|cs|php|html?|css)$/i.test(
+                              doc.path,
+                            ) && (
                               <button
                                 aria-label="Run file"
                                 className="runFile"
@@ -1486,7 +1586,7 @@ function App() {
             </div>
             <Walkers reduce={reduce} pets={activePlugins} />
             <footer inert={!!dialog || !!busy || !!setup}>
-              {hub && p?.branch ? (
+              {hub && !solo && p?.branch ? (
                 <>
                   <GitBranch />
                   {p.branch} {p.tracking && " ↑ " + p.tracking}
@@ -1508,7 +1608,13 @@ function App() {
               )}
               <i />
               <div role="status">{notice}</div>
-              {hub && p && !focusMode && quest}
+              {server && (
+                <button className="webStop" data-tip={server} onClick={stopWeb}>
+                  <Square />
+                  Stop PHP
+                </button>
+              )}
+              {hub && !solo && p && !focusMode && quest}
               <button
                 data-tip="Shortcuts"
                 aria-label="Shortcuts"
@@ -1516,7 +1622,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.37.19
+              v1.45.20
             </footer>
             {busy && (
               <div className="loading" role="status">
@@ -1537,7 +1643,14 @@ function App() {
                   aria-modal="true"
                   aria-label={dialog}
                   className={
-                    ["Commands", "Git", "Merge edits", "Diff"].includes(dialog)
+                    [
+                      "Commands",
+                      "Git",
+                      "Merge edits",
+                      "Diff",
+                      "Tool setup",
+                      "Terminal",
+                    ].includes(dialog)
                       ? "wide"
                       : ["My character", "Plugins", "First steps"].includes(
                             dialog,
@@ -1558,7 +1671,11 @@ function App() {
                     </button>
                   </h2>
                   {alert}
-                  {["Commands", "Git", "Merge edits"].includes(dialog) ? (
+                  {dialog === "Tool setup" ? (
+                    <ToolSetup />
+                  ) : ["Commands", "Git", "Merge edits", "Terminal"].includes(
+                      dialog,
+                    ) ? (
                     <Palette
                       initial={dialog}
                       root={p?.path || ""}

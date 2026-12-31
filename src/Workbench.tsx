@@ -1,0 +1,268 @@
+import { useEffect, useRef, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import {
+  FolderOpen,
+  Puzzle,
+  Wrench,
+  TerminalSquare,
+  Download,
+  RefreshCw,
+  Monitor,
+  CodeXml,
+  Check,
+  LoaderCircle,
+  FileCode2,
+  Blocks,
+  Braces,
+  Coffee,
+  GitBranch,
+  Box,
+} from "lucide-react";
+import "@xterm/xterm/css/xterm.css";
+
+export function CodeMark() {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      width="32"
+      height="32"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2" y="4" width="28" height="24" rx="6" />
+      <path d="M3 11h26M8 7.5h.3m4 0h.3M11 16l-4 3 4 3m10-6 4 3-4 3" />
+      <path stroke="var(--mint)" d="m18 14-4 10" />
+    </svg>
+  );
+}
+export function EditorStart({
+  open,
+  tools,
+  plugins,
+}: {
+  open: () => void;
+  tools: () => void;
+  plugins: () => void;
+}) {
+  return (
+    <main className="codeStart">
+      <div className="codeIntro">
+        <CodeMark />
+        <div>
+          <small>GUOI / WORKSPACE</small>
+          <h1>Editor</h1>
+        </div>
+      </div>
+      <p>Choose a folder for your files, tabs and terminal.</p>
+      <button className="primary" onClick={open}>
+        <FolderOpen />
+        Open folder <kbd>Ctrl O</kbd>
+      </button>
+      <div className="codeCards">
+        <button onClick={plugins}>
+          <Puzzle />
+          <strong>Editor plugins</strong>
+          <small>Web Lens, Prism and runners</small>
+        </button>
+        <button onClick={tools}>
+          <Wrench />
+          <strong>Tool setup</strong>
+          <small>Python, PHP and language servers</small>
+        </button>
+      </div>
+      <div className="codeHints">
+        <span>
+          Commands <kbd>Ctrl Shift P</kbd>
+        </span>
+        <span>
+          Terminal <kbd>Ctrl `</kbd>
+        </span>
+      </div>
+    </main>
+  );
+}
+const kits = [
+  ["python", "Private Python", "3.12 · isolated from your system", Box],
+  ["jedi", "Python completion", "Jedi · Ctrl + Space", Braces],
+  [
+    "web",
+    "Web completion",
+    "HTML, CSS, JS, TS and JSON · includes Node if needed",
+    CodeXml,
+  ],
+  ["php", "PHP", "Local web server · PHP 8.4", FileCode2],
+  ["qemu", "QEMU", "Virtual machines · x86-64", Monitor],
+  ["dotnet", ".NET 10 SDK", "Single-file C# projects", Blocks],
+  ["node", "Node.js", "LTS runtime and npm", TerminalSquare],
+  ["java", "Java", "Temurin 21 JDK", Coffee],
+  ["git", "Git", "Git for Windows", GitBranch],
+] as const;
+const setup = (name: string, op: string) =>
+  invoke<string>("utility", { kind: "setup", args: { name, op } });
+export function ToolSetup() {
+  const [pending, set] = useState(""),
+    [results, show] = useState<Record<string, { ok: boolean; msg: string }>>(
+      {},
+    );
+  async function run(name: string, op: string) {
+    if (pending) return;
+    set(name);
+    try {
+      const msg = await setup(name, op);
+      show((r) => ({ ...r, [name]: { ok: true, msg } }));
+    } catch (e) {
+      show((r) => ({ ...r, [name]: { ok: false, msg: String(e) } }));
+    } finally {
+      set("");
+    }
+  }
+  return (
+    <div className="kit">
+      <p>
+        First use prepares GUOI’s private Python. Install uses WinGet, PyPI or
+        npm. Windows may request administrator approval. Review the package
+        licenses before installing.
+      </p>
+      {kits.map(([id, label, hint, Icon]) => (
+        <section className="kitRow" key={id}>
+          <Icon />
+          <div>
+            <strong>{label}</strong>
+            <small>{hint}</small>
+            {pending === id ? (
+              <small role="status">Preparing tools…</small>
+            ) : (
+              results[id] && (
+                <small
+                  role="status"
+                  className={results[id].ok ? "good" : "bad"}
+                >
+                  {results[id].msg}
+                </small>
+              )
+            )}
+          </div>
+          <button
+            disabled={!!pending}
+            aria-label={"Check " + label}
+            data-tip={"Check " + label}
+            onClick={() => run(id, "check")}
+          >
+            <RefreshCw />
+          </button>
+          <button
+            disabled={!!pending || results[id]?.ok}
+            aria-label={"Install " + label}
+            onClick={() => run(id, "install")}
+          >
+            {pending === id ? (
+              <LoaderCircle className="spin" />
+            ) : results[id]?.ok ? (
+              <Check />
+            ) : (
+              <Download />
+            )}
+            {results[id]?.ok ? "Ready" : "Install"}
+          </button>
+        </section>
+      ))}
+    </div>
+  );
+}
+export function Shell() {
+  const host = useRef<HTMLDivElement>(null);
+  const [count, restart] = useState(0),
+    [note, say] = useState("");
+  useEffect(() => {
+    let closed = false;
+    const id = crypto.randomUUID();
+    const send = (op: string, data = "", rows = 24, cols = 80) =>
+      invoke("terminal", { op, id, data, rows, cols });
+    const release: (() => void)[] = [];
+    say("Starting terminal…");
+    async function launch() {
+      const [{ Terminal }, { FitAddon }] = await Promise.all([
+        import("@xterm/xterm"),
+        import("@xterm/addon-fit"),
+      ]);
+      if (closed) return;
+      const term = new Terminal({
+        cursorBlink: true,
+        fontSize: 13,
+        fontFamily: '"JetBrains Mono Variable",monospace',
+        theme: {
+          background: "#111121",
+          foreground: "#eeeafa",
+          cursor: "#79f8ca",
+        },
+        scrollback: 3000,
+      });
+      const fit = new FitAddon();
+      term.loadAddon(fit);
+      term.open(host.current!);
+      fit.fit();
+      release.push(() => term.dispose());
+      const off = await listen<{ id: string; data?: number[]; end?: boolean }>(
+        "terminal-data",
+        ({ payload }) => {
+          if (closed || payload.id !== id) return;
+          if (payload.end) say("Session ended");
+          else if (payload.data) term.write(new Uint8Array(payload.data));
+        },
+      );
+      if (closed) {
+        off();
+        return;
+      }
+      release.push(off);
+      say("");
+      await send("start", "", term.rows, term.cols);
+      if (closed) {
+        await send("stop");
+        return;
+      }
+      release.push(() => void send("stop").catch(() => {}));
+      const observer = new ResizeObserver(() => fit.fit());
+      observer.observe(host.current!);
+      release.push(() => observer.disconnect());
+      let chain = Promise.resolve<unknown>(null);
+      term.onData((data) => {
+        chain = chain
+          .then(() => send("input", data))
+          .catch((e) => say(String(e)));
+      });
+      term.onResize(
+        ({ rows, cols }) =>
+          void send("resize", "", rows, cols).catch((e) => say(String(e))),
+      );
+      term.focus();
+    }
+    void launch().catch((e) => {
+      if (!closed) say(String(e));
+    });
+    return () => {
+      closed = true;
+      release.reverse().forEach((fn) => fn());
+    };
+  }, [count]);
+  return (
+    <div className="shellBox">
+      <div className="shellInfo">
+        <TerminalSquare />
+        Interactive · closing ends this session
+        <i />
+        <button onClick={() => restart(count + 1)}>
+          <RefreshCw />
+          Restart
+        </button>
+      </div>
+      <div className="shellView" ref={host} />
+      {note && <small role="status">{note}</small>}
+    </div>
+  );
+}

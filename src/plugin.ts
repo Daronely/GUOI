@@ -44,7 +44,7 @@ export function parsePlugin(value: unknown, id: string): Plugin {
   const base = { icon: p.icon, api, id, name, description, version, palette };
   if (
     kind === "runner" &&
-    ["python", "native-c", "dotnet", "java"].includes(id)
+    ["python", "native-c", "dotnet", "java", "web-lens"].includes(id)
   )
     return { ...base, kind };
   if (kind === "highlight") {

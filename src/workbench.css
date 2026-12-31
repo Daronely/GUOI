@@ -1,0 +1,148 @@
+.app .hubScroll .suite .shelf {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.app .hubScroll .suite .shelf button {
+  min-width: 0;
+  padding: clamp(10px, 1.3vw, 20px);
+}
+.codeStart {
+  max-width: 640px;
+  margin: auto;
+  padding: clamp(20px, 7vh, 86px) 25px;
+}
+.codeIntro,
+.codeHints,
+.codeCards,
+.shellInfo,
+.kitRow {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.codeIntro > svg {
+  width: 72px;
+  height: 72px;
+  color: var(--violet);
+}
+.codeIntro h1 {
+  font-size: 42px;
+  line-height: 1.1;
+  margin: 4px 0;
+}
+.codeIntro small {
+  letter-spacing: 0.18em;
+  font-weight: 800;
+  color: var(--violet);
+}
+.codeStart p,
+.kit p {
+  line-height: 1.7;
+  opacity: 0.8;
+}
+.codeStart > .primary {
+  padding: 12px 20px;
+  margin: 6px 0 18px;
+}
+.codeStart kbd {
+  font: 11px monospace;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin-left: 6px;
+}
+.codeCards button {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  flex: 1;
+  padding: 18px;
+  border: 1px solid #978ad843;
+  border-radius: 16px;
+  background: #978ad811;
+  text-align: left;
+}
+.codeCards svg,
+.kitRow > svg {
+  color: var(--violet);
+  width: 22px;
+  height: 22px;
+}
+.codeCards strong {
+  font-size: 16px;
+}
+.codeHints {
+  margin-top: 24px;
+  opacity: 0.75;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.kitRow {
+  border-top: 1px solid #9088c331;
+  padding: 11px 1px;
+  gap: 10px;
+}
+.kitRow > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kitRow small {
+  display: block;
+  opacity: 0.82;
+  margin-top: 3px;
+  white-space: normal;
+}
+.kitRow .good {
+  color: var(--mint);
+}
+.kitRow .bad {
+  color: var(--red, #ff738f);
+  max-height: 80px;
+  overflow: auto;
+}
+.kitRow button:last-child {
+  min-width: 88px;
+}
+.shellView {
+  background: #111121;
+  height: clamp(165px, 45vh, 510px);
+  border-radius: 12px;
+  padding: 10px;
+  overflow: hidden;
+}
+.shellView .xterm textarea {
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+.shellInfo {
+  margin: 6px 0 10px;
+  font-size: 12px;
+}
+.shellInfo i {
+  flex: 1;
+}
+.shellBox {
+  width: 100%;
+  min-width: 0;
+}
+.shellBox .xterm {
+  height: 100%;
+}
+.app nav.editorRail {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.app .webStop {
+  color: var(--violet);
+}
+@media (max-width: 980px) {
+  .app .hubScroll .suite .shelf small {
+    font-size: 11px;
+  }
+  .app .hubScroll .suite .shelf strong {
+    font-size: 14px;
+  }
+  .app .hubScroll .suite .shelf button > svg {
+    display: none;
+  }
+}

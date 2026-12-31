@@ -3,9 +3,21 @@ import json, os, re, subprocess as sp, sys, shutil, threading
 from pathlib import Path
 
 def language(root, path, data):
-    if not path.endswith('.py'): return []
-    server = [sys.executable, '-I','-c','from jedi_language_server.cli import cli; cli()']
-    proc = sp.Popen(server,cwd=Path(sys.executable).parent,stdin=sp.PIPE,stdout=sp.PIPE,stderr=sp.DEVNULL)
+    ext = Path(path).suffix.lower()
+    lang = {'.py':'python','.html':'html','.htm':'html','.css':'css','.json':'json',
+            '.ts':'typescript','.js':'javascript','.tsx':'typescriptreact','.jsx':'javascriptreact'}.get(ext)
+    if not lang: return []
+    if lang == 'python':
+        server = [sys.executable, '-I','-c','from jedi_language_server.cli import cli; cli()']
+    else:
+        modules = Path(data['storage'])/'language-tools'/'node_modules'
+        if lang in ('html','css','json'):
+            script = modules/'vscode-langservers-extracted'/'bin'/('vscode-'+lang+'-language-server')
+        else:
+            script = modules/'typescript-language-server'/'lib'/'cli.mjs'
+        if not script.is_file(): return []
+        server = [shutil.which('node') or 'node',str(script),'--stdio']
+    proc = sp.Popen(server,cwd=Path(sys.executable).parent if lang=='python' else modules.parent,stdin=sp.PIPE,stdout=sp.PIPE,stderr=sp.DEVNULL)
     timer=threading.Timer(12,proc.kill)
     timer.start()
     def rpc(method,params,ident=None):
@@ -22,12 +34,18 @@ def language(root, path, data):
                 if line==b'\r\n':break
                 if line.lower().startswith(b'content-length:'):length=int(line.split(b':')[1])
             response=json.loads(proc.stdout.read(length))
+            if 'method' in response:
+                if 'id' in response:
+                    answer = json.dumps(dict(jsonrpc="2.0",id=response['id'],result=[{} for _ in response.get('params',{}).get('items',[])] if response['method']=='workspace/configuration' else None)).encode()
+                    proc.stdin.write(b'Content-Length: %d\r\n\r\n'%len(answer)+answer)
+                    proc.stdin.flush()
+                continue
             if response.get('id')==ident:return response.get('result') or []
     try:
         uri=(root/path).as_uri()
-        rpc('initialize',dict(processId=os.getpid(),rootUri=root.as_uri(),capabilities={}),1)
+        rpc('initialize',dict(processId=os.getpid(),rootUri=root.as_uri(),capabilities={},initializationOptions={'provideFormatter':False}),1)
         rpc('initialized',{})
-        rpc('textDocument/didOpen',dict(textDocument=dict(uri=uri,version=1,languageId='python',text=data['text'])))
+        rpc('textDocument/didOpen',dict(textDocument=dict(uri=uri,version=1,languageId=lang,text=data['text'])))
         result=rpc('textDocument/completion',dict(textDocument=dict(uri=uri),position=data['position']),2)
         rpc('shutdown',None,3)
         rpc('exit',None)
@@ -36,6 +54,8 @@ def language(root, path, data):
         return [x['label'] for x in (result if isinstance(result,list) else result['items'])][:200]
     finally:
         timer.cancel()
+        if os.name=='nt' and proc.poll() is None and lang!='python':
+            sp.run(['taskkill.exe','/PID',str(proc.pid),'/T','/F'], capture_output=True)
         proc.kill()
         proc.wait()
 
@@ -85,5 +105,5 @@ def operate(root,d):
 
 if __name__=='__main__':
     req=json.load(sys.stdin.buffer)
-    try:print(json.dumps(dict(result=operate(Path(req['root']) if req.get('root') else None,req['args']))))
+    try:print(json.dumps(dict(result=operate(Path(req['root']) if req.get('root') else None,dict(req['args'], storage=req['storage'])))))
     except Exception as err:print(json.dumps(dict(error=str(err))))

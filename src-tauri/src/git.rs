@@ -76,8 +76,7 @@ pub fn changes(root: &Path) -> Result<Vec<(String, String, Option<String>)>, Str
     if list.iter().any(|x| x.0 == " D") && list.iter().any(|x| x.0 == "??") {
         use std::collections::HashMap;
         let mut gone = HashMap::<String, Vec<String>>::new();
-        for entry in read(root, &["ls-files", "--stage", "-z"])?.split_terminator('\0')
-        {
+        for entry in read(root, &["ls-files", "--stage", "-z"])?.split_terminator('\0') {
             if let Some((meta, name)) = entry.split_once('\t') {
                 let fields: Vec<_> = meta.split_whitespace().collect();
                 if fields.len() == 3

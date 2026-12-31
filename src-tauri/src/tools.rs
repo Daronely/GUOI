@@ -7,7 +7,7 @@ use std::{
 };
 use tauri::{Emitter, Manager};
 
-fn hidden(exe: &str) -> Command {
+pub(crate) fn hidden(exe: &str) -> Command {
     let mut c = Command::new(exe);
     #[cfg(windows)]
     {
@@ -32,7 +32,7 @@ pub fn releases() -> Result<(), String> {
         .map(|_| ())
         .map_err(|e| e.to_string())
 }
-fn python(
+pub(crate) fn python(
     script: &str,
     payload: Value,
     progress: Option<tauri::AppHandle>,
@@ -192,7 +192,7 @@ fn execute(root: &Path, rel: &str) -> Result<String, String> {
         return Err("Save the file first.".into());
     }
     python(
-        include_str!("run.py"),
+        concat!(include_str!("paths.py"),"\n",include_str!("run.py")),
         json!({"root":root,"file":file}),
         None,
     )
@@ -243,8 +243,8 @@ pub async fn taskbar_x() -> Option<i32> {
     .flatten()
 }
 
-static RUNTIME: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-async fn prepare(app: &tauri::AppHandle) -> Result<(), String> {
+pub(crate) static RUNTIME: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+pub(crate) async fn prepare(app: &tauri::AppHandle) -> Result<(), String> {
     use sha2::{Digest, Sha256};
     if !cfg!(windows) || RUNTIME.get().is_some() {
         return Ok(());
@@ -297,8 +297,9 @@ pub async fn utility(
     let root = active.lock().unwrap().clone();
     let storage = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
     let script = match kind.as_str() {
-        "vm" => include_str!("vm.py"),
-        "workspace" => include_str!("workspace.py"),
+        "setup" => concat!(include_str!("paths.py"),"\n",include_str!("setup.py")),
+        "vm" => concat!(include_str!("paths.py"),"\n",include_str!("vm.py")),
+        "workspace" => concat!(include_str!("paths.py"),"\n",include_str!("workspace.py")),
         _ => return Err("Unknown tool".into()),
     };
     prepare(&app).await?;

@@ -13,6 +13,7 @@ import {
   Check,
   Paintbrush,
 } from "lucide-react";
+import { CodeMark } from "./Workbench";
 import { Sky } from "./Sky";
 import { Monitor, ChevronDown } from "lucide-react";
 import { Face } from "./Welcome";
@@ -197,7 +198,8 @@ export function Home({
       </section>
       <div className="shelf">
         {[
-          [FolderOpen, "Project Hub", "Code, files, Git and plugins.", "hub"],
+          [FolderOpen, "Project Hub", "Projects, Git and history.", "hub"],
+          [CodeMark, "Editor", "Files, preview and terminal.", "editor"],
           [
             FlaskConical,
             "Labs",

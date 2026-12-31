@@ -1,0 +1,12 @@
+{
+  "id": "web-lens",
+  "name": "Web Lens",
+  "description": "Editor tools for PHP localhost previews and linked CSS. Install PHP in Tool setup.",
+  "kind": "runner",
+  "api": 1,
+  "icon": "code",
+  "version": "1.0.0",
+  "palette": [
+    "#74e8c1"
+  ]
+}

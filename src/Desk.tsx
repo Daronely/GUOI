@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import { Shell } from "./Workbench";
 import { get, set, update } from "idb-keyval";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -85,7 +86,7 @@ export function Preview({ file }: { file: Doc }) {
           ? marked.parse(file.draft, { async: false })
           : file.draft,
         {
-          FORBID_TAGS: ["form", "style", "link", "iframe", "object", "base"],
+          FORBID_TAGS: ["form", "link", "iframe", "object", "base"],
           FORBID_ATTR: ["href", "srcset"],
         },
       ),
@@ -157,6 +158,7 @@ function Compare({ a, b }: { a: string; b: string }) {
   );
 }
 const commands = [
+  "Tool setup",
   "Search project",
   "Terminal",
   "Local history",
@@ -205,8 +207,7 @@ export function Palette({
     [found, results] = useState<string[]>([]),
     [revs, history] = useState<Revision[]>([]),
     [before, source] = useState<string>(),
-    [draft, write] = useState(doc?.draft || ""),
-    [terminal, log] = useState("");
+    [draft, write] = useState(doc?.draft || "");
   const conflict =
     /^<<<<<<< .*\r?\n([\s\S]*?)^=======\r?\n([\s\S]*?)^>>>>>>> .*(\n|$)/m.exec(
       draft,
@@ -228,7 +229,7 @@ export function Palette({
     say("");
     results([]);
     source(undefined);
-    if (["Plugins", "Settings"].includes(c)) return close(c);
+    if (["Plugins", "Settings", "Tool setup"].includes(c)) return close(c);
     if (c === "Auto save") {
       localStorage.autoSave = desk.auto ? "no" : "yes";
       desk.autosave(!desk.auto);
@@ -288,25 +289,16 @@ export function Palette({
         return;
       }
       if (
-        ["commit", "push", "fetch", "stage", "terminal"].includes(op) &&
+        ["commit", "push", "fetch", "stage"].includes(op) &&
         !confirm(
-          op === "terminal"
-            ? "Run this command on your computer?\n" + value
-            : "Run git " +
-                op +
-                " in this trusted project? Git hooks may execute.",
+          "Run git " + op + " in this trusted project? Git hooks may execute.",
         )
       ) {
         say("Cancelled");
         return;
       }
       const out = await tool(op, { value, ...args });
-      if (op === "terminal") {
-        log((old) => old + "\n> " + value + "\n" + out);
-        type("");
-        say("");
-        return;
-      }
+
       if (op === "commit") event("Commit");
       say(out || "Done · " + op);
       if (mode === "Git") {
@@ -367,7 +359,8 @@ export function Palette({
     (c) =>
       (c !== "Split editor" || tabs.length >= 2) &&
       c.toLowerCase().includes(value.toLowerCase()) &&
-      (root || ["Clone GitHub", "Settings", "Plugins"].includes(c)) &&
+      (root ||
+        ["Clone GitHub", "Settings", "Plugins", "Tool setup"].includes(c)) &&
       (doc ||
         ![
           "Merge edits",
@@ -379,11 +372,9 @@ export function Palette({
   const submit = () =>
     mode === "Commands"
       ? choices[0] && start(choices[0])
-      : mode === "Terminal"
-        ? value.trim() && execute("terminal")
-        : mode === "Search project"
-          ? run(() => search(false))
-          : undefined;
+      : mode === "Search project"
+        ? run(() => search(false))
+        : undefined;
   return (
     <fieldset className="palette" disabled={busy}>
       {mode !== "Commands" && (
@@ -392,13 +383,7 @@ export function Palette({
           <strong>{mode}</strong>
         </div>
       )}
-      {[
-        "Commands",
-        "Terminal",
-        "Git",
-        "Clone GitHub",
-        "Search project",
-      ].includes(mode) && (
+      {["Commands", "Git", "Clone GitHub", "Search project"].includes(mode) && (
         <input
           key={mode}
           autoFocus
@@ -409,7 +394,7 @@ export function Palette({
               {
                 Commands: "Find a command…",
                 Git: "Commit message, branch name or stash@{0}",
-                Terminal: "Run a command in the project folder",
+
                 "Clone GitHub": "owner/repository",
               } as Record<string, string>
             )[mode] || "Text to find"
@@ -433,15 +418,7 @@ export function Palette({
           ))}
         </div>
       )}
-      {mode === "Terminal" && (
-        <>
-          <div className="tools">
-            <button onClick={submit}>Run command</button>One shell per command ·
-            150s limit
-          </div>
-          <pre>{terminal}</pre>
-        </>
-      )}
+      {mode === "Terminal" && <Shell />}
       {mode === "Clone GitHub" && (
         <button
           onClick={() =>

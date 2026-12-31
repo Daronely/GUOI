@@ -325,6 +325,7 @@ export function Plugins({
       "java",
       "native-c",
       "dotnet",
+      "web-lens",
     ]),
     [message, set] = useState(""),
     [busy, wait] = useState(false);
@@ -418,7 +419,7 @@ export function Plugins({
         .filter((id) => {
           const p = pets.find((p) => p.id === id);
           return (
-            (id + " " + (p?.name || ""))
+            (id.replaceAll("-", " ") + " " + id + " " + (p?.name || ""))
               .toLowerCase()
               .includes(search.toLowerCase()) &&
             (filter === "All" ||
@@ -454,6 +455,7 @@ export function Plugins({
                         "native-c": "C and C++",
                         java: "Java",
                         dotnet: "C#",
+                        "web-lens": "Web Lens",
                       } as Record<string, string>
                     )[id] || id);
           return (

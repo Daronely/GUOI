@@ -86,6 +86,14 @@ $big=[Pointer]::SendMessageW($app.MainWindowHandle,127,[UIntPtr]1,[IntPtr]::Zero
 if ($small -eq [IntPtr]::Zero -or $small -eq $before -or $small -ne $big) {throw "Window icons mismatch ($before,$small,$big)"}
 Write-Host 'PASS tour, companion and both Windows icon sizes'
 Capture 'home'
+Hit 'Editor'
+$null=Locate 'Editor plugins'
+Capture 'editorStart'
+Hit 'Tool setup'
+Capture 'toolSetup'
+Hit 'Close dialog'
+Hit 'GUOI home'
+Write-Host 'PASS standalone Editor and setup'
 Hit 'Labs'
 Capture 'labs'
 Hit 'My character'
@@ -170,6 +178,21 @@ Capture 'run'
 Hit 'Close output'
 Hit 'Close file'
 Write-Host 'PASS save before Run'
+$private = "$env:LOCALAPPDATA\com.daronely.guoi\cpython31216\python.exe"
+if (!(Test-Path $private)) {throw 'Private Python missing'}
+Hit 'Terminal'
+Start-Sleep -Seconds 3
+Capture 'terminal'
+[System.Windows.Forms.SendKeys]::SendWait('set /p guoivalue=Name:{ENTER}')
+Start-Sleep -Milliseconds 600
+[System.Windows.Forms.SendKeys]::SendWait('meadow{ENTER}')
+Start-Sleep -Milliseconds 400
+[System.Windows.Forms.SendKeys]::SendWait('set guoivalue>terminal.txt{ENTER}')
+Start-Sleep -Seconds 2
+Capture 'terminalInput'
+if ((Get-Content "$env:RUNNER_TEMP\Meadow\terminal.txt") -notcontains 'guoivalue=meadow') {throw 'Interactive terminal failed'}
+Hit 'Close dialog'
+Write-Host 'PASS terminal interactive stdin and working directory'
 Hit 'New file (Ctrl + N)'
 [System.Windows.Forms.SendKeys]::SendWait('hello.md')
 Hit 'Create'
@@ -279,4 +302,16 @@ if ($env:GUOI_AI -eq 'yes') {
   Write-Host 'PASS second launch with matching icon handles and restored editor'
   Hit 'Close'
   if (!$app.WaitForExit(5500)) {throw 'Final exit failed'}
+}
+
+if ($env:GUOI_AI -ne 'yes') {
+  # Exercise the shipped runner with a fresh CLI home on the disposable runner.
+  $env:DOTNET_CLI_HOME = Join-Path $env:RUNNER_TEMP 'cold-dotnet'
+  if (!(dotnet --list-sdks | Where-Object { $_ -match '^10\.' })) {
+    throw 'Windows QA needs .NET 10 SDK'
+  }
+  & $private -I tests/csharp.py
+  if ($LASTEXITCODE) {throw 'C# cold or warm launch failed'}
+  & $private -I tests/installers.py
+  if ($LASTEXITCODE) {throw 'Installer checks failed'}
 }

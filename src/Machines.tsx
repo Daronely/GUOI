@@ -12,13 +12,13 @@ const fresh = () => ({
   id: crypto.randomUUID(),
 });
 type VM = ReturnType<typeof fresh>;
-export function Machines() {
+export function Machines({ tools }: { tools: () => void }) {
   const [list, set] = useState<VM[]>(() =>
     JSON.parse(localStorage.machines || "[]"),
   );
   const [pc, pick] = useState<VM>(list[0] || fresh()),
     [busy, wait] = useState(false),
-    [note, say] = useState("Requires QEMU for Windows · qemu.org/download"),
+    [note, say] = useState("Install QEMU in Tool setup, then check it here."),
     [shots, show] = useState<string[]>([]),
     [snapshot, name] = useState("clean");
   const exists = list.some((x) => x.id === pc.id);
@@ -70,6 +70,10 @@ export function Machines() {
       <div className="labTabs">
         <b>VM</b>
         <i />
+        <button disabled={busy} onClick={tools}>
+          <Monitor />
+          Tool setup
+        </button>
         <button disabled={busy} onClick={() => act("probe")}>
           Check QEMU
         </button>

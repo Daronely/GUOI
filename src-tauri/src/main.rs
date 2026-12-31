@@ -3,6 +3,7 @@ mod desktop;
 mod files;
 mod git;
 mod plugins;
+mod session;
 mod tools;
 use git::read;
 use std::{
@@ -173,6 +174,13 @@ fn main() {
             }
         }))
         .manage(Active::default())
+        .manage(session::Sessions::default())
+        .on_window_event(|w, e| {
+            use tauri::Manager;
+            if matches!(e, tauri::WindowEvent::Destroyed) {
+                w.state::<session::Sessions>().stop();
+            }
+        })
         .setup(desktop::setup)
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -185,6 +193,8 @@ fn main() {
             desktop::tray_icon,
             desktop::character_file,
             desktop::startup,
+            session::terminal,
+            session::web_preview,
             tools::engine,
             tools::utility,
             tools::ask,
