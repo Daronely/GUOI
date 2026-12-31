@@ -144,7 +144,7 @@ export function World({
       )}
       {!!end && (
         <div
-          className="tint"
+          className="focusTint"
           style={{ opacity: (1 - seconds / 1500) * 0.12 }}
         />
       )}

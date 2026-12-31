@@ -307,7 +307,7 @@ header .pinned:before {
   padding: 8px;
   pointer-events: auto;
 }
-.tint {
+.focusTint {
   position: absolute;
   inset: 0;
   pointer-events: none;

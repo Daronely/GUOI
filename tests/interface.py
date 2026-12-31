@@ -9,6 +9,21 @@ def check_labs(page):
         return page.get_by_role("button", name=name, exact=True)
 
     button("Skip tour").click()
+    for width,height in [(840,540),(1300,820)]:
+        page.set_viewport_size(dict(width=width,height=height))
+        for item, color in zip(("Hair","Hat","Outfit"), ("#c14296","#31c99f","#ffab62")):
+            swatch = page.get_by_label(item+" color",exact=True)
+            swatch.click(trial=True)
+            assert swatch.evaluate("""el => {
+                const b=el.getBoundingClientRect(), row=el.closest('.choice').getBoundingClientRect()
+                return b.top>=row.top && b.bottom<=row.bottom && b.left>=row.left && b.right<=row.right
+            }""")
+            swatch.evaluate("""(el,value)=>{
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,value)
+                el.dispatchEvent(new Event('input',{bubbles:true}))
+            }""",color)
+            page.wait_for_function("value=>decodeURIComponent(document.querySelector('.sample img').src).includes(value)",arg=color)
+    print("PASS independent character color controls at both sizes")
     button("Save character").click()
     button("Labs").first.click()
     reader = page.locator(".labs textarea")
