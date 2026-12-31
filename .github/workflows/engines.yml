@@ -1,0 +1,20 @@
+name: Test optional local models
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src-tauri/src/runtime.py', 'tests/engines.py']
+permissions:
+  contents: read
+jobs:
+  inference:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python tests/engines.py

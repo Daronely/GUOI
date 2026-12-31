@@ -25,3 +25,13 @@ GUOI has three independent counters written as `major.feature.fix`. Increment on
 ## Tour and screenshot maintenance
 
 On every release, review the first-launch walkthrough against all changed screens. Recapture the current interface at high resolution, including the project hub, explorer, companion and editor plugin views. Refresh the actual images in src/tour and assets/screenshots, and align each caption and callout with the current controls. Use a disposable project without personal paths or secrets. Check the split layout at 840×540 and 1300×820, both themes, keyboard controls, skip, replay and a second start. Do not mark the release ready before reviewing these captures.
+
+## GUOI release checklist
+- GUOI opens first. Project Hub owns projects, editor, Git, extensions and garden. Labs owns experiments. Share theme, preferences, GitHub link and character. Keep the existing updater ID, trust root and installer name.
+- Refresh README, About, topics, guide, license notes, screenshots, changelog, model links and src/companion.md for each release. Document every change and test limitation. Review the real UI with pointer and keyboard before and after the change, recording the experience in docs.
+- Capture the tour directly at 3× or higher pixel density. Never enlarge old snapshots. Inspect each crop at both supported sizes and in both themes.
+- Check Persian shaping, right-to-left input, compact title bar, aligned edge tooltips, matched button shadows, inset scrolling and rounded corners. Keep the launch wordmark clean. Check open, close, minimize, taskbar restore, maximize and reduced motion without a full-frame flash.
+- Keep the character editor spacious. Test typed and random names, four quick colors, expanded palette, hair, eye style and color, headwear, outfits and both icon sizes. Verify migrated saves.
+- Require a catalog icon for every plugin. Keep packages optional, searchable, independently downloadable, disableable and updateable. Test pet idle poses and grounded roll sprites, plot bounds, meadow, fruit and Quiet mode.
+- Check language recognition, completion, diagnostics and explicit Run. Never run generated commands. Preview companion file changes, require confirmation and restrict writes to new items inside the active project. Never persist keys or log prompts.
+- Test Persian reading and local chat against downloaded weights. Check source, digest, license, size and offline inference. Do not redistribute third-party weights without permission. Keep online provider configuration explicit.
