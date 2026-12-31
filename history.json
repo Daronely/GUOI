@@ -12,7 +12,14 @@
       "title": "Miso in motion",
       "changes": [
         "Update Miso’s gaze when the cat approaches or leaves a stationary pointer. Stop tracking on focus loss or reduced motion."
-      ]
+      ],
+      "verification": {
+        "installerSha256": "5625e9cb5c1562e4afd11a282027b1c89f9e421fa9f05454c81e5f1d053c68b8",
+        "updaterSignatureVerified": true,
+        "windowsChecksPassed": 19,
+        "installedRun": "https://github.com/Daronely/GUOI/actions/runs/52953446295",
+        "candidateRun": "https://github.com/Daronely/GUOI/actions/runs/52952224940"
+      }
     },
     {
       "version": "1.0.0",
@@ -20,7 +27,14 @@
       "changes": [
         "Keep the Persian reader draft and selected voice when leaving Labs and returning. Both reset on a fresh launch.",
         "Start the 1.x series at 1.0.0 by explicit owner request. Continue independent feature and fix increments."
-      ]
+      ],
+      "verification": {
+        "installerSha256": "cda1bdc419efc0c8897659bc1afa981a6d4f952a1f855f1e491dceea492c7e79",
+        "updaterSignatureVerified": true,
+        "windowsChecksPassed": 19,
+        "installedRun": "https://github.com/Daronely/GUOI/actions/runs/52952156986",
+        "candidateRun": "https://github.com/Daronely/GUOI/actions/runs/52951059704"
+      }
     },
     {
       "version": "0.34.24",
