@@ -26,3 +26,13 @@ The extra home screen costs one click for a returning developer. In exchange, ch
 ## 0.34.24 follow-up checks
 
 The keyboard tour passed all six pages in both themes at both sizes. The book reopened the tour and Skip returned to character creation. At full size the date and branch each measured 20 px high with the same top coordinate. With simulated native events the meter showed 32 of 64 MB, 50% and 2.1 MB/s, then a waiting status when events stopped. Reloading after removing the browser character entry restored the simulated backup. The two offline Python tests check resumed downloads, full fallback and checksum rejection.
+
+## 0.34.24 public installer
+
+The [release](https://github.com/Daronely/GUOI/releases/tag/v0.34.24) passed local updater signature and signed-version checks. SHA-256 for the x64 installer was `95a7147113384eee651741a0a195faf312ed1e59d58027939bc3a45ff9675d32`. The [installed run](https://github.com/Daronely/GUOI/actions/runs/52950079882) independently downloaded the same file, checked that hash and installed it on Windows. The pointer walkthrough logged 19 passes. The [candidate](https://github.com/Daronely/GUOI/actions/runs/52949040721) also passed 19 JavaScript tests and five Windows Rust tests.
+
+The installed app minimized, restored, pinned, unpinned, set both icon sizes and wrote a character backup. Startup registration was added and removed. The updater found the current release. The walkthrough reinstalled plugins, saved a Python draft through Run, navigated folders and Git views, entered Quiet mode, planted a flower, refreshed an external edit, reopened a project, preserved both sides of a conflict and exited. It also hid to the tray and returned using the Windows show command.
+
+Screenshots confirmed Python output and a playable four-second Gooya result. Qwen replied locally but suggested Labs as a place to open projects. The correct path is Project Hub → Open project. [Separate model tests](https://github.com/Daronely/GUOI/actions/runs/52948302485) also synthesized Persian speech with Amir. Treat generated instructions as suggestions.
+
+The test did not click every tray menu entry, reboot Windows, test live online chat providers or perform an in-place upgrade from 0.23.16. Backup recovery and progress-meter timing were exercised with simulated native events.
