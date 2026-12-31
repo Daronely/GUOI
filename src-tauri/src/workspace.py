@@ -53,6 +53,7 @@ def operate(root,d):
         git('clone','--','https://github.com/'+slug[1]+'/'+slug[2]+'.git',str(target))
         return str(target)
     if not root or not root.is_dir(): raise ValueError("Open a project first.")
+    root=root.resolve(strict=True)
     if op=='terminal':
         return run(*(['cmd.exe','/d','/c'] if os.name=='nt' else ['/bin/sh','-c']),value,check=False)[-100000:]
     if op=='server':
@@ -64,7 +65,7 @@ def operate(root,d):
         path=d['path']
         paths=[path]+([d['old']] if d.get('old') else [])
         for rel in paths:
-            if Path(rel).drive or Path(rel).is_absolute() or '..' in Path(rel).parts or '.git' in Path(rel).parts or not (root/rel).resolve().is_relative_to(root):raise ValueError('Invalid project path')
+            if Path(rel).drive or Path(rel).is_absolute() or '..' in Path(rel).parts or '.git' in [x.casefold() for x in Path(rel).parts] or not (root/rel).resolve().is_relative_to(root):raise ValueError('Invalid project path')
         if op=='complete':return language(root,path,d)
         if op=='compare':return git('show','HEAD:'+(d.get('old') or path))
         if op=='stage':return git('add','-A','--',*paths[:1])
