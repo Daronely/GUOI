@@ -17,4 +17,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python tests/engines.py
+      - shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz" -OutFile python.tgz
+          if ((Get-FileHash python.tgz).Hash -ne "51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da"){throw "Archive mismatch"}
+          tar.exe -xzf python.tgz
+          ./python/python.exe -I tests/engines.py
+          if ($LASTEXITCODE) {exit 1}
+          ./python/python.exe -I -m pip install --only-binary=:all: jedi-language-server==0.45.1
+          ./python/python.exe -I tests/workspace.py --lsp

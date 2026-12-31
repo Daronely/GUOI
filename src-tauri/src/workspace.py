@@ -4,7 +4,7 @@ from pathlib import Path
 
 def language(root, path, data):
     if not path.endswith('.py'): return []
-    server = [sys.executable, '-I','-m','jedi_language_server']
+    server = [sys.executable, '-I','-c','from jedi_language_server.cli import cli; cli()']
     proc = sp.Popen(server,cwd=root,stdin=sp.PIPE,stdout=sp.PIPE,stderr=sp.DEVNULL)
     timer=threading.Timer(12,proc.kill)
     timer.start()
@@ -42,7 +42,7 @@ def operate(root,d):
         if result.returncode and check:raise ValueError(result.stderr.decode(errors='replace')[-2000:] or 'Command failed')
         return (result.stdout+ (b'' if check else result.stderr)).decode(errors='replace')
     def git(*args):
-        return run('git','--literal-pathspecs','-c','core.fsmonitor=false',*args)
+        return run('git',*(['--literal-pathspecs'] if op in ('stage','unstage') else []),'-c','core.fsmonitor=false',*args)
     value=d.get('value','').strip()
     if op=='clone':
         slug=re.fullmatch(r'(?:https://github\.com/)?([\w-]+)/([\w.-]+?)(?:\.git)?/?',value)
