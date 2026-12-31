@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.45.20 — A desk for code
+
+Choose **Editor** on the home screen and open a folder. You can edit without setting up Git. Start with **Tool setup** on a fresh Windows PC.
+
+- Open a dedicated Editor with a file tree, tabs, split view, previews and an Editor plugin catalog.
+- Prepare private Python, Jedi and optional SDKs from Tool setup.
+- Install QEMU silently from GUOI, subject to Windows permissions.
+- Request HTML, CSS, JS, TS and JSON completion with Ctrl+Space.
+- Use an interactive Windows terminal for prompts and long-running commands.
+- Run a saved HTML page in your browser.
+- Add the optional Web Lens plugin to open the matching page from CSS.
+- Serve PHP on localhost with Web Lens and stop it from the footer.
+- Fix premature C# timeouts by allowing up to 150 seconds for .NET startup and execution.
+
 ## 1.37.19 — Starlight clearing
 
 - New — starlight home with a swing, custom character movement, time and weather lighting, pin particles, Baloo Bhaijaan 2 for Persian, global plugins.

@@ -3,7 +3,7 @@
   <h1>GUOI</h1>
   <p>Write a file, make a commit, grow a garden. A quiet desktop for Windows.</p>
   <p><strong><a href="https://github.com/Daronely/GUOI/releases/latest">Download for Windows x64</a></strong> · <a href="#start-here">Quick start</a> · <a href="#virtual-machines">Virtual machines</a> · <a href="#labs">Labs</a> · <a href="plugins/README.md">Build a plugin</a> · <a href="CHANGELOG.md">Changelog</a></p>
-  <img src="assets/screenshots/home.png" alt="Starlight clearing with a swing and four places to visit">
+  <img src="assets/screenshots/home.png" alt="Starlight clearing with a swing and five places to visit">
 </div>
 
 [![Windows](https://github.com/Daronely/GUOI/actions/workflows/windows-check.yml/badge.svg)](https://github.com/Daronely/GUOI/actions/workflows/windows-check.yml) [![Guest boot](https://github.com/Daronely/GUOI/actions/workflows/machine.yml/badge.svg)](https://github.com/Daronely/GUOI/actions/workflows/machine.yml)
@@ -12,6 +12,7 @@
 
 | Where to go | Try this |
 | --- | --- |
+| [Editor](#editor) | Open a folder, preview a page or type in the terminal. |
 | [Project Hub](#project-hub) | Open two files, compare a change with HEAD or save a snapshot in Git. |
 | [Labs](#labs) | Listen to a Persian paragraph with Gooya or Amir. |
 | [VM](#virtual-machines) | Boot FreeDOS from a floppy image and restore a clean disk. |
@@ -21,7 +22,7 @@
 
 ## Start here
 
-**Windows 10 or 11** · x64 · WebView2 · Git for Windows
+**Windows 10 or 11** · x64 · WebView2 · Git for Windows for Git workflows
 
 Run the [latest installer](https://github.com/Daronely/GUOI/releases/latest) for your Windows account. GUOI verifies signed in-app updates. The installer does not carry a Microsoft Authenticode publisher signature.
 
@@ -43,6 +44,14 @@ Run the [latest installer](https://github.com/Daronely/GUOI/releases/latest) for
 <tr><td width="50%"><img src="assets/screenshots/editor.png" alt="Edit a local file"><br><strong>Edit a local file</strong></td><td width="50%"><img src="assets/screenshots/quiet.png" alt="Write beside the lake"><br><strong>Write beside the lake</strong></td></tr>
 </table>
 
+## Editor
+
+Open a folder without Git. Use **Ctrl+Space** for completion and **Ctrl + backtick** for the terminal. **Tool setup** installs a private Python even if you have another version. See the [first project guide](docs/tool-setup.md) for SDKs, commands and a working web example.
+
+<table><tr><td width="50%"><img src="assets/screenshots/editorStart.png" alt="Editor start"><br><strong>Choose a folder</strong></td><td><img src="assets/screenshots/tools.png" alt="Tool setup"><br><strong>Prepare your tools</strong></td></tr></table>
+
+**Run** opens HTML in the default browser. Install **Web Lens** in Editor plugins to run CSS against an HTML page or start a local PHP server. Use **Stop PHP** to close the server.
+
 ## Project Hub
 
 **Ctrl+Shift+P** opens Commands inside Project Hub. The same menu is available from the command icon in the sidebar.
@@ -57,7 +66,7 @@ Run the [latest installer](https://github.com/Daronely/GUOI/releases/latest) for
 | Compare HEAD / Merge edits | Compare text side by side, edit a merge result or choose sides for conflict markers. Review the draft before saving. |
 | Git | Stage, unstage, commit, branch, switch, fetch, fast-forward pull, push, inspect a text graph or stash and apply changes. Remote credentials stay with Git. |
 | Clone GitHub | Enter `owner/repository` and choose a parent directory. |
-| Terminal | Run an explicit command in a fresh shell at the project root. There is a 150-second timeout and no interactive stdin. |
+| Terminal | Use a persistent interactive shell at the project root. Closing the terminal ends the session. |
 
 <table><tr><td width="50%"><img src="assets/screenshots/preview.png" alt="Markdown preview beside a draft"><br><b>Write and preview</b></td><td width="50%"><img src="assets/screenshots/merge.png" alt="Editable conflict review"><br><b>Reconcile changes</b></td></tr></table>
 
@@ -87,13 +96,13 @@ Reopen the project to restore tabs and unsaved drafts. Session data and file his
 <details>
 <summary>Run Python, C, C++, Java or C#</summary>
 
-**Run** saves pending edits first and stops if saving fails or conflicts. It executes the file without a second prompt on your computer with your permissions. Only run code you trust. Enable **Python**, **C and C++**, **Java** or **C#** in Plugins. Python uses the managed runtime. Use **Install Python LSP** in Commands to add Jedi, then press **Ctrl+Space**. For the other languages install GCC/G++ for C/C++, a JDK with source-file support for Java, or .NET 10 for C# file-based apps. The output pane shows up to 64 KiB with a 30-second limit per command. There is no interactive stdin. Install Prism for parser-based syntax diagnostics, local symbol and keyword suggestions, colors and bracket pairs. Compiler and runtime errors appear in Output.
+**Run** saves pending edits first and stops if saving fails or conflicts. It executes the file without a second prompt on your computer with your permissions. Only run code you trust. Enable **Python**, **C and C++**, **Java** or **C#** in Plugins. Python uses the managed runtime. Use **Install Python LSP** in Commands to add Jedi, then press **Ctrl+Space**. For the other languages install GCC/G++ for C/C++, a JDK with source-file support for Java, or .NET 10 for C# file-based apps. The output pane shows up to 64 KiB with a 30-second limit per command (150 seconds for C#). For interactive input use Terminal. Install Prism for parser-based syntax diagnostics, local symbol and keyword suggestions, colors and bracket pairs. Compiler and runtime errors appear in Output.
 
 </details>
 
 ## Virtual machines
 
-Install [QEMU for Windows](https://www.qemu.org/download/#windows) in Program Files or add it to PATH. Open **VM → Check QEMU**. Supply your own licensed boot image. [FreeDOS](https://www.freedos.org/download/) is a small first guest.
+Choose **VM → Tool setup → QEMU → Install** or install [QEMU for Windows](https://www.qemu.org/download/#windows) manually. Open **VM → Check QEMU**. Supply your own licensed boot image. [FreeDOS](https://www.freedos.org/download/) is a small first guest.
 
 1. Pick a name, monitor color, memory, CPU count and disk size. Choose **Create disk**.
 2. Attach an ISO or floppy image and start the machine. The guest runs in a separate QEMU window using x86 software emulation. Networking and host shares are disabled.
@@ -157,7 +166,7 @@ Open **Plugins** from the shared header. Install **Pets** to meet Miso and tap t
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
-## Version 1.37.19 · Starlight clearing
+## Version 1.45.20 · A desk for code
 
 See the [release checklist](docs/qa.md) for what was tested on Windows, in a browser and with actual guest media.
 

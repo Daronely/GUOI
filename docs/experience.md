@@ -1,3 +1,11 @@
+# GUOI 1.45.20 · A desk for code
+
+Previously, opening a single page meant entering Project Hub. The command panel could run a command but could not answer a prompt. Editor now starts with a folder picker and has its own plugin filter. The terminal docks below the document. Tool setup uses two columns on wide screens and a scrolling single column in compact windows.
+
+Chromium with simulated Tauri IPC covered the Editor entry, plugin installation, the HTML, CSS and PHP Run requests, HTML preview rendering, Stop PHP, terminal layout, quiet mode and Labs state. The home content fit in 451 px at 840×540. The tour was recaptured at 3× and checked in both themes at 840×540 and 1300×820, including replay. Browser captures in the README use disposable data. They do not prove that Windows launched an external browser.
+
+Separate local processes returned real HTML, CSS, JS, TS, JSX, TSX and JSON suggestions. Python, C, C++ and Java execution passed on Linux. Windows runs are tracked separately.
+
 # GUOI 0.34.24 · Interaction review
 
 The previous draft workflow required Save before Run. Model installation gave no useful indication of transfer speed. The pet occupied a strip below the workspace. The new controls let the user follow a download, run a draft explicitly and interact with Miso without losing space.

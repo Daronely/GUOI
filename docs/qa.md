@@ -56,3 +56,11 @@ The [clean install](https://github.com/Daronely/GUOI/actions/runs/52988030024) p
 A separate Rust harness checked that a 336,157-byte patch retained its final sentinel line. The browser pass also confirmed a stationary garden label, short Space tap, hold-to-clear and global walker visibility.
 
 The [final runner test](https://github.com/Daronely/GUOI/actions/runs/52988603601) passed Python, C, C++, Java and C# on a fresh Windows host with default NuGet behavior after querying `dotnet --info`. The per-command limit remains 30 seconds.
+
+## 1.45.20 verification
+
+1. On a clean x64 machine open Editor and Tool setup. Check Private Python, run a Python file, restart and verify the interpreter path in a new terminal. Repeat on a host with another Python on PATH.
+2. Enter a value at a prompt and redirect the result to a project file. Check resize, restart, Ctrl+C, and closing the terminal. Use a disposable folder.
+3. Follow [the web example](tool-setup.md). Test HTML Run, linked CSS, a working PHP response and Stop PHP. Check browser refresh, changing folders and rejecting the trust dialog.
+4. Run `python tests/installers.py` for real language servers. The Windows Actions variant also runs the private PHP example and checks QEMU. Run `python tests/csharp.py` with .NET 10 in a fresh CLI home. Confirm output on all three launches.
+5. Check on a non-admin account with App Installer absent and again with WinGet installed. Confirm Windows can request approval and cancelling it leaves a recoverable state.
