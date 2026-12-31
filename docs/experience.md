@@ -6,6 +6,8 @@ Chromium with simulated Tauri IPC covered the Editor entry, plugin installation,
 
 Separate local processes returned real HTML, CSS, JS, TS, JSX, TSX and JSON suggestions. Python, C, C++ and Java execution passed on Linux. Windows runs are tracked separately.
 
+The [published installer](https://github.com/Daronely/GUOI/releases/tag/v1.45.20) matched latest.json and its updater signature verified. The [clean Windows run](https://github.com/Daronely/GUOI/actions/runs/52997342702) downloaded the same SHA-256, installed it and passed 22 automated checks using Windows mouse and keyboard events. The 28 reviewed screenshots include Editor, Tool setup, a terminal prompt, Persian voice, chat and restored state. Native PHP and QEMU checks are documented in qa.md. The external browser handoff and non-admin installation paths still need manual verification.
+
 # GUOI 0.34.24 · Interaction review
 
 The previous draft workflow required Save before Run. Model installation gave no useful indication of transfer speed. The pet occupied a strip below the workspace. The new controls let the user follow a download, run a draft explicitly and interact with Miso without losing space.

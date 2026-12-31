@@ -22,7 +22,19 @@
         "Fix premature C# timeouts by allowing up to 150 seconds for .NET startup and execution."
       ],
       "versioning": "1.37.19 + 8 features + 1 fix",
-      "guide": "docs/tool-setup.md"
+      "guide": "docs/tool-setup.md",
+      "verification": {
+        "sha256": "5846aa7f305adea33eda94d5880f79ef92558766dee8f485a3ca4c49c18e06ac",
+        "signature": "Verified against the updater public key. No Authenticode certificate.",
+        "checks": "22 installed Windows checks passed, 28 screenshots reviewed. See docs/experience.md for limits.",
+        "runs": {
+          "candidate": "https://github.com/Daronely/GUOI/actions/runs/52994739008",
+          "guest": "https://github.com/Daronely/GUOI/actions/runs/52994099664",
+          "models": "https://github.com/Daronely/GUOI/actions/runs/52994106802",
+          "release": "https://github.com/Daronely/GUOI/actions/runs/52996734723",
+          "installed": "https://github.com/Daronely/GUOI/actions/runs/52997342702"
+        }
+      }
     },
     {
       "version": "1.37.19",
