@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.11.7 — Project Hub
+
+Eight features in order from 0.3.1
+- Replayable illustrated introduction.
+- Local companion creator with names, colors, eyes, hair and hats.
+- Custom window and running taskbar icon.
+- Persistent context-sensitive navigation.
+- Expanded book with licensing, Git and plugin guidance.
+- Per-package settings and GitHub-only installation.
+- Editor support for optional syntax palettes and matching bracket pairs.
+- Garden growth from shoots to trees.
+
+Six fixes in order
+- Retry interrupted downloads once, distinguish failure stages and keep the editor mounted during manual checks.
+- Use one companion portrait across startup, hub and title bar.
+- Remove the opaque backdrop during window movement and animate close.
+- Align recent item, navigation and file creation button states.
+- Prevent plants from overlapping the forest.
+- Retain mature gardens beyond the old 24-click reset.
+
+Separate downloads include Pets 1.1.0 and Prism 1.0.0.
+
 ## 0.3.1 — Companions
 - First public build of the 0.3 series. The 0.3.0 build was not distributed.
 - Rotate the update signing key and require signed version metadata. Existing installations need one manual upgrade.

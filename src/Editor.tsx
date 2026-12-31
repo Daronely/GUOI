@@ -1,3 +1,5 @@
+import type { Plugin } from "./plugin";
+import { colors } from "./Colors";
 import CodeMirror, { EditorView } from "@uiw/react-codemirror";
 import { javascript } from "@codemirror/lang-javascript";
 import { html } from "@codemirror/lang-html";
@@ -25,6 +27,7 @@ function language(file: string): [string, () => any] {
   return Object.hasOwn(langs, ext) ? langs[ext] : ["Plain text", () => []];
 }
 export default function Editor({
+  plugins,
   path,
   value,
   light,
@@ -32,6 +35,7 @@ export default function Editor({
   locked,
   quiet,
 }: {
+  plugins: Plugin[];
   path: string;
   value: string;
   light: boolean;
@@ -43,10 +47,17 @@ export default function Editor({
   useEffect(() => {
     if (!locked) view.current?.focus();
   }, [locked, quiet]);
-  const extensions = useMemo(
-    () => [language(path)[1](), ...(quiet ? [EditorView.lineWrapping] : [])],
-    [path, quiet],
-  );
+  const extensions = useMemo(() => {
+    const [name, lang] = language(path);
+    const theme = plugins.find(
+      (p) => p.kind === "highlight" && p.languages.includes(name),
+    );
+    return [
+      lang(),
+      ...(quiet ? [EditorView.lineWrapping] : []),
+      ...(theme?.kind === "highlight" ? colors(theme, light) : []),
+    ];
+  }, [path, quiet, plugins, light]);
   return (
     <CodeMirror
       onCreateEditor={(v) => {

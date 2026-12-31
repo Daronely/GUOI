@@ -19,6 +19,6 @@ Also verify that a filter without matches has a reset button, navigation stays d
 ## 0.3.0 acceptance checks
 
 - At 840×540 and 1300×820, switch between daylight and night with a draft open. Verify the draft, file list and current tab stay in place. Test the history timeline with a long subject.
-- From Plugins, remove Pets, restart and verify it stays removed. Restore the bundled copy offline. Remove it again, then use Find plugins and Install plugin online. Restart offline and check that Miso returns.
+- Verify the tour, save a character and check its window icon. Verify no installed plugins on a fresh machine. Download both plugins, remove Pets, restart and verify it stays removed. Use Find plugins and Install online. Restart offline and check that Miso returns.
 - With Reduce motion selected, Miso stays still and the minimize button skips the transition. Otherwise, test minimizing from both halves of the monitor, restoring from the taskbar and using two monitors with different scale factors.
 - An unsaved draft must disable manual updates. Retry a failed check after restoring connectivity.

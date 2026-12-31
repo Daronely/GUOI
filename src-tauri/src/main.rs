@@ -134,6 +134,33 @@ async fn patch(path: String, file: String) -> Result<String, String> {
     .await
     .map_err(|e| e.to_string())?
 }
+// Tao owns the small icon for the lifetime of the window. Windows uses a
+// separate large slot for Alt+Tab and the taskbar. Reuse the current handle
+// after each replacement, without taking ownership or accepting a raw handle.
+#[tauri::command]
+fn sync_taskbar(window: tauri::WebviewWindow) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        use std::ffi::c_void;
+        #[link(name = "user32")]
+        extern "system" {
+            fn SendMessageW(hwnd: *mut c_void, msg: u32, wparam: usize, lparam: isize) -> isize;
+        }
+        let hwnd = window.hwnd().map_err(|e| e.to_string())?.0 as *mut c_void;
+        // SAFETY: this synchronous command addresses only its live host window.
+        // WM_GETICON and WM_SETICON exchange an HICON, no user pointers.
+        unsafe {
+            let small = SendMessageW(hwnd, 0x007f, 0, 0);
+            if small == 0 {
+                return Err("Missing window icon".into());
+            }
+            SendMessageW(hwnd, 0x0080, 1, small);
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = window;
+    Ok(())
+}
 fn main() {
     tauri::Builder::default()
         .manage(Active::default())
@@ -144,6 +171,7 @@ fn main() {
             inspect,
             disk,
             patch,
+            sync_taskbar,
             plugins::plugin_fetch
         ])
         .run(tauri::generate_context!())

@@ -1,6 +1,6 @@
 {
   "productName": "GUOI",
-  "version": "0.3.1",
+  "version": "0.11.7",
   "identifier": "com.daronely.guoi",
   "build": {
     "beforeBuildCommand": "npm run build",
@@ -11,13 +11,15 @@
   "app": {
     "windows": [
       {
-        "title": "GUOI",
+        "title": "Project Hub",
         "width": 1300,
         "height": 820,
         "minWidth": 840,
         "minHeight": 540,
         "center": true,
-        "backgroundColor": "#10101c",
+        "transparent": true,
+        "shadow": false,
+        "backgroundColor": "#00000000",
         "decorations": false
       }
     ],
@@ -38,6 +40,7 @@
             "core:window:allow-toggle-maximize",
             "core:window:allow-start-dragging",
             "core:window:allow-set-title",
+            "core:window:allow-set-icon",
             "core:window:allow-destroy"
           ]
         }

@@ -1,5 +1,5 @@
 import { installed, Plugins, Walkers } from "./Plugins";
-import { minimize, useRestore, Tooltips } from "./WindowEffects";
+import { depart, minimize, useRestore, Tooltips } from "./WindowEffects";
 import { Puzzle, Download } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -43,7 +43,7 @@ import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/press-start-2p/latin.css";
 import "./style.css";
-import logo from "../assets/brand/dark.svg";
+import { Face, Welcome, portrait, saved, useIcon } from "./Welcome";
 import { Scene, Garden, Daylight } from "./Scene";
 const Editor = lazy(() => import("./Editor"));
 import { launch } from "./launch.ts";
@@ -136,12 +136,16 @@ function WorkspaceTheme({
 }
 function App() {
   useRestore(win);
+  const [character, customize] = useState(saved),
+    [setup, stage] = useState(localStorage.character ? "" : "tour");
+  const logo = portrait(character);
+  useIcon(win, logo);
   const [pets, setPets] = useState(installed);
   const [updateError, reportUpdate] = useState("");
   const [light, theme] = useState(localStorage.theme === "light"),
     [reduce, motion] = useState(localStorage.motion === "off"),
-    [title, rename] = useState(localStorage.title || "GUOI");
-  const [boot, start] = useState("Starting GUOI"),
+    [title, rename] = useState(localStorage.title || "Project Hub");
+  const [boot, start] = useState("Starting Project Hub"),
     [pct, progress] = useState<number>(),
     [busy, setBusy] = useState(""),
     [error, warn] = useState(""),
@@ -172,7 +176,8 @@ function App() {
   const lock = useRef(false),
     pending = useRef(false);
   pending.current = dirty;
-  const label = (title.trim() || "GUOI") + (p ? "  /  " + base(p.path) : "");
+  const label =
+    (title.trim() || "Project Hub") + (p ? "  /  " + base(p.path) : "");
   useEffect(() => {
     document.title = label;
     void win?.setTitle(label);
@@ -190,14 +195,16 @@ function App() {
     const msg = await launch(
       check,
       (s, n) => {
-        start(s);
+        if (manual) setBusy(s + (n == null ? "" : " " + n + "%"));
+        else start(s);
         progress(n);
       },
       relaunch,
     );
     lock.current = false;
     reportUpdate(msg);
-    if (manual && !msg) tell("GUOI is up to date");
+    if (manual) setBusy("");
+    if (manual && !msg) tell("Project Hub is up to date");
     start("");
   }
   useEffect(() => {
@@ -207,9 +214,12 @@ function App() {
       if (
         lock.current ||
         (pending.current &&
-          !(await window.confirm("Discard unsaved changes and close GUOI?")))
+          !(await window.confirm(
+            "Discard unsaved changes and close Project Hub?",
+          )))
       )
         ev.preventDefault();
+      else await depart();
     });
     return () => {
       void remove.then((f) => f());
@@ -477,6 +487,10 @@ function App() {
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
+      if (setup) {
+        if (e.key === "Escape" && setup === "edit") stage("");
+        return;
+      }
       if (
         e.key === "F5" ||
         ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r")
@@ -574,249 +588,123 @@ function App() {
     </button>
   );
   return (
-    <WorkspaceTheme light={light} reduce={reduce}>
-      <Tooltips />
-      <header data-tauri-drag-region>
-        {win && (
-          <div className="traffic">
-            <button
-              data-tip="Close"
-              aria-label="Close"
-              onClick={() => win.close()}
-            >
-              <X />
-            </button>
-            <button
-              data-tip="Minimize"
-              aria-label="Minimize"
-              onClick={() => minimize(win)}
-            >
-              <Minus />
-            </button>
-            <button
-              data-tip="Maximize or restore"
-              aria-label="Maximize or restore"
-              onClick={() => win.toggleMaximize()}
-            >
-              <Maximize2 />
-            </button>
-          </div>
-        )}
-        <button
-          className="word"
-          data-tip="Go home"
-          aria-label={label + " · Go home"}
-          disabled={!!boot || !!busy || !!dialog}
-          onClick={home}
-        >
-          <img src={logo} />
-          {title.trim() || "GUOI"}
-        </button>
-        <div className="caption" data-tauri-drag-region>
-          {p ? base(p.path) : "Project hub"}
-        </div>
-        <i data-tauri-drag-region />
-        {!boot && (
-          <>
-            <button
-              data-tip="Plugins"
-              aria-label="Plugins"
-              disabled={!!busy || !!dialog}
-              onClick={() => modal("Plugins")}
-            >
-              <Puzzle />
-            </button>
-            <button
-              data-tip="First steps"
-              aria-label="First steps"
-              disabled={!!busy || !!dialog}
-              onClick={() => modal("First steps")}
-            >
-              <BookOpen />
-            </button>
-            <button
-              data-tip="Switch theme"
-              aria-label="Switch theme"
-              disabled={!!dialog}
-              onClick={toggle}
-            >
-              {light ? <Moon /> : <Sun />}
-            </button>
-            <button
-              disabled={!!busy || !!dialog}
-              data-tip="Settings (Ctrl + ,)"
-              aria-label="Settings (Ctrl + ,)"
-              onClick={() => modal("Settings")}
-            >
-              <Settings />
-            </button>
-          </>
-        )}
-      </header>
-      {boot ? (
-        <div className="launch" role="status">
-          <img src={logo} />
-          <strong>GUOI</strong>
-          <progress max="100" value={pct} />
-          {boot} {pct != null && pct + "%"}
-        </div>
-      ) : (
-        <>
-          {!dialog && alert}
-          {!dialog && !error && updateError && (
-            <div role="alert">
-              {updateError}
-              <button disabled={dirty || !!busy} onClick={() => update(true)}>
-                Retry
-              </button>
+    <Face.Provider value={logo}>
+      <WorkspaceTheme light={light} reduce={reduce}>
+        <Tooltips />
+        <header data-tauri-drag-region>
+          {win && (
+            <div className="traffic">
               <button
-                data-tip="Dismiss update"
-                aria-label="Dismiss update"
-                onClick={() => reportUpdate("")}
+                data-tip="Close"
+                aria-label="Close"
+                onClick={() => win.close()}
               >
                 <X />
               </button>
+              <button
+                data-tip="Minimize"
+                aria-label="Minimize"
+                onClick={() => minimize(win)}
+              >
+                <Minus />
+              </button>
+              <button
+                data-tip="Maximize or restore"
+                aria-label="Maximize or restore"
+                onClick={() => win.toggleMaximize()}
+              >
+                <Maximize2 />
+              </button>
             </div>
           )}
-          <div className="body" inert={!!dialog || !!busy}>
-            {!p ? (
-              <main>
-                <section className="hero">
-                  <Scene />
-                  <Garden />
-                  <div className="intro">
-                    <div className="eyebrow">
-                      <span /> LOCAL WORKSPACE
-                    </div>
-                    <h1>Project hub</h1>
-                    <p>Pick up where you left off or start something new.</p>
-                    <div className="buttons">
-                      <button
-                        className="primary"
-                        data-tip="Open project (Ctrl + O)"
-                        onClick={() => load()}
-                      >
-                        <FolderOpen />
-                        Open project
-                      </button>
-                      <button
-                        className="secondary"
-                        data-tip="New project (Ctrl + N)"
-                        onClick={() => modal("New project")}
-                      >
-                        <Plus />
-                        New project
-                      </button>
-                    </div>
-                  </div>
-                </section>
-                <div className="columns">
-                  <section>
-                    <h2>
-                      <Clock3 />
-                      Recent projects
-                      <i />
-                      {recent.length > 0 && search}
-                    </h2>
-                    {!recent.length ? (
-                      <div className="empty">
-                        <Folder />
-                        <h3>No projects yet</h3>
-                        <p>Folders you open will appear here.</p>
-                        <button className="link" onClick={() => load()}>
-                          Browse folders <ChevronRight />
-                        </button>
-                      </div>
-                    ) : (
-                      recent
-                        .filter((r) => matches(r.path))
-                        .map((r) => (
-                          <div className="recent" key={r.path}>
-                            <button onClick={() => load(r.path)}>
-                              <Folder />
-                              <div>
-                                <b>{base(r.path)}</b>
-                                <small>{r.path}</small>
-                              </div>
-                              <i />
-                              {r.branch && (
-                                <em>
-                                  <GitBranch />
-                                  {r.branch}
-                                </em>
-                              )}
-                              <small>
-                                {new Date(r.time).toLocaleDateString("en-US", {
-                                  month: "short",
-                                  day: "numeric",
-                                })}
-                              </small>
-                            </button>
-                            <button
-                              data-tip="Forget project"
-                              aria-label="Forget project"
-                              onClick={() =>
-                                saveRecent(
-                                  recent.filter((x) => x.path !== r.path),
-                                )
-                              }
-                            >
-                              <X />
-                            </button>
-                          </div>
-                        ))
-                    )}
-                    {recent.length > 0 &&
-                      !recent.some((r) => matches(r.path)) && (
-                        <p>No matching projects.</p>
-                      )}
-                  </section>
-                  <section>
-                    <h2>
-                      <Flag />
-                      First steps
-                      <i />
-                      <small>{step} / 3</small>
-                    </h2>
-                    <div className="guide">
-                      <div className="track">
-                        <div style={{ width: (step / 3) * 100 + "%" }} />
-                      </div>
-                      {steps.map((s, n) => (
-                        <button
-                          key={s}
-                          className={step === n ? "current" : ""}
-                          onClick={() =>
-                            n === 0 ? load() : modal("First steps")
-                          }
-                        >
-                          <b>{step > n ? <Check /> : n + 1}</b>
-                          {s}
-                          <i />
-                          {step === n && <ChevronRight />}
-                        </button>
-                      ))}
-                      <div className="hint">
-                        <img src={logo} />
-                        {step === 3
-                          ? "All three done. Plant a flower by the cabin."
-                          : hints[step]}
-                      </div>
-                    </div>
-                  </section>
-                </div>
-              </main>
-            ) : (
-              <div className={"workspace" + (focusMode ? " quiet" : "")}>
-                <nav>
-                  <button
-                    data-tip="Project hub"
-                    aria-label="Project hub"
-                    onClick={home}
-                  >
-                    <House />
-                  </button>
-                  {icons.map((Icon, n) => (
+          <button
+            className="word"
+            data-tip="Go home"
+            aria-label={label + " · Go home"}
+            disabled={!!boot || !!busy || !!dialog || !!setup}
+            onClick={home}
+          >
+            <img src={logo} />
+            <span>{character.name}</span>
+          </button>
+          <div className="caption" data-tauri-drag-region>
+            {label}
+          </div>
+          <i data-tauri-drag-region />
+          {!boot && (
+            <>
+              <button
+                data-tip="Plugins"
+                aria-label="Plugins"
+                disabled={!!busy || !!dialog || !!setup}
+                onClick={() => modal("Plugins")}
+              >
+                <Puzzle />
+              </button>
+              <button
+                data-tip="First steps"
+                aria-label="First steps"
+                disabled={!!busy || !!dialog || !!setup}
+                onClick={() => modal("First steps")}
+              >
+                <BookOpen />
+              </button>
+              <button
+                data-tip="Switch theme"
+                aria-label="Switch theme"
+                disabled={!!dialog || !!setup}
+                onClick={toggle}
+              >
+                {light ? <Moon /> : <Sun />}
+              </button>
+              <button
+                disabled={!!busy || !!dialog || !!setup}
+                data-tip="Settings (Ctrl + ,)"
+                aria-label="Settings (Ctrl + ,)"
+                onClick={() => modal("Settings")}
+              >
+                <Settings />
+              </button>
+            </>
+          )}
+        </header>
+        {boot ? (
+          <div className="launch" role="status">
+            <img src={logo} />
+            <strong>{title.trim() || "Project Hub"}</strong>
+            <progress max="100" value={pct} />
+            {boot} {pct != null && pct + "%"}
+          </div>
+        ) : (
+          <>
+            {!dialog && alert}
+            {!dialog && !error && updateError && (
+              <div role="alert">
+                {updateError}
+                <button disabled={dirty || !!busy} onClick={() => update(true)}>
+                  Retry
+                </button>
+                <button
+                  data-tip="Dismiss update"
+                  aria-label="Dismiss update"
+                  onClick={() => reportUpdate("")}
+                >
+                  <X />
+                </button>
+              </div>
+            )}
+            <div className="body" inert={!!dialog || !!busy || !!setup}>
+              <nav hidden={focusMode}>
+                <button
+                  data-tip="Project hub"
+                  aria-label="Project hub"
+                  className={!p ? "active" : ""}
+                  onClick={home}
+                >
+                  <House />
+                </button>
+                {p ? (
+                  icons.map((Icon, n) => (
                     <button
                       data-tip={pages[n]}
                       aria-label={pages[n]}
@@ -833,571 +721,801 @@ function App() {
                     >
                       <Icon />
                     </button>
-                  ))}
-                </nav>
-                <div className="explorer" hidden={page !== 0}>
-                  <aside>
-                    <div className="bar">
-                      <b>Explorer</b>
-                      <i />
-                      <button
-                        data-tip="New file (Ctrl + N)"
-                        aria-label="New file (Ctrl + N)"
-                        onClick={() => modal("New file")}
-                      >
-                        <FilePlus2 />
-                      </button>
-                      <button
-                        data-tip="New folder"
-                        aria-label="New folder"
-                        onClick={() => modal("New folder")}
-                      >
-                        <FolderPlus />
-                      </button>
-                      <button
-                        data-tip="Refresh"
-                        aria-label="Refresh"
-                        onClick={refresh}
-                      >
-                        <RefreshCw />
-                      </button>
-                    </div>
-                    {search}
-                    <div className="crumb">
-                      {dir && (
-                        <button
-                          data-tip="Parent folder"
-                          aria-label="Parent folder"
-                          onClick={() =>
-                            run("Reading folder", () =>
-                              browse(dir.split("/").slice(0, -1).join("/")),
-                            )
-                          }
-                        >
-                          <ArrowUp />
-                        </button>
-                      )}
-                      <code data-tip={dir || p.path}>
-                        {dir || base(p.path)}
-                      </code>
-                    </div>
-                    <div className="tree">
-                      {entries.slice(0, limit).map(([n, d]) => (
-                        <button
-                          key={n}
-                          data-tip={n}
-                          aria-label={n}
-                          className={doc?.path === join(dir, n) ? "active" : ""}
-                          onClick={() =>
-                            d
-                              ? run("Reading folder", () =>
-                                  browse(join(dir, n)),
-                                )
-                              : openFile(join(dir, n))
-                          }
-                        >
-                          {d ? <Folder /> : <FileCode2 />}
-                          <span>{n}</span>
-                          {d && <ChevronRight />}
-                        </button>
-                      ))}
-                      {entries.length > limit && (
-                        <button onClick={() => more(limit + 120)}>
-                          Show more
-                        </button>
-                      )}
-                      {items && !items.length && (
-                        <div className="blank">
-                          This folder is empty.
-                          <button
-                            className="link"
-                            onClick={() => modal("New file")}
-                          >
-                            <Plus />
-                            New file
-                          </button>
+                  ))
+                ) : (
+                  <>
+                    <button
+                      data-tip="Open folder"
+                      aria-label="Open folder"
+                      onClick={() => load()}
+                    >
+                      <FolderOpen />
+                    </button>
+                    <button
+                      data-tip="Create project"
+                      aria-label="Create project"
+                      onClick={() => modal("New project")}
+                    >
+                      <FolderPlus />
+                    </button>
+                    <button
+                      data-tip="My character"
+                      aria-label="My character"
+                      onClick={() => stage("edit")}
+                    >
+                      <img width={23} src={logo} />
+                    </button>
+                    <button
+                      data-tip="Plugin library"
+                      aria-label="Plugin library"
+                      onClick={() => modal("Plugins")}
+                    >
+                      <Puzzle />
+                    </button>
+                  </>
+                )}
+              </nav>
+              {!p ? (
+                <div className="hubScroll">
+                  <main>
+                    <section className="hero">
+                      <Scene />
+                      <Garden />
+                      <div className="intro">
+                        <div className="eyebrow">
+                          <span /> LOCAL WORKSPACE
                         </div>
-                      )}
-                      {!!items?.length && !entries.length && (
-                        <p>No matches in this folder.</p>
-                      )}
-                    </div>
-                    {!p.repo && (
-                      <button
-                        className="link"
-                        onClick={() => load(p.path, "init")}
-                      >
-                        <GitBranch />
-                        Initialize Git
-                      </button>
-                    )}
-                  </aside>
-                  <section className="editor">
-                    {doc ? (
-                      <>
-                        <div className="bar">
-                          <FileCode2 />
-                          <code>{doc.path}</code>
-                          {dirty && (
-                            <span
-                              className="dot"
-                              data-tip="Unsaved changes"
-                              aria-label="Unsaved changes"
-                            />
-                          )}
-                          <i />
-                          <button
-                            className="quietButton"
-                            aria-pressed={focusMode}
-                            data-tip={
-                              focusMode
-                                ? "Show workspace"
-                                : "Hide panels and write"
-                            }
-                            onClick={() => calm(!quiet)}
-                          >
-                            <Leaf />
-                            {focusMode ? "Leave quiet mode" : "Quiet mode"}
-                          </button>
-                          <button
-                            className="primary"
-                            data-tip="Save (Ctrl + S)"
-                            disabled={!dirty}
-                            onClick={save}
-                          >
-                            <Save />
-                            Save
-                          </button>
-                          <button
-                            data-tip="Close file"
-                            aria-label="Close file"
-                            onClick={async () => {
-                              if (await allowed()) edit(undefined);
-                            }}
-                          >
-                            <X />
-                          </button>
-                        </div>
-                        {outside && (
-                          <div className="conflict" role="alert">
-                            This file changed outside GUOI. Your edits are still
-                            here.
-                            <button onClick={() => modal("Keep a copy")}>
-                              Keep a copy
-                            </button>
-                            <button
-                              onClick={async () => {
-                                if (await allowed())
-                                  void run("Reloading", async () => {
-                                    const raw = await disk<string>(
-                                      "read",
-                                      doc.path,
-                                    );
-                                    edit({
-                                      ...doc,
-                                      raw,
-                                      draft: normal(raw),
-                                      revision: (doc.revision || 0) + 1,
-                                    });
-                                    external(false);
-                                  });
-                              }}
-                            >
-                              Reload disk version
-                            </button>
-                          </div>
-                        )}
-                        <Suspense fallback={<p>Loading editor…</p>}>
-                          <Editor
-                            quiet={focusMode}
-                            key={JSON.stringify([doc.path, doc.revision])}
-                            path={doc.path}
-                            value={doc.draft}
-                            light={light}
-                            locked={!!busy}
-                            change={(draft) =>
-                              edit((prev) => prev && { ...prev, draft })
-                            }
-                          />
-                        </Suspense>
-                        {focusMode && (
-                          <div className="horizon">
-                            <Scene />
-                            <Garden />
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <div className="welcome">
-                        <div className="vista">
-                          <Scene />
-                        </div>
-                        <h2>
-                          {items?.length
-                            ? "Pick a file to edit"
-                            : "Start with a file"}
-                        </h2>
+                        <h1>Project Hub</h1>
                         <p>
-                          {items?.length
-                            ? "Choose a file on the left, or make a new one."
-                            : "Give this folder its first page. Try a note called hello.md."}
+                          Pick up where you left off or start something new.
                         </p>
                         <div className="buttons">
                           <button
                             className="primary"
-                            onClick={() => modal("New file")}
+                            data-tip="Open project (Ctrl + O)"
+                            onClick={() => load()}
                           >
-                            <FilePlus2 />
-                            New file
+                            <FolderOpen />
+                            Open project
                           </button>
-                          <button onClick={() => modal("New folder")}>
-                            <FolderPlus />
-                            New folder
+                          <button
+                            className="secondary"
+                            data-tip="New project (Ctrl + N)"
+                            onClick={() => modal("New project")}
+                          >
+                            <Plus />
+                            New project
                           </button>
                         </div>
                       </div>
-                    )}
-                  </section>
-                </div>
-                {page > 0 && (
-                  <article key={page}>
-                    <h2>
-                      {pages[page]}
-                      <i />
-                      {search}
-                      <button
-                        data-tip="Refresh"
-                        aria-label="Refresh"
-                        onClick={refresh}
-                      >
-                        <RefreshCw />
-                      </button>
-                    </h2>
-                    {!p.repo ? (
-                      <button
-                        className="primary"
-                        onClick={() => load(p.path, "init")}
-                      >
-                        Initialize Git
-                      </button>
-                    ) : page === 1 ? (
-                      <>
-                        {p.changes.length > 0 && !noHits && (
-                          <p>Pick a change to explore it.</p>
+                    </section>
+                    <div className="columns">
+                      <section>
+                        <h2>
+                          <Clock3 />
+                          Recent projects
+                          <i />
+                          {recent.length > 0 && search}
+                        </h2>
+                        {!recent.length ? (
+                          <div className="empty">
+                            <Folder />
+                            <h3>No projects yet</h3>
+                            <p>Folders you open will appear here.</p>
+                            <button className="link" onClick={() => load()}>
+                              Browse folders <ChevronRight />
+                            </button>
+                          </div>
+                        ) : (
+                          recent
+                            .filter((r) => matches(r.path))
+                            .map((r) => (
+                              <div className="recent" key={r.path}>
+                                <button onClick={() => load(r.path)}>
+                                  <Folder />
+                                  <div>
+                                    <b>{base(r.path)}</b>
+                                    <small>{r.path}</small>
+                                  </div>
+                                  <i />
+                                  {r.branch && (
+                                    <em>
+                                      <GitBranch />
+                                      {r.branch}
+                                    </em>
+                                  )}
+                                  <small>
+                                    {new Date(r.time).toLocaleDateString(
+                                      "en-US",
+                                      {
+                                        month: "short",
+                                        day: "numeric",
+                                      },
+                                    )}
+                                  </small>
+                                </button>
+                                <button
+                                  data-tip="Forget project"
+                                  aria-label="Forget project"
+                                  onClick={() =>
+                                    saveRecent(
+                                      recent.filter((x) => x.path !== r.path),
+                                    )
+                                  }
+                                >
+                                  <X />
+                                </button>
+                              </div>
+                            ))
                         )}
-                        {p.changes
-                          .filter(([, f]) => matches(f))
-                          .map(([s, f]) => (
+                        {recent.length > 0 &&
+                          !recent.some((r) => matches(r.path)) && (
+                            <p>No matching projects.</p>
+                          )}
+                      </section>
+                      <section>
+                        <h2>
+                          <Flag />
+                          First steps
+                          <i />
+                          <small>{step} / 3</small>
+                        </h2>
+                        <div className="guide">
+                          <div className="track">
+                            <div style={{ width: (step / 3) * 100 + "%" }} />
+                          </div>
+                          {steps.map((s, n) => (
                             <button
-                              className="row"
-                              key={f}
+                              key={s}
+                              className={step === n ? "current" : ""}
                               onClick={() =>
-                                s === "??"
-                                  ? f.endsWith("/")
-                                    ? run("Reading folder", async () => {
-                                        await browse(f.slice(0, -1));
-                                        go(0);
-                                      })
-                                    : openFile(f)
-                                  : run("Reading changes", async () => {
-                                      setPatch(
-                                        await invoke("patch", {
-                                          path: p.path,
-                                          file: f,
-                                        }),
-                                      );
-                                      modal("Diff");
-                                    })
+                                n === 0 ? load() : modal("First steps")
                               }
                             >
-                              <span className="tag" data-tip={s}>
-                                {changeLabel(s)}
-                              </span>
-                              {f}
+                              <b>{step > n ? <Check /> : n + 1}</b>
+                              {s}
+                              <i />
+                              {step === n && <ChevronRight />}
                             </button>
                           ))}
-                        {!p.changes.length && (
-                          <Still
-                            title="All caught up"
-                            detail="No pending changes in this project."
-                          />
-                        )}
-                      </>
-                    ) : (
-                      (page === 2 ? p.history : p.branches)
-                        .filter(matches)
-                        .map((s) => (
-                          <div
-                            className={page === 2 ? "row commit" : "row branch"}
-                            key={s}
-                          >
-                            {page === 2 ? (
-                              <GitCommitHorizontal />
-                            ) : (
-                              <GitBranch />
-                            )}
-                            {page === 2 ? (
-                              <div>
-                                <strong>
-                                  {s.split("  ").slice(2).join("  ") || s}
-                                </strong>
-                                <small>
-                                  <code>{s.split("  ")[0]}</code> ·{" "}
-                                  {s.split("  ")[1]}
-                                </small>
-                              </div>
-                            ) : (
-                              <code>{s}</code>
-                            )}
-                            {page === 3 && s === p.branch && (
-                              <span className="tag">Current</span>
-                            )}
+                          <div className="hint">
+                            <img src={logo} />
+                            {step === 3
+                              ? "All three done. Plant a flower by the cabin."
+                              : hints[step]}
                           </div>
-                        ))
-                    )}
-                    {p.repo &&
-                      page > 1 &&
-                      !(page === 2 ? p.history : p.branches).length &&
-                      (page === 2 ? (
-                        <Still
-                          title="No history yet"
-                          detail="Your first Git commit will appear here."
-                        />
+                        </div>
+                      </section>
+                    </div>
+                  </main>
+                </div>
+              ) : (
+                <div className={"workspace" + (focusMode ? " quiet" : "")}>
+                  <div className="explorer" hidden={page !== 0}>
+                    <aside>
+                      <div className="bar">
+                        <b>Explorer</b>
+                        <i />
+                        <button
+                          className="newFile"
+                          data-tip="New file (Ctrl + N)"
+                          aria-label="New file (Ctrl + N)"
+                          onClick={() => modal("New file")}
+                        >
+                          <FilePlus2 /> New file
+                        </button>
+                        <button
+                          data-tip="New folder"
+                          aria-label="New folder"
+                          onClick={() => modal("New folder")}
+                        >
+                          <FolderPlus />
+                        </button>
+                        <button
+                          data-tip="Refresh"
+                          aria-label="Refresh"
+                          onClick={refresh}
+                        >
+                          <RefreshCw />
+                        </button>
+                      </div>
+                      {search}
+                      <div className="crumb">
+                        {dir && (
+                          <button
+                            data-tip="Parent folder"
+                            aria-label="Parent folder"
+                            onClick={() =>
+                              run("Reading folder", () =>
+                                browse(dir.split("/").slice(0, -1).join("/")),
+                              )
+                            }
+                          >
+                            <ArrowUp />
+                          </button>
+                        )}
+                        <code data-tip={dir || p.path}>
+                          {dir || base(p.path)}
+                        </code>
+                      </div>
+                      <div className="tree">
+                        {entries.slice(0, limit).map(([n, d]) => (
+                          <button
+                            key={n}
+                            data-tip={n}
+                            aria-label={n}
+                            className={
+                              doc?.path === join(dir, n) ? "active" : ""
+                            }
+                            onClick={() =>
+                              d
+                                ? run("Reading folder", () =>
+                                    browse(join(dir, n)),
+                                  )
+                                : openFile(join(dir, n))
+                            }
+                          >
+                            {d ? <Folder /> : <FileCode2 />}
+                            <span>{n}</span>
+                            {d && <ChevronRight />}
+                          </button>
+                        ))}
+                        {entries.length > limit && (
+                          <button onClick={() => more(limit + 120)}>
+                            Show more
+                          </button>
+                        )}
+                        {items && !items.length && (
+                          <div className="blank">
+                            This folder is empty.
+                            <button
+                              className="newFile"
+                              onClick={() => modal("New file")}
+                            >
+                              <Plus />
+                              New file
+                            </button>
+                          </div>
+                        )}
+                        {!!items?.length && !entries.length && (
+                          <p>No matches in this folder.</p>
+                        )}
+                      </div>
+                      {!p.repo && (
+                        <button
+                          className="link"
+                          onClick={() => load(p.path, "init")}
+                        >
+                          <GitBranch />
+                          Initialize Git
+                        </button>
+                      )}
+                    </aside>
+                    <section className="editor">
+                      {doc ? (
+                        <>
+                          <div className="bar">
+                            <FileCode2 />
+                            <code>{doc.path}</code>
+                            {dirty && (
+                              <span
+                                className="dot"
+                                data-tip="Unsaved changes"
+                                aria-label="Unsaved changes"
+                              />
+                            )}
+                            <i />
+                            <button
+                              className="quietButton"
+                              aria-pressed={focusMode}
+                              data-tip={
+                                focusMode
+                                  ? "Show workspace"
+                                  : "Hide panels and write"
+                              }
+                              onClick={() => calm(!quiet)}
+                            >
+                              <Leaf />
+                              {focusMode ? "Leave quiet mode" : "Quiet mode"}
+                            </button>
+                            <button
+                              className="primary"
+                              data-tip="Save (Ctrl + S)"
+                              disabled={!dirty}
+                              onClick={save}
+                            >
+                              <Save />
+                              Save
+                            </button>
+                            <button
+                              data-tip="Close file"
+                              aria-label="Close file"
+                              onClick={async () => {
+                                if (await allowed()) edit(undefined);
+                              }}
+                            >
+                              <X />
+                            </button>
+                          </div>
+                          {outside && (
+                            <div className="conflict" role="alert">
+                              This file changed outside Project Hub. Your edits
+                              are still here.
+                              <button onClick={() => modal("Keep a copy")}>
+                                Keep a copy
+                              </button>
+                              <button
+                                onClick={async () => {
+                                  if (await allowed())
+                                    void run("Reloading", async () => {
+                                      const raw = await disk<string>(
+                                        "read",
+                                        doc.path,
+                                      );
+                                      edit({
+                                        ...doc,
+                                        raw,
+                                        draft: normal(raw),
+                                        revision: (doc.revision || 0) + 1,
+                                      });
+                                      external(false);
+                                    });
+                                }}
+                              >
+                                Reload disk version
+                              </button>
+                            </div>
+                          )}
+                          <Suspense fallback={<p>Loading editor…</p>}>
+                            <Editor
+                              plugins={pets}
+                              quiet={focusMode}
+                              key={JSON.stringify([doc.path, doc.revision])}
+                              path={doc.path}
+                              value={doc.draft}
+                              light={light}
+                              locked={!!busy}
+                              change={(draft) =>
+                                edit((prev) => prev && { ...prev, draft })
+                              }
+                            />
+                          </Suspense>
+                          {focusMode && (
+                            <div className="horizon">
+                              <Scene />
+                              <Garden />
+                            </div>
+                          )}
+                        </>
                       ) : (
-                        <Still
-                          title={p.branch}
-                          detail="Your starting branch. Git will list it after the first commit."
-                        />
-                      ))}
-                    {p.repo && noHits && (
-                      <>
-                        <Still
-                          title="No matches"
-                          detail="Try another search or clear the filter."
-                        />
-                        {clearFilter}
-                      </>
-                    )}
-                  </article>
-                )}
+                        <div className="welcome">
+                          <div className="vista">
+                            <Scene />
+                          </div>
+                          <h2>
+                            {items?.length
+                              ? "Pick a file to edit"
+                              : "Start with a file"}
+                          </h2>
+                          <p>
+                            {items?.length
+                              ? "Choose a file on the left, or make a new one."
+                              : "Give this folder its first page. Try a note called hello.md."}
+                          </p>
+                          <div className="buttons">
+                            <button
+                              className="primary"
+                              onClick={() => modal("New file")}
+                            >
+                              <FilePlus2 />
+                              New file
+                            </button>
+                            <button onClick={() => modal("New folder")}>
+                              <FolderPlus />
+                              New folder
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </section>
+                  </div>
+                  {page > 0 && (
+                    <article key={page}>
+                      <h2>
+                        {pages[page]}
+                        <i />
+                        {search}
+                        <button
+                          data-tip="Refresh"
+                          aria-label="Refresh"
+                          onClick={refresh}
+                        >
+                          <RefreshCw />
+                        </button>
+                      </h2>
+                      {!p.repo ? (
+                        <button
+                          className="primary"
+                          onClick={() => load(p.path, "init")}
+                        >
+                          Initialize Git
+                        </button>
+                      ) : page === 1 ? (
+                        <>
+                          {p.changes.length > 0 && !noHits && (
+                            <p>Pick a change to explore it.</p>
+                          )}
+                          {p.changes
+                            .filter(([, f]) => matches(f))
+                            .map(([s, f]) => (
+                              <button
+                                className="row"
+                                key={f}
+                                onClick={() =>
+                                  s === "??"
+                                    ? f.endsWith("/")
+                                      ? run("Reading folder", async () => {
+                                          await browse(f.slice(0, -1));
+                                          go(0);
+                                        })
+                                      : openFile(f)
+                                    : run("Reading changes", async () => {
+                                        setPatch(
+                                          await invoke("patch", {
+                                            path: p.path,
+                                            file: f,
+                                          }),
+                                        );
+                                        modal("Diff");
+                                      })
+                                }
+                              >
+                                <span className="tag" data-tip={s}>
+                                  {changeLabel(s)}
+                                </span>
+                                {f}
+                              </button>
+                            ))}
+                          {!p.changes.length && (
+                            <Still
+                              title="All caught up"
+                              detail="No pending changes in this project."
+                            />
+                          )}
+                        </>
+                      ) : (
+                        (page === 2 ? p.history : p.branches)
+                          .filter(matches)
+                          .map((s) => (
+                            <div
+                              className={
+                                page === 2 ? "row commit" : "row branch"
+                              }
+                              key={s}
+                            >
+                              {page === 2 ? (
+                                <GitCommitHorizontal />
+                              ) : (
+                                <GitBranch />
+                              )}
+                              {page === 2 ? (
+                                <div>
+                                  <strong>
+                                    {s.split("  ").slice(2).join("  ") || s}
+                                  </strong>
+                                  <small>
+                                    <code>{s.split("  ")[0]}</code> ·{" "}
+                                    {s.split("  ")[1]}
+                                  </small>
+                                </div>
+                              ) : (
+                                <code>{s}</code>
+                              )}
+                              {page === 3 && s === p.branch && (
+                                <span className="tag">Current</span>
+                              )}
+                            </div>
+                          ))
+                      )}
+                      {p.repo &&
+                        page > 1 &&
+                        !(page === 2 ? p.history : p.branches).length &&
+                        (page === 2 ? (
+                          <Still
+                            title="No history yet"
+                            detail="Your first Git commit will appear here."
+                          />
+                        ) : (
+                          <Still
+                            title={p.branch}
+                            detail="Your starting branch. Git will list it after the first commit."
+                          />
+                        ))}
+                      {p.repo && noHits && (
+                        <>
+                          <Still
+                            title="No matches"
+                            detail="Try another search or clear the filter."
+                          />
+                          {clearFilter}
+                        </>
+                      )}
+                    </article>
+                  )}
+                </div>
+              )}
+            </div>
+            <Walkers reduce={reduce} pets={pets} />
+            <footer inert={!!dialog || !!busy || !!setup}>
+              {p?.branch ? (
+                <>
+                  <GitBranch />
+                  {p.branch} {p.tracking && " ↑ " + p.tracking}
+                </>
+              ) : (
+                <>
+                  <span />
+                  Local workspace
+                </>
+              )}
+              {doc && (
+                <small>
+                  {base(doc.path).includes(".")
+                    ? doc.path.split(".").pop()?.slice(0, 12).toUpperCase()
+                    : "Text"}{" "}
+                  · UTF-8 ·{" "}
+                  {outside ? "Check file" : dirty ? "Unsaved" : "Saved"}
+                </small>
+              )}
+              <i />
+              <div role="status">{notice}</div>
+              {p && !focusMode && quest}
+              <button
+                data-tip="Shortcuts"
+                aria-label="Shortcuts"
+                onClick={() => modal("Shortcuts")}
+              >
+                <Keyboard />
+              </button>
+              v0.11.7
+            </footer>
+            {busy && (
+              <div className="loading" role="status">
+                {busy}…
               </div>
             )}
-          </div>
-          <Walkers pets={pets} />
-          <footer inert={!!dialog || !!busy}>
-            {p?.branch ? (
-              <>
-                <GitBranch />
-                {p.branch} {p.tracking && " ↑ " + p.tracking}
-              </>
-            ) : (
-              <>
-                <span />
-                Local workspace
-              </>
-            )}
-            {doc && (
-              <small>
-                {base(doc.path).includes(".")
-                  ? doc.path.split(".").pop()?.slice(0, 12).toUpperCase()
-                  : "Text"}{" "}
-                · UTF-8 · {outside ? "Check file" : dirty ? "Unsaved" : "Saved"}
-              </small>
-            )}
-            <i />
-            <div role="status">{notice}</div>
-            {p && !focusMode && quest}
-            <button
-              data-tip="Shortcuts"
-              aria-label="Shortcuts"
-              onClick={() => modal("Shortcuts")}
-            >
-              <Keyboard />
-            </button>
-            v0.3.1
-          </footer>
-          {busy && (
-            <div className="loading" role="status">
-              {busy}…
-            </div>
-          )}
-          {dialog && (
-            <div className="shade">
-              <section
-                role="dialog"
-                aria-modal="true"
-                aria-label={dialog}
-                className={dialog === "Diff" ? "wide" : ""}
-              >
-                <h2>
-                  {dialog}
-                  <i />
-                  <button
-                    data-tip="Close dialog"
-                    aria-label="Close dialog"
-                    onClick={() => show("")}
-                  >
-                    <X />
-                  </button>
-                </h2>
-                {alert}
-                {dialog === "Plugins" ? (
-                  <Plugins pets={pets} change={setPets} />
-                ) : dialog === "Settings" ? (
-                  <>
-                    <label>
-                      Window name
-                      <input
-                        maxLength={20}
-                        value={title}
-                        onChange={(e) => {
-                          rename(e.target.value);
-                          localStorage.title = e.target.value;
-                        }}
-                      />
-                    </label>
-                    <label>
-                      Light theme
-                      <input
-                        type="checkbox"
-                        checked={light}
-                        onChange={toggle}
-                      />
-                    </label>
-                    <label>
-                      Reduce motion
-                      <input
-                        type="checkbox"
-                        checked={reduce}
-                        onChange={() => {
-                          localStorage.motion = reduce ? "on" : "off";
-                          motion(!reduce);
-                        }}
-                      />
-                    </label>
-                    <button onClick={() => show("Plugins")}>
-                      <Puzzle />
-                      Plugins
-                    </button>
-                    {native && (
-                      <button disabled={dirty} onClick={() => update(true)}>
-                        <Download />
-                        {dirty
-                          ? "Save your draft before updating"
-                          : "Check for updates"}
-                      </button>
-                    )}
-                    <button onClick={() => show("Shortcuts")}>
-                      <Keyboard />
-                      Keyboard shortcuts
-                    </button>
-                  </>
-                ) : dialog === "Shortcuts" ? (
-                  [
-                    "Ctrl + O     Open project",
-                    "Ctrl + N     New file or project",
-                    "Ctrl + S     Save file",
-                    "Ctrl + F     Find in editor",
-                    "Ctrl + Z     Undo",
-                    "Ctrl + ,     Settings",
-                    "Esc          Close dialog",
-                  ].map((s) => <pre key={s}>{s}</pre>)
-                ) : dialog === "Diff" ? (
-                  <pre>
-                    {patch.split("\n").map((l, i) => (
-                      <div
-                        key={i}
-                        className={
-                          l.startsWith("+")
-                            ? "add"
-                            : l.startsWith("-")
-                              ? "del"
-                              : ""
-                        }
-                      >
-                        {l || " "}
-                      </div>
-                    ))}
-                  </pre>
-                ) : dialog === "First steps" ? (
-                  <>
-                    {steps.map((s, i) => (
-                      <div key={s}>
-                        <h3>
-                          {step > i ? "✓ " : i + 1 + ". "}
-                          {s}
-                        </h3>
-                        <p>{hints[i]}</p>
-                      </div>
-                    ))}
+            {dialog && (
+              <div className="shade">
+                <section
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={dialog}
+                  className={dialog === "Diff" ? "wide" : ""}
+                >
+                  <h2>
+                    {dialog}
+                    <i />
                     <button
-                      className="primary"
-                      onClick={() => {
-                        show("");
-                        if (!p) void load();
-                        else if (!doc) modal("New file");
-                        else go(0);
+                      data-tip="Close dialog"
+                      aria-label="Close dialog"
+                      onClick={() => show("")}
+                    >
+                      <X />
+                    </button>
+                  </h2>
+                  {alert}
+                  {dialog === "Plugins" ? (
+                    <Plugins pets={pets} change={setPets} />
+                  ) : dialog === "Settings" ? (
+                    <>
+                      <button
+                        className="newFile"
+                        onClick={() => {
+                          show("");
+                          stage("edit");
+                        }}
+                      >
+                        <img width={24} src={logo} />
+                        Edit character
+                      </button>
+                      <label>
+                        Window name
+                        <input
+                          maxLength={20}
+                          value={title}
+                          onChange={(e) => {
+                            rename(e.target.value);
+                            localStorage.title = e.target.value;
+                          }}
+                        />
+                      </label>
+                      <label>
+                        Light theme
+                        <input
+                          type="checkbox"
+                          checked={light}
+                          onChange={toggle}
+                        />
+                      </label>
+                      <label>
+                        Reduce motion
+                        <input
+                          type="checkbox"
+                          checked={reduce}
+                          onChange={() => {
+                            localStorage.motion = reduce ? "on" : "off";
+                            motion(!reduce);
+                          }}
+                        />
+                      </label>
+                      <button onClick={() => show("Plugins")}>
+                        <Puzzle />
+                        Plugins
+                      </button>
+                      {native && (
+                        <button disabled={dirty} onClick={() => update(true)}>
+                          <Download />
+                          {dirty
+                            ? "Save your draft before updating"
+                            : "Check for updates"}
+                        </button>
+                      )}
+                      <button onClick={() => show("Shortcuts")}>
+                        <Keyboard />
+                        Keyboard shortcuts
+                      </button>
+                    </>
+                  ) : dialog === "Shortcuts" ? (
+                    [
+                      "Ctrl + O     Open project",
+                      "Ctrl + N     New file or project",
+                      "Ctrl + S     Save file",
+                      "Ctrl + F     Find in editor",
+                      "Ctrl + Z     Undo",
+                      "Ctrl + ,     Settings",
+                      "Esc          Close dialog",
+                    ].map((s) => <pre key={s}>{s}</pre>)
+                  ) : dialog === "Diff" ? (
+                    <pre>
+                      {patch.split("\n").map((l, i) => (
+                        <div
+                          key={i}
+                          className={
+                            l.startsWith("+")
+                              ? "add"
+                              : l.startsWith("-")
+                                ? "del"
+                                : ""
+                          }
+                        >
+                          {l || " "}
+                        </div>
+                      ))}
+                    </pre>
+                  ) : dialog === "First steps" ? (
+                    <>
+                      <button
+                        className="newFile"
+                        onClick={() => {
+                          show("");
+                          stage("tour");
+                        }}
+                      >
+                        Replay tour
+                      </button>
+                      {steps.map((s, i) => (
+                        <div key={s}>
+                          <h3>
+                            {step > i ? "✓ " : i + 1 + ". "}
+                            {s}
+                          </h3>
+                          <p>{hints[i]}</p>
+                        </div>
+                      ))}
+                      <button
+                        className="primary"
+                        onClick={() => {
+                          show("");
+                          if (!p) void load();
+                          else if (!doc) modal("New file");
+                          else go(0);
+                        }}
+                      >
+                        {!p
+                          ? "Open project"
+                          : doc
+                            ? "Back to editor"
+                            : "New file"}
+                      </button>
+                      <h3>Your workspace</h3>
+                      <p>
+                        Save writes directly to your local folder. A Git commit
+                        records a snapshot separately. Changes, History and
+                        Branches help you review your work before sharing it.
+                      </p>
+                      <h3>Plugins &amp; updates</h3>
+                      <p>
+                        Use the puzzle button to install optional packages from
+                        GitHub. They stay on this device until removed. Use
+                        Update to fetch a new package. The launcher checks
+                        signed app releases separately at startup.
+                      </p>
+                      <h3>License · © Daronely</h3>
+                      <p>
+                        Official GUOI builds of Project Hub are licensed for
+                        personal evaluation. Redistribution, sublicensing and
+                        relicensing of the code or binaries require separate
+                        permission. Third-party components retain their own
+                        licenses.
+                      </p>
+                    </>
+                  ) : (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        create();
                       }}
                     >
-                      {!p
-                        ? "Open project"
-                        : doc
-                          ? "Back to editor"
-                          : "New file"}
-                    </button>
-                  </>
-                ) : (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      create();
-                    }}
-                  >
-                    <label>
-                      {dialog === "Keep a copy" ? "Copy" : dialog.slice(4)} name
-                      <input
-                        autoFocus
-                        placeholder={
-                          dialog === "New file"
-                            ? "hello.md"
-                            : dialog === "New folder"
-                              ? "src"
-                              : "my-project"
-                        }
-                        value={name}
-                        onChange={(e) => input(e.target.value)}
-                      />
-                    </label>
-                    <p>
-                      {dialog === "New project"
-                        ? "Choose a parent folder next. A new Git repository will be created inside it."
-                        : "In " +
-                          join(
-                            p?.path || "",
-                            dialog === "Keep a copy"
-                              ? doc?.path.split("/").slice(0, -1).join("/") ||
-                                  ""
-                              : dir,
-                          )}
-                    </p>
-                    <button
-                      className="primary"
-                      disabled={!name.trim() || !!busy}
-                    >
-                      {dialog === "New project"
-                        ? "Choose location"
-                        : dialog === "Keep a copy"
-                          ? "Save copy"
-                          : "Create"}
-                    </button>
-                  </form>
-                )}
-              </section>
-            </div>
-          )}
-        </>
-      )}
-    </WorkspaceTheme>
+                      <label>
+                        {dialog === "Keep a copy" ? "Copy" : dialog.slice(4)}{" "}
+                        name
+                        <input
+                          autoFocus
+                          placeholder={
+                            dialog === "New file"
+                              ? "hello.md"
+                              : dialog === "New folder"
+                                ? "src"
+                                : "my-project"
+                          }
+                          value={name}
+                          onChange={(e) => input(e.target.value)}
+                        />
+                      </label>
+                      <p>
+                        {dialog === "New project"
+                          ? "Choose a parent folder next. A new Git repository will be created inside it."
+                          : "In " +
+                            join(
+                              p?.path || "",
+                              dialog === "Keep a copy"
+                                ? doc?.path.split("/").slice(0, -1).join("/") ||
+                                    ""
+                                : dir,
+                            )}
+                      </p>
+                      <button
+                        className="primary"
+                        disabled={!name.trim() || !!busy}
+                      >
+                        {dialog === "New project"
+                          ? "Choose location"
+                          : dialog === "Keep a copy"
+                            ? "Save copy"
+                            : "Create"}
+                      </button>
+                    </form>
+                  )}
+                </section>
+              </div>
+            )}
+          </>
+        )}
+        {!boot && setup && (
+          <Welcome
+            mode={setup}
+            initial={character}
+            finish={(a) => {
+              if (a) {
+                localStorage.character = JSON.stringify(a);
+                customize(a);
+              }
+              stage("");
+            }}
+          />
+        )}
+      </WorkspaceTheme>
+    </Face.Provider>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

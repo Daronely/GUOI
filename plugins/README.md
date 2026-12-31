@@ -43,3 +43,11 @@ The host plays the frames in order, advances every 210 ms and mirrors them for t
 You can generate the JSON with code in your own tools. GUOI only reads data. Packages cannot run scripts, access your project or request network permissions. The desktop downloader accepts only the GUOI catalogue and package paths. Installed packages live in local WebView storage. Up to 12 companions can run at once. Remove and reinstall to fetch a newer version.
 
 For the main application's evaluation terms see [LICENSE](../LICENSE). Please discuss distribution terms before submitting artwork for a commercial build.
+
+## Project Hub 0.11.7
+
+Install packages from the GitHub catalogue. No package is included with the executable. The host only accepts validated data. Update reinstalls the latest defaults.
+
+Walkers can add an optional actions object with sit, look, scratch, lick and roll frame arrays. Match the dimensions and palette of the walking animation. See Pets 1.1.0. Omit actions when building a simple walker.
+
+For an editor theme, copy prism/plugin.json and change the ID, metadata and languages. The highlight kind uses six hex colors for keywords, strings, numbers, tags and functions, properties, and types. Bracket pairs cycle through that same palette. Test with Python and HTML before submitting.

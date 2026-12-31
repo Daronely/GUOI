@@ -24,37 +24,57 @@ export async function launch(
     status(phase);
     let total = 0,
       bytes = 0;
-    await update.download(
-      (e) => {
-        if (e.event === "Started") total = e.data.contentLength || 0;
-        if (e.event === "Progress") {
-          bytes += e.data.chunkLength;
-          status(
-            phase,
-            total
-              ? Math.min(100, Math.floor((bytes / total) * 100))
-              : undefined,
-          );
-        }
-      },
-      { timeout: 120000 },
-    );
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await update.download(
+          (e) => {
+            if (e.event === "Started") total = e.data.contentLength || 0;
+            if (e.event === "Progress") {
+              bytes += e.data.chunkLength;
+              status(
+                phase,
+                total
+                  ? Math.min(100, Math.floor((bytes / total) * 100))
+                  : undefined,
+              );
+            }
+          },
+          { timeout: 180000 },
+        );
+        break;
+      } catch (e) {
+        if (
+          attempt ||
+          /signature|minisign|key id|keyid|signed version/i.test(String(e)) ||
+          !/timeout|timed out|request|connect|stream|network|body/i.test(
+            String(e),
+          )
+        )
+          throw e;
+        total = bytes = 0;
+        status("Download interrupted. Retrying once");
+      }
+    }
     phase = "Installing " + update.version;
     status(phase);
     await update.install();
-    phase = "Restarting GUOI";
+    phase = "Restarting Project Hub";
     await restart();
     return "";
   } catch (e) {
     const reason = String(e);
-    if (/signature|minisign|authentication failed/i.test(reason))
+    if (
+      /signature|minisign|key id|keyid|signed version|authentication failed/i.test(
+        reason,
+      )
+    )
       return "The update signature could not be verified. Installation blocked.";
     if (/platform|release json/i.test(reason))
       return "GitHub did not return a usable Windows release.";
     if (/timeout|timed out/i.test(reason))
       return phase + " timed out. Try again when GitHub is reachable.";
     if (phase.startsWith("Restarting"))
-      return "Update installed. Restart GUOI manually.";
+      return "Update installed. Restart Project Hub manually.";
     if (phase.startsWith("Installing"))
       return phase + " failed. Check disk space and permissions.";
     return phase + " failed. Continuing with your installed version.";

@@ -1,0 +1,21 @@
+{
+  "api": 1,
+  "id": "prism",
+  "kind": "highlight",
+  "version": "1.0.0",
+  "name": "Prism",
+  "description": "Nested bracket pairs, keywords, strings and numbers in your favorite colors.",
+  "palette": ["#dd99ff", "#8eeac1", "#ffd18b", "#80caff", "#ff92b7", "#c7bcff"],
+  "languages": [
+    "Python",
+    "HTML",
+    "CSS",
+    "TypeScript",
+    "TSX",
+    "JavaScript",
+    "JSX",
+    "JSON",
+    "Rust",
+    "Markdown"
+  ]
+}

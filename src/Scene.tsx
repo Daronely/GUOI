@@ -1,5 +1,5 @@
 import { useEffect, useRef, useContext, createContext } from "react";
-import logo from "../assets/brand/dark.svg";
+import { Face } from "./Welcome";
 export const Daylight = createContext(false);
 // A fixed pixel grid keeps edges aligned at any desktop scale.
 export function Scene() {
@@ -156,7 +156,7 @@ export function Scene() {
   return (
     <div className="scene" aria-hidden>
       <canvas ref={ref} width={480} height={152} />
-      <img src={logo} />
+      <img src={useContext(Face)} />
     </div>
   );
 }
@@ -175,7 +175,7 @@ const petals = [
 export function Garden() {
   const [count, set] = useState(Number(localStorage.flowers || 0));
   function grow() {
-    const next = count >= 24 ? 1 : count + 1;
+    const next = count + 1;
     localStorage.flowers = String(next);
     set(next);
   }
@@ -183,30 +183,56 @@ export function Garden() {
     <button
       className="garden"
       onClick={grow}
-      data-tip={count >= 24 ? "Start a fresh garden" : "Plant a flower"}
-      aria-label={count >= 24 ? "Start a fresh garden" : "Plant a flower"}
+      data-tip={"Plant a flower"}
+      aria-label={"Plant a flower"}
     >
-      {Array.from({ length: count }, (_, i) => (
-        <svg
-          key={i}
-          style={{
-            left: 4 + ((i * 37) % 91) + "%",
-            bottom: 12 + ((i * 11) % 21) + "%",
-            color: petals[i % 8],
-            width: 12 + (i % 3) * 3 + "px",
-          }}
-          viewBox="0 0 9 12"
-          shapeRendering="crispEdges"
-        >
-          <path
-            fill="#71c99e"
-            d="M4 5h1v7H4zM1 7h2v1h1v2H2V9H1zm7 1H6v1H5v2h2v-1h1z"
-          />
-          <path fill="currentColor" d="M3 0h3v2h2v3H6v2H3V5H1V2h2z" />
-          <path fill="#fff5c3" d="M4 2h1v3H4zM3 3h3v1H3z" />
-        </svg>
-      ))}
-      <span>{count >= 24 ? "New garden" : "+ Plant a flower"}</span>
+      {Array.from({ length: Math.min(count, 10) }, (_, i) => {
+        const level = Math.floor((count - i - 1) / 10),
+          stage = Math.min(3, level);
+        return (
+          <svg
+            key={i + "-" + level}
+            style={{
+              left: 5 + ((i * 3) % 10) * 9.4 + "%",
+              bottom: 9 + (i % 2) * 17 + ((i * 7) % 9) + "%",
+              color: petals[(i + Math.max(0, level - 3)) % 8],
+              width: [3, 5, 8, 9 + (i % 3)][stage] + "%",
+            }}
+            viewBox="0 0 9 12"
+            shapeRendering="crispEdges"
+          >
+            <path
+              fill="#71c99e"
+              d="M4 5h1v7H4zM1 7h2v1h1v2H2V9H1zm7 1H6v1H5v2h2v-1h1z"
+            />
+            {stage >= 2 && (
+              <path
+                fill={
+                  stage === 3
+                    ? ["#428a79", "#468987", "#38856b"][i % 3]
+                    : "#5fc697"
+                }
+                d={
+                  stage === 3
+                    ? "M4 0h1v2h1v2h1v2h1v2h1v2H0V8h1V6h1V4h1V2h1z"
+                    : "M1 7h1V5h5v2h1v4H1z"
+                }
+              />
+            )}
+            {stage >= 2 && (
+              <path fill="currentColor" d="M2 8h1v1H2zm4-1h1v1H6zM4 5h1v1H4z" />
+            )}
+            {stage === 1 && (
+              <>
+                {" "}
+                <path fill="currentColor" d="M3 0h3v2h2v3H6v2H3V5H1V2h2z" />
+                <path fill="#fff5c3" d="M4 2h1v3H4zM3 3h3v1H3z" />
+              </>
+            )}
+          </svg>
+        );
+      })}
+      <span>{count ? "+ Tend garden" : "+ Plant a flower"}</span>
     </button>
   );
 }

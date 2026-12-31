@@ -38,3 +38,15 @@ test("Invalid names and packages stay out of the renderer", () => {
   }
   assert.deepEqual(parsePlugin({ ...pet, script: "ignored" }, "pets"), pet);
 });
+test("Reject untrusted animation frames and invalid theme data", () => {
+  const prism = read("prism/plugin.json");
+  assert.throws(() =>
+    parsePlugin({ ...pet, actions: { roll: [["X"]] } }, "pets"),
+  );
+  assert.throws(() =>
+    parsePlugin({ ...prism, languages: ["<script>"] }, "prism"),
+  );
+  assert.throws(() =>
+    parsePlugin({ ...prism, palette: Array(6).fill("url(bad)") }, "prism"),
+  );
+});

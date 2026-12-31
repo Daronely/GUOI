@@ -5,6 +5,7 @@ Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public class Pointer {
+ [DllImport("user32.dll")] public static extern IntPtr SendMessageW(IntPtr hwnd,uint msg,UIntPtr slot,IntPtr data);
  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
  [DllImport("user32.dll")] public static extern void mouse_event(uint flags,uint x,uint y,uint data,UIntPtr info);
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hwnd);
@@ -58,6 +59,22 @@ $pattern.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Nor
 Start-Sleep -Seconds 1
 Write-Host 'PASS minimize and restore'
 Hit 'Maximize or restore'
+Capture 'tour'
+Hit 'Next'
+Hit 'Next'
+Hit 'Next'
+Hit 'Create character'
+$before=[Pointer]::SendMessageW($app.MainWindowHandle,127,[UIntPtr]::Zero,[IntPtr]::Zero)
+Hit 'Pip'
+Hit 'Hat Crown'
+Hit 'Eyes Happy'
+Capture 'designer'
+Hit 'Save character'
+Start-Sleep -Seconds 1
+$small=[Pointer]::SendMessageW($app.MainWindowHandle,127,[UIntPtr]::Zero,[IntPtr]::Zero)
+$big=[Pointer]::SendMessageW($app.MainWindowHandle,127,[UIntPtr]1,[IntPtr]::Zero)
+if ($small -eq [IntPtr]::Zero -or $small -eq $before -or $small -ne $big) {throw "Window icons mismatch ($before,$small,$big)"}
+Write-Host 'PASS tour, companion and both Windows icon sizes'
 Capture 'hub'
 Hit 'Shortcuts'
 Capture 'shortcuts'
@@ -66,19 +83,19 @@ Hit 'Plugins'
 Hit 'Find plugins'
 $null=Locate 'Catalogue refreshed.'
 Capture 'plugins'
-Hit 'Remove'
-Hit 'Restore bundled copy offline'
-$null=Locate 'Remove'
-Hit 'Remove'
-Hit 'Install plugin'
-Start-Sleep -Seconds 3
-$null=Locate 'Remove'
+Hit 'Install Pets'
+Hit 'Remove Pets'
+Hit 'Install Pets'
+$null=Locate 'Remove Pets'
+Hit 'Install Prism'
+$null=Locate 'Remove Prism'
+Capture 'installedPlugins'
 Hit 'Close dialog'
 Write-Host 'PASS GitHub plugin reinstall'
 Hit 'Settings (Ctrl + ,)'
 Capture 'settings'
 Hit 'Check for updates'
-$null=Locate 'GUOI is up to date'
+$null=Locate 'Project Hub is up to date'
 Write-Host 'PASS signed release check'
 Hit 'Settings (Ctrl + ,)'
 Hit 'Reduce motion'

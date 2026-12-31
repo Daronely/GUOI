@@ -86,3 +86,30 @@ test("Signature failures block installation and release the download", async () 
   assert.match(message, /signature/);
   assert.ok(closed);
 });
+test("A broken transfer retries with a fresh progress counter", async () => {
+  let tries = 0,
+    installed = 0;
+  const pct = [];
+  assert.equal(
+    await launch(
+      async () => ({
+        version: "0.11.7",
+        download: async (send) => {
+          send({ event: "Started", data: { contentLength: 8 } });
+          send({ event: "Progress", data: { chunkLength: 4 } });
+          if (++tries === 1) throw Error("network timeout");
+        },
+        install: async () => {
+          installed++;
+        },
+      }),
+      (_, v) => {
+        if (v !== undefined) pct.push(v);
+      },
+      async () => {},
+    ),
+    "",
+  );
+  assert.deepEqual(pct, [50, 50]);
+  assert.equal(installed, 1);
+});

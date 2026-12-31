@@ -31,8 +31,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: GUOI ${{ github.ref_name }}
-          releaseBody: Windows x64 preview. Requires Git for Windows. See CHANGELOG.md for details.
+          releaseName: Project Hub · GUOI ${{ github.ref_name }}
+          releaseBody: Windows x64 · Project Hub with companion studio, growing garden and optional Pets and Prism downloads. Signed automatic updates from 0.3.1. Install manually once for 0.2.1 or earlier. Requires Git for Windows.
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true

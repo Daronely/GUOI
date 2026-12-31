@@ -15,7 +15,7 @@ function frames(x: number) {
     { transform: "none", offset: 0 },
     { transform: "scale(1.012,.973)", offset: 0.16 },
     {
-      transform: `translate(${x * 0.46}px,25vh) skewX(${-x / 80}deg) scale(.48,.66)`,
+      transform: `translate(${x * 0.46}px,25vh) skewX(${-x / 80 - 6}deg) rotate(3deg) scale(.48,.66)`,
       offset: 0.64,
     },
     {
@@ -26,6 +26,17 @@ function frames(x: number) {
   ];
 }
 let target = 0;
+export async function depart() {
+  if (still()) return;
+  await document
+    .querySelector(".app")
+    ?.animate(frames(target), {
+      duration: 380,
+      easing: "cubic-bezier(.5,0,.7,1)",
+      fill: "forwards",
+    })
+    .finished.catch(() => {});
+}
 export async function minimize(win: AppWindow) {
   if (minimized) return;
   minimized = true;
@@ -73,6 +84,12 @@ export async function minimize(win: AppWindow) {
 export function useRestore(win: AppWindow | null) {
   useEffect(() => {
     if (!win) return;
+    if (!still())
+      document.querySelector(".app")?.animate(frames(0), {
+        direction: "reverse",
+        duration: 450,
+        easing: "cubic-bezier(.5,0,.7,1)",
+      });
     const restore = async () => {
       if (!minimized) return;
       if ((await win.isMinimized()) || !minimized) return;

@@ -27,3 +27,16 @@ jobs:
       - run: npm run build
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
       - run: cargo build --locked --manifest-path src-tauri/Cargo.toml --release --features tauri/custom-protocol
+      - name: Exercise candidate with Windows pointer input
+        shell: pwsh
+        run: |
+          $env:GUOI_CAPTURE_DIR=(New-Item -ItemType Directory -Path screenshots).FullName
+          New-Item -ItemType Directory -Path "$env:LOCALAPPDATA\GUOI" -Force | Out-Null
+          Copy-Item src-tauri/target/release/guoi.exe "$env:LOCALAPPDATA\GUOI\guoi.exe"
+          ./tests/windows-mouse.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-windows
+          path: screenshots/*.png
+          retention-days: 7

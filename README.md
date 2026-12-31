@@ -1,4 +1,4 @@
-# GUOI
+# Project Hub · GUOI
 
 Open a local project, write code and inspect Git changes in one Windows workspace.
 
@@ -14,7 +14,7 @@ Download the x64 setup executable from [Releases](https://github.com/Daronely/GU
 2. Press **Ctrl+N** inside the project. Name your file `hello.md` and select **Create**.
 3. Type a line and press **Ctrl+S**. Open **Changes** to see what Git sees. A new untracked file has the status `??`.
 
-![Code editor with a TypeScript example](assets/screenshots/editor.png)
+![Code editor with a Python example](assets/screenshots/editor.png)
 
 ## Quiet mode
 
@@ -24,13 +24,15 @@ Open a file, then click **Quiet mode** beside Save. Tool panels fold away and te
 
 ## Build a plugin with us
 
-Meet Miso, the ginger cat who walks along the bottom of GUOI. Open **Plugins** in the title bar to remove Miso or restore the bundled copy offline. Choose **Find plugins** to browse GitHub and **Install plugin** to keep a companion on this device.
+Open **Plugins** with the puzzle button to download Pets and Prism from GitHub. Clean installs start empty. Miso walks, rests, scratches, grooms and rolls over. Prism adds configurable syntax and nested bracket colors. Adjust each package in its settings. Update reinstalls the package defaults. Remove deletes the local copy. Previously saved packages remain available offline.
+
+The first visit includes a short illustrated tour and character studio. Select the book to replay the tour or use Settings to customize your companion and window title. Windows shows the companion on the running window. The installer and pinned shortcut retain the GUOI identity for upgrades.
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
 ![Companion manager](assets/screenshots/plugins.png)
 
-## Version 0.3.1
+## Version 0.11.7
 
 - A new pixel mascot, a history timeline, themed tooltips and a softer window transition. Reduce motion keeps companions still.
 - Retry failed startup checks or use **Settings → Check for updates** after saving your work.
