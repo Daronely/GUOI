@@ -1,0 +1,24 @@
+name: Boot FreeDOS and restore a disk snapshot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src-tauri/src/vm.py', 'tests/machine.py', '.github/workflows/machine.yml']
+permissions:
+  contents: read
+jobs:
+  guest:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: choco install qemu -y --no-progress
+      - run: python -m pip install Pillow
+      - run: python tests/machine.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guest
+          path: guest.png
