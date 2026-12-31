@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.34.24 — At home on Windows
+
+Eleven capabilities from 0.23.16 in order
+1. Customize hair, headwear and outfit colors independently against a night sky.
+2. Follow model setup stages, transferred bytes, available totals and download speed.
+3. Switch between AI and Models in Labs.
+4. Tap Miso for a heart.
+5. Watch Miso follow the pointer with its eyes.
+6. Hold the garden control through the countdown to clear the plot.
+7. Save edits and run a supported file with one explicit click.
+8. Meet the project and creator in Settings, alongside switch controls.
+9. Pin GUOI above other windows with the blue pin.
+10. Start GUOI at Windows sign-in for the current account.
+11. Open projects, Labs, Settings and updates from the tray, with optional close to tray.
+
+Eight fixes in order
+- Back up the character in app configuration and restore window, taskbar and tray icons on launch.
+- Retry interrupted transfers and safely resume partial model downloads where supported.
+- Keep the companion name beside Chat with.
+- Align recent branch and date labels.
+- Fit GUOI home without a redundant scrollbar.
+- Layer Pets above the workspace without reserving space under the sidebar.
+- Turn Miso around at the window edge.
+- Dismiss stale tooltips on minimize and focus changes.
+
 ## 0.23.16 — GUOI
 
 Twelve capabilities from 0.11.7 in order

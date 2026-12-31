@@ -1,3 +1,9 @@
+# GUOI 0.34.24 · Interaction review
+
+The previous draft workflow required Save before Run. Model installation gave no useful indication of transfer speed. The pet occupied a strip below the workspace. The new controls let the user follow a download, run a draft explicitly and interact with Miso without losing space.
+
+In Chromium with simulated Tauri commands, a disposable Garden workspace exercised the save-before-run sequence, character color persistence, AI and Models tabs, both plugin settings, pet interaction and hold-to-clear. GUOI home measured 731 px of content in 731 px at 1300×820 and 451 in 451 at 840×540. Native Windows and downloaded-model checks have separate Actions logs. The browser test cannot verify the Windows shell or Python execution.
+
 # GUOI 0.23.16 · Before and after
 
 ## Before

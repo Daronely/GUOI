@@ -117,7 +117,7 @@ Hit 'Start with Windows'
 $reg='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 if (!(Get-ItemPropertyValue $reg GUOI)) {throw 'Startup not registered'}
 Hit 'Start with Windows'
-if (Get-ItemPropertyValue $reg GUOI -ErrorAction SilentlyContinue) {throw 'Startup still registered'}
+if ((Get-Item $reg).GetValueNames() -contains 'GUOI') {throw 'Startup still registered'}
 Write-Host 'PASS startup registration and removal'
 Hit 'Check for updates'
 $null=Locate 'GUOI is up to date'
@@ -152,6 +152,19 @@ Hit 'notes'
 Hit 'Parent folder'
 if (!(Test-Path "$env:RUNNER_TEMP/Meadow/notes" -PathType Container)) { throw 'Missing folder' }
 Write-Host 'PASS folder navigation'
+Hit 'New file (Ctrl + N)'
+[System.Windows.Forms.SendKeys]::SendWait('test.py')
+Hit 'Create'
+Start-Sleep -Seconds 1
+[System.Windows.Forms.SendKeys]::SendWait('import this')
+Hit 'Run file'
+$null=Locate 'Close output'
+if ((Get-Content "$env:RUNNER_TEMP\Meadow\test.py") -ne 'import this') { throw 'Run did not save' }
+Start-Sleep -Seconds 2
+Capture 'run'
+Hit 'Close output'
+Hit 'Close file'
+Write-Host 'PASS save before Run'
 Hit 'New file (Ctrl + N)'
 [System.Windows.Forms.SendKeys]::SendWait('hello.md')
 Hit 'Create'
@@ -211,8 +224,8 @@ if ($env:GUOI_AI -eq 'yes') {
  Capture 'gooya'
  Write-Host 'PASS downloaded Gooya and synthesized Persian audio in GUOI'
  Hit 'Install Qwen 2.5 · Chat'
- $null=Locate 'Chat' 800
- Hit 'Chat'
+ $null=Locate 'Chat with Qwen' 800
+ Hit 'Chat with Qwen'
  Hit 'Message'
  [System.Windows.Forms.SendKeys]::SendWait('Where can I open a project?')
  Hit 'Send'

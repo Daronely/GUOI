@@ -24,7 +24,7 @@ The [PersianML community](https://t.me/PersianML) links to [PersianML models](ht
 
 **Chat** supports Groq, OpenAI, Gemini, OpenRouter and custom OpenAI-compatible chat completions endpoints. Use HTTPS or localhost. Enter a model ID available to your account. Keys and chat history are kept in memory. Online providers receive the system prompt, character name, project-open flag and recent messages, including any code you paste. The assistant does not upload project files automatically. It can propose up to eight folders or new files. Review each path and all content before you approve creation. A later error does not roll back earlier items. The assistant cannot run commands or overwrite files.
 
-**Run** executes the saved file on your computer with your permissions. Only run code you trust. Install Python 3.12 for the launcher, GCC/G++ for C/C++, a JDK with source-file support for Java, or .NET 10 for C# file-based apps. The output pane shows up to 64 KiB with a 30-second limit per command. There is no interactive stdin. Install Prism for parser-based syntax diagnostics, local symbol and keyword suggestions, colors and bracket pairs. Compiler and runtime errors appear in Output.
+**Run** saves pending edits first and stops if saving fails or conflicts. It executes the file without a second prompt on your computer with your permissions. Only run code you trust. Install Python 3.12 for the launcher, GCC/G++ for C/C++, a JDK with source-file support for Java, or .NET 10 for C# file-based apps. The output pane shows up to 64 KiB with a 30-second limit per command. There is no interactive stdin. Install Prism for parser-based syntax diagnostics, local symbol and keyword suggestions, colors and bracket pairs. Compiler and runtime errors appear in Output.
 
 ## Start here
 
@@ -54,7 +54,15 @@ We’d love to see what you make. The [plugin guide](plugins/README.md) includes
 
 ![Companion manager](assets/screenshots/plugins.png)
 
-## Version 0.23.16
+## Version 0.34.24
+
+See [version history](history.json) and the [changelog](CHANGELOG.md).
+
+- Pin GUOI with the blue title bar control. In Settings, enable **Start with Windows** or **Close to system tray**. Right-click the tray portrait to open a project, visit Labs, change settings, check updates or quit.
+- Customize hair, hat and outfit colors. GUOI backs up your character in its app configuration folder and applies the portrait to the running window, taskbar and tray. The installer and executable retain the GUOI logo.
+- Choose **Labs → Models** for downloads. Progress refers to the current file. Setup and verification have their own stages. Retry interrupted transfers to reuse partial data when supported. Use **AI** for Persian speech.
+- Tap Miso to send a heart. Tap the garden control to plant, or hold until the ring fills to clear the garden.
+
 
 - A new pixel mascot, a history timeline, themed tooltips and a softer window transition. Reduce motion keeps companions still.
 - Retry failed startup checks or use **Settings → Check for updates** after saving your work.

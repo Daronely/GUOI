@@ -282,7 +282,7 @@ export function Labs({
                 <i />
                 {ready[id] ? (
                   id === "chat" ? (
-                    <button onClick={chat}>Chat</button>
+                    <button aria-label="Chat with Qwen" onClick={chat}>Chat</button>
                   ) : (
                     <button onClick={() => select(id)}>
                       <Check /> Use

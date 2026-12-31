@@ -13,7 +13,7 @@ GUOI has three independent counters written as `major.feature.fix`. Increment on
 - Count each distinct feature and bug fix once. Multiple commits for the same fix count once. For a batch, list the changes in order, for example `npm run bump -- feature fix fix` takes 1.3.1 to 1.4.3.
 - Keep the application version unchanged for documentation, tests and release tooling alone. Plugin packages have their own versions.
 - Run the command from the repository root. It updates package.json, package-lock.json, src-tauri/Cargo.toml, src-tauri/Cargo.lock, src-tauri/tauri.conf.json and the visible footer together. Avoid automatic version commands that reset the lower counters.
-- Record the changes under the resulting version in CHANGELOG.md. Check README.md and release notes for outdated instructions. Use the same number for the Git tag, installer, signed version and latest.json. Never move an existing public tag.
+- Record the changes under the resulting version in CHANGELOG.md and history.json. Keep the goals and test notes current. Check README.md and release notes for outdated instructions. Use the same number for the Git tag, installer, signed version and latest.json. Never move an existing public tag.
 
 ## Release checks
 
