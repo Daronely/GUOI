@@ -32,3 +32,25 @@ header .pinned:before{content:"";position:absolute;width:4px;height:4px;border-r
 .tools input{width:auto;min-width:0;max-width:100%}
 .machines label input{display:block;width:100%;margin-top:6px}
 .machines small{color:var(--muted)}
+.app .editor>.bar,.tabrow{flex:none;min-height:42px;overflow:visible}
+.tabrow{display:flex;gap:3px;padding:4px;overflow:auto;background:var(--top)}
+.tabrow button{padding:3px 12px;white-space:nowrap;max-width:210px;overflow:hidden}
+.tabrow button[aria-pressed=true]{background:var(--panel);color:var(--violet)}
+.panes,.pair,.comparison>div{display:flex;min-height:0;min-width:0}
+.panes,.panes>*,.pair>*,.comparison pre{flex:1;min-width:0;overflow:hidden}
+.panes>*+*{border:0;border-left:2px solid var(--line)}
+.panes iframe{background:white;border:0}
+.palette{border:none;min-width:0;padding:0}
+.palette input{margin-bottom:10px}
+.palette .tools input{margin:0}
+.palette pre,.comparison pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;user-select:text}
+.palette .pair textarea{font:13px/1.6 var(--mono);height:42vh;padding:1em;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.comparison pre{margin:0;padding:0 8px}
+.comparison{max-height:42vh;overflow:auto}
+.sessionTime{position:absolute;bottom:30px;right:28px;z-index:4;background:var(--top);border:1px solid var(--line);padding:8px;pointer-events:auto}
+.tint{position:absolute;inset:0;pointer-events:none;background:#f6ae63;z-index:2}
+.sky.noon svg{filter:brightness(1.24) hue-rotate(-17deg)}
+.sky.sunrise svg{filter:sepia(.27) brightness(1.2)}
+.sky.Mist:after{background:linear-gradient(90deg,#171936,#e5ceff44)}
+.sky.Rain:before{content:"";position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(108deg,transparent 0 37px,#dde2ff19 38px,transparent 39px);animation:rain 1.8s linear infinite}
+@keyframes rain{to{background-position:-82px 0}}

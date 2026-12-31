@@ -72,7 +72,7 @@ type Project = {
 };
 type Recent = { path: string; branch: string; time: number };
 type Entry = [string, boolean];
-type Doc = { path: string; raw: string; draft: string; revision?: number };
+import {useDesk,changed,rememberFile,Palette,Patch,Preview} from "./Desk";import {World} from "./World";import {Command,Flower2} from "lucide-react";
 import {version as appVersion} from "../package.json";
 const native = isTauri();
 const win = native ? getCurrentWindow() : null;
@@ -190,12 +190,15 @@ function App() {
     [dir, cd] = useState(""),
     [items, list] = useState<Entry[] | null>(null),
     [query, filter] = useState(""),
-    [doc, edit] = useState<Doc>(),
+
     [patch, setPatch] = useState(""),
     [step, level] = useState(Number(localStorage.step || 0)),
     [limit, more] = useState(120);
   const [quiet, calm] = useState(false);
   const [outside, external] = useState(false);
+  const desk=useDesk(p?.path||"",warn),{doc,edit,tabs,put}=desk
+  const anyDirty=tabs.some(changed)
+  function activity(label:string){window.dispatchEvent(new CustomEvent("activity",{detail:label}))}
   const dirty = doc !== undefined && doc.draft !== normal(doc.raw);
   const focusMode = quiet && !!doc && page === 0;
   useEffect(() => {
@@ -204,11 +207,10 @@ function App() {
     external(false);
   }, [doc?.path, p?.path]);
   const allowed = async () =>
-    !dirty ||
-    (await window.confirm("Discard unsaved changes to " + doc?.path + "?"));
+    !anyDirty || window.confirm("Leave the project with unsaved tabs? Drafts stay on this device.");
   const lock = useRef(false),
     pending = useRef(false);
-  pending.current = dirty;
+  pending.current = anyDirty;
   const label =
     (title.trim() || "GUOI") +
     (hub ? "  /  Project Hub" : route === "labs" ? "  /  Labs" : route==="vm"?"  /  VM":"") +
@@ -386,8 +388,8 @@ function App() {
         });
       }
       move("hub");
+      await desk.restore(project.path);
       setProject(project);
-      edit(undefined);
       go(0);
       show("");
       cd("");
@@ -488,7 +490,8 @@ function App() {
       go(0);
       return;
     }
-    if (!(await allowed())) return;
+    const previous=tabs.find(x=>x.path===path)
+    if(previous){edit(previous);go(0);return}
     void run("Opening file", async () => {
       const raw = await disk<string>("read", path);
       edit({ path, raw, draft: normal(raw) });
@@ -505,7 +508,7 @@ function App() {
           ? doc.draft.replaceAll("\n", "\r\n")
           : doc.draft;
         await disk("copy", path, raw);
-        edit({ path, raw, draft: doc.draft });
+        put(old=>[{path,raw,draft:doc.draft},...old.slice(1)]);
         external(false);
         show("");
         await browse(parent);
@@ -519,7 +522,7 @@ function App() {
       return;
     }
     const file = dialog === "New file";
-    if (file && !(await allowed())) return;
+
     void run("Creating " + (file ? "file" : "folder"), async () => {
       if (!name.trim() || /[\\/]/.test(name))
         throw "Enter a single file or folder name.";
@@ -546,6 +549,8 @@ function App() {
           : doc.draft;
         try {
           await disk("save", doc.path, raw, doc.raw);
+          if(p)await rememberFile(p.path,doc.path,doc.raw).catch(()=>warn("Saved without a history entry."))
+          activity("Saved")
         } catch (e) {
           if (String(e).includes("changed on disk")) {
             external(true);
@@ -568,10 +573,16 @@ function App() {
         setBusy("Running");
         print("");
         const data = await invoke<string>("run_file", { relative: doc.path });
-        print(data || "Finished without output.");
+        activity(/Exit code|Stopped after/.test(data)?"Error":"Success");print(data || "Finished without output.");
       }
     });
   }
+  useEffect(()=>{
+    if(!desk.auto||!doc||!dirty||outside||dialog||busy||!hub||page!==0)return
+    const id=setTimeout(()=>save(),1500)
+    return ()=>clearTimeout(id)
+  },[doc,dirty,outside,desk.auto,dialog,busy,hub,page])
+  useEffect(()=>{if(doc&&p&&!lock.current)void checkText().catch(e=>warn(String(e)))},[doc?.path,p?.path])
   async function home() {
     if (await allowed()) {
       setProject(undefined);
@@ -603,6 +614,7 @@ function App() {
       }
       if (dialog || !(e.ctrlKey || e.metaKey) || (!hub && e.key !== ","))
         return;
+      if(e.shiftKey&&e.key.toLowerCase()==="p"){e.preventDefault();modal("Commands");return}
       switch (e.key.toLowerCase()) {
         case "o":
           e.preventDefault();
@@ -827,6 +839,8 @@ function App() {
                 >
                   <Grid2x2 />
                 </button>
+                {hub&&p&&<button data-tip="Memory Lane" aria-label="Memory Lane" onClick={()=>modal("Memory Lane")}><Flower2/></button>}
+                {hub&&<button aria-label="Commands" data-tip="Commands (Ctrl + Shift + P)" onClick={()=>modal("Commands")}><Command/></button>}
                 {hub&&<button aria-label="Labs" data-tip="Labs" onClick={()=>visit("labs")}><FlaskConical/></button>}
                 {hub ? (
                   <>
@@ -1155,6 +1169,7 @@ function App() {
                     <section className="editor">
                       {doc ? (
                         <>
+                          {tabs.length>1&&!focusMode&&<div className="tabrow">{tabs.map(x=><button key={x.path} title={x.path} aria-pressed={x===doc} onClick={()=>edit(x)}>{base(x.path)}{changed(x)?" •":""}</button>)}</div>}
                           <div className="bar">
                             <FileCode2 />
                             <code>{doc.path}</code>
@@ -1204,7 +1219,7 @@ function App() {
                               data-tip="Close file"
                               aria-label="Close file"
                               onClick={async () => {
-                                if (await allowed()) edit(undefined);
+                                if(!dirty||confirm("Discard unsaved edits to "+doc.path+"?"))put(tabs.slice(1));
                               }}
                             >
                               <X />
@@ -1214,7 +1229,7 @@ function App() {
                             <div className="conflict" role="alert">
                               This file changed outside Project Hub. Your edits
                               are still here.
-                              <button onClick={() => modal("Keep a copy")}>
+                              <button onClick={()=>modal("Merge edits")}>Merge</button><button onClick={() => modal("Keep a copy")}>
                                 Keep a copy
                               </button>
                               <button
@@ -1239,7 +1254,7 @@ function App() {
                               </button>
                             </div>
                           )}
-                          <Suspense fallback={<p>Loading editor…</p>}>
+                          <div className="panes"><Suspense fallback={<p>Loading editor…</p>}>
                             <Editor
                               plugins={activePlugins}
                               quiet={focusMode}
@@ -1252,7 +1267,8 @@ function App() {
                                 edit((prev) => prev && { ...prev, draft })
                               }
                             />
-                          </Suspense>
+                          {desk.split&&tabs[1]&&<Editor path={tabs[1].path} key={"side:"+tabs[1].path} plugins={activePlugins} quiet={focusMode} value={tabs[1].draft} light={light} locked={!!busy} change={draft=>put(old=>old.map((x,i)=>i===1?{...x,draft}:x))}/>}
+                          {desk.preview&&<Preview file={doc}/>}</Suspense></div>
                           {output && (
                             <div className="output">
                               <button
@@ -1307,7 +1323,7 @@ function App() {
                   {page > 0 && (
                     <article key={page}>
                       <h2>
-                        {pages[page]}
+                        {pages[page]}{p.repo&&<button className="newFile" onClick={()=>modal("Git")}>Git tools</button>}
                         <i />
                         {search}
                         <button
@@ -1469,14 +1485,15 @@ function App() {
                 {busy}…
               </div>
             )}
-            {dialog && (
+            {p&&<World root={p.path} open={dialog==="Memory Lane"} show={()=>modal(dialog?"":"Memory Lane")}/>}
+            {dialog&&dialog!=="Memory Lane" && (
               <div className="shade">
                 <section
                   role="dialog"
                   aria-modal="true"
                   aria-label={dialog}
                   className={
-                    dialog === "Diff"
+                    ["Commands","Git","Merge edits","Diff"].includes(dialog)
                       ? "wide"
                       : ["My character", "Plugins", "First steps"].includes(
                             dialog,
@@ -1497,7 +1514,7 @@ function App() {
                     </button>
                   </h2>
                   {alert}
-                  {dialog === "My character" ? (
+                  {["Commands","Git","Merge edits"].includes(dialog)?<Palette initial={dialog} root={p?.path||""} desk={desk} close={show} refresh={refresh} load={load} openFile={openFile} dirty={anyDirty} changes={p?.changes||[]} python={activePlugins.some(x=>x.id==="python"&&x.kind==="runner")} event={activity}/>:dialog === "My character" ? (
                     <Chat
                       state={chat}
                       name={character.name}
@@ -1650,28 +1667,13 @@ function App() {
                       "Ctrl + O     Open project",
                       "Ctrl + N     New file or project",
                       "Ctrl + S     Save file",
-                      "Ctrl + F     Find in editor",
+                      "Ctrl + F     Find in editor","Ctrl + Shift + P     Commands in Project Hub",
                       "Ctrl + Z     Undo",
                       "Ctrl + ,     Settings",
                       "Esc          Close dialog",
                     ].map((s) => <pre key={s}>{s}</pre>)
                   ) : dialog === "Diff" ? (
-                    <pre>
-                      {patch.split("\n").map((l, i) => (
-                        <div
-                          key={i}
-                          className={
-                            l.startsWith("+")
-                              ? "add"
-                              : l.startsWith("-")
-                                ? "del"
-                                : ""
-                          }
-                        >
-                          {l || " "}
-                        </div>
-                      ))}
-                    </pre>
+                    <Patch text={patch}/>
                   ) : dialog === "First steps" ? (
                     <div className="book">
                       <div className="bookHero">

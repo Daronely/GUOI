@@ -174,6 +174,7 @@ const petals = [
 ];
 export function Garden({plot="flowers"}:{plot?:string}) {
   const [count, set] = useState(Number(localStorage[plot] || 0));
+  useEffect(()=>{const sync=()=>set(Number(localStorage[plot]||0));window.addEventListener("grow",sync);return ()=>window.removeEventListener("grow",sync)},[plot])
   const hold = useRef(0),
     start = useRef(0),
     consumed = useRef(false);

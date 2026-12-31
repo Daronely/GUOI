@@ -79,6 +79,7 @@ export const Sprite = memo(function Sprite({ pet }: { pet: Walker }) {
 function Wander({ pet, i, still }: { pet: Walker; i: number; still: boolean }) {
   const [action, play] = useState("");
   const [love, petting] = useState(0);
+  useEffect(()=>{const on=(e:Event)=>{const s=(e as CustomEvent).detail;if(["Commit","Success","Focus complete"].includes(s))petting(n=>n+1);if(s==="Error")play("look")};window.addEventListener("activity",on);return()=>window.removeEventListener("activity",on)},[])
   const body = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (love) {

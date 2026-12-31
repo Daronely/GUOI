@@ -247,7 +247,10 @@ async fn prepare(app: &tauri::AppHandle) -> Result<(), String> {
     if !exe.exists() {
         let _=app.emit("engine-progress",json!({"stage":"Preparing private Python 3.12","file":"22 MB","done":0,"total":0,"speed":0}));
         let data=reqwest::Client::new().get("https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz").timeout(Duration::from_secs(180)).send().await.and_then(|r|r.error_for_status()).map_err(|e|format!("Python download failed: {e}"))?.bytes().await.map_err(|e|e.to_string())?;
-        if format!("{:x}", Sha256::digest(&data))
+        if Sha256::digest(&data)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
             != "51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da"
         {
             return Err("Python archive verification failed".into());
