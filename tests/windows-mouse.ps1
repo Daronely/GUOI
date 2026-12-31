@@ -5,6 +5,8 @@ Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public class Pointer {
+ [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
+ [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr hwnd,int cmd);
  [DllImport("user32.dll")] public static extern IntPtr SendMessageW(IntPtr hwnd,uint msg,UIntPtr slot,IntPtr data);
  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
  [DllImport("user32.dll")] public static extern void mouse_event(uint flags,uint x,uint y,uint data,UIntPtr info);
@@ -234,6 +236,23 @@ if ($env:GUOI_AI -eq 'yes') {
  Write-Host 'PASS local companion response'
  Hit 'Close dialog'
 }
+$portrait = Join-Path $env:APPDATA 'com.daronely.guoi\character.json'
+if (!(Test-Path $portrait) -or !(Get-Content $portrait -Raw | ConvertFrom-Json).name) {throw 'Missing character backup'}
+Write-Host 'PASS character backup'
+Hit 'Settings (Ctrl + ,)'
+Hit 'Close to system tray'
+Hit 'Close dialog'
+$hwnd = $app.MainWindowHandle
+Hit 'Close'
+Start-Sleep -Seconds 1
+if ($app.HasExited -or [Pointer]::IsWindowVisible($hwnd)) {throw 'Close to tray failed'}
+[Pointer]::ShowWindowAsync($hwnd,5)
+Start-Sleep -Seconds 1
+[Pointer]::SetForegroundWindow($hwnd)
+Hit 'Settings (Ctrl + ,)'
+Hit 'Close to system tray'
+Hit 'Close dialog'
+Write-Host 'PASS close to tray and Windows show'
 Hit 'Close'
 if (!$app.WaitForExit(5500)) {throw 'Close failed'}
 Write-Host 'PASS exit'

@@ -22,3 +22,7 @@ The extra home screen costs one click for a returning developer. In exchange, ch
 - Windows Actions used real desktop cursor movement and a real executable. See the [candidate run](https://github.com/Daronely/GUOI/actions/runs/52943906159) and [model download and inference checks](https://github.com/Daronely/GUOI/actions/runs/52942820584).
 - The test found incorrect C# errors after valid types. The replacement parser and a regression test now distinguish good and broken declarations. HTML mismatched closing tags also require explicit diagnostics. Both are covered alongside Python, C and Java.
 - Taskbar placement is best effort. The animation stays inside the window and falls back to the monitor center when Windows exposes no matching taskbar button. Multi-monitor layouts and third-party taskbars require device-specific review.
+
+## 0.34.24 follow-up checks
+
+The keyboard tour passed all six pages in both themes at both sizes. The book reopened the tour and Skip returned to character creation. At full size the date and branch each measured 20 px high with the same top coordinate. With simulated native events the meter showed 32 of 64 MB, 50% and 2.1 MB/s, then a waiting status when events stopped. Reloading after removing the browser character entry restored the simulated backup. The two offline Python tests check resumed downloads, full fallback and checksum rejection.

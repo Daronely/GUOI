@@ -22,3 +22,10 @@ Also verify that a filter without matches has a reset button, navigation stays d
 - Verify the tour, save a character and check its window icon. Verify no installed plugins on a fresh machine. Download both plugins, remove Pets, restart and verify it stays removed. Use Find plugins and Install online. Restart offline and check that Miso returns.
 - With Reduce motion selected, Miso stays still and the minimize button skips the transition. Otherwise, test minimizing from both halves of the monitor, restoring from the taskbar and using two monitors with different scale factors.
 - An unsaved draft must disable manual updates. Retry a failed check after restoring connectivity.
+
+## 0.34.24 Windows and Labs
+
+- Save an avatar, close GUOI, then start again after an upgrade. Check the running window and tray portrait. A pinned installer shortcut keeps the product icon.
+- Pin and unpin. Switch Windows startup on and off and verify the current account's Run entry. Enable close to tray and close with a draft open. Restore it by clicking the portrait. Test every tray command and decline quitting once to keep the draft.
+- Compare the current model filename, bytes, speed and stage with transfer activity. Interrupt the network, wait for the stall label and retry. Run `python tests/downloads.py` from the root to check partial responses, servers that ignore Range and corrupt downloads.
+- Use Run on a trusted Python draft. Confirm the file is saved, the output appears and an external edit interrupts the next run. Check garden clicks, a cancelled press and a full hold. Verify the pet leaves space for clicking nearby controls.
