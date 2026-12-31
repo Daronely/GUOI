@@ -14,6 +14,10 @@ jobs:
           node-version: 24
           cache: npm
       - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          shared-key: guoi-windows
       - run: |
           if ("v$((Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version)" -ne $env:GITHUB_REF_NAME) { throw 'Version mismatch' }
       - run: npm ci

@@ -21,3 +21,7 @@ GUOI has three independent counters written as `major.feature.fix`. Increment on
 - After publishing, download the public installer again, verify its signature against the app's public key and check the version in latest.json.
 - Install the downloaded file in a clean Windows environment. Walk through the screens using the actual controls. Check window motion, both themes, reduced motion, keyboard navigation, hover details, the garden, plugin removal and reinstallation, file conflicts, Git views and reopening a project. Follow docs/qa.md.
 - Record which tests ran on the installed application and which used mocks. State any checks still outstanding.
+
+## Tour and screenshot maintenance
+
+On every release, review the first-launch walkthrough against all changed screens. Recapture the current interface at high resolution, including the project hub, explorer, companion and editor plugin views. Refresh the actual images in src/tour and assets/screenshots, and align each caption and callout with the current controls. Use a disposable project without personal paths or secrets. Check the split layout at 840×540 and 1300×820, both themes, keyboard controls, skip, replay and a second start. Do not mark the release ready before reviewing these captures.
