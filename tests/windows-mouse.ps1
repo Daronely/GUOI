@@ -148,16 +148,23 @@ Hit 'Close dialog'
 Hit 'New project'
 [System.Windows.Forms.SendKeys]::SendWait('Meadow')
 Hit 'Choose location'
-Start-Sleep -Seconds 1
-[System.Windows.Forms.SendKeys]::SendWait($env:RUNNER_TEMP)
-Start-Sleep -Milliseconds 400
 $desktop=[System.Windows.Automation.AutomationElement]::RootElement
 $main=$window
 $window=$desktop
+# Wait for the native picker and navigate its address bar explicitly.
+# A slow dialog can otherwise consume the path in the previous control.
+$null=Locate 'Select Folder' 100
+Start-Sleep -Milliseconds 750
+[System.Windows.Forms.SendKeys]::SendWait('^l')
+Start-Sleep -Milliseconds 400
+[System.Windows.Forms.SendKeys]::SendWait($env:RUNNER_TEMP)
+[System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+Start-Sleep -Seconds 2
 Hit 'Select Folder'
 $window=$main
 $null=Locate 'New file (Ctrl + N)'
 Capture 'workspace'
+if (!(Test-Path "$env:RUNNER_TEMP/Meadow" -PathType Container)) {throw 'Native dialog did not select the test directory'}
 Hit 'New folder'
 [System.Windows.Forms.SendKeys]::SendWait('notes')
 Hit 'Create'
