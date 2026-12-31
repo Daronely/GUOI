@@ -242,6 +242,29 @@ Hit 'Save copy'
 if ((Get-Content "$env:RUNNER_TEMP/Meadow/hello.md") -ne 'External version') { throw 'Disk version lost' }
 if ((Get-Content "$env:RUNNER_TEMP/Meadow/draft.md") -ne 'The meadow is quiet draft') { throw 'Draft lost' }
 Write-Host 'PASS conflicting edits preserved'
+Hit 'GUOI home'
+Hit 'Editor'
+Hit 'Live preview'
+Hit 'Terminal'
+Start-Sleep -Seconds 3
+[System.Windows.Forms.SendKeys]::SendWait('set guoikeep=orchard{ENTER}')
+Start-Sleep -Milliseconds 500
+Capture 'docked'
+Hit 'Quiet mode'
+Capture 'focusedEditor'
+Hit 'Leave quiet mode'
+Hit 'Commands'
+[System.Windows.Forms.SendKeys]::SendWait('terminal')
+Start-Sleep -Milliseconds 500
+[System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+Start-Sleep -Seconds 1
+[System.Windows.Forms.SendKeys]::SendWait('set guoikeep>retained.txt{ENTER}')
+Start-Sleep -Seconds 2
+Capture 'terminalRestored'
+if ((Get-Content "$env:RUNNER_TEMP/Meadow/retained.txt") -notcontains 'guoikeep=orchard') {throw 'Editor lost the original shell'}
+Hit 'Terminal'
+Hit 'Live preview'
+Write-Host 'PASS Editor terminal state after Quiet mode and Commands'
 if ($env:GUOI_AI -eq 'yes') {
  Hit 'GUOI home'
  Hit 'Labs'
