@@ -27,6 +27,11 @@
       "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:",
       "capabilities": [
         {
+          "identifier": "note-widget",
+          "windows": ["note-*"],
+          "permissions": ["core:default","core:window:allow-start-dragging","core:window:allow-set-always-on-top","core:window:allow-destroy"]
+        },
+        {
           "identifier": "main",
           "windows": ["main"],
           "permissions": [

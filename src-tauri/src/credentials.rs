@@ -98,6 +98,11 @@ pub async fn connection(
                 None => saved(&endpoint, &model)?,
             };
             let url = reqwest::Url::parse(&endpoint).map_err(|_| "Enter a valid URL.")?;
+            let value = if url.host_str() == Some("api.groq.com") {
+                groq_key(&value)
+            } else {
+                value
+            };
             if value.is_empty()
                 && !matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"))
             {
@@ -232,4 +237,35 @@ fn only_successful_completions_replace_the_saved_key() {
         vault::remove(&target(&endpoint, "sample")).unwrap();
     });
     server.join().unwrap();
+}
+
+fn groq_key(input: &str) -> String {
+    let trim = |c: char| {
+        c.is_whitespace()
+            || matches!(
+                c,
+                '\'' | '"' | '\u{feff}' | '\u{200e}' | '\u{200f}' | '\u{200b}'
+            )
+    };
+    let mut key = input.trim_matches(trim);
+    for prefix in ["export ", "GROQ_API_KEY=", "Authorization:", "Bearer "] {
+        if key
+            .get(..prefix.len())
+            .is_some_and(|v| v.eq_ignore_ascii_case(prefix))
+        {
+            key = key[prefix.len()..].trim_matches(trim)
+        }
+    }
+    key.to_owned()
+}
+#[test]
+fn groq_header_formats() {
+    for value in [
+        "  gsk_example  ",
+        "export GROQ_API_KEY=\"gsk_example\"",
+        "Authorization: Bearer gsk_example",
+        "\u{200f}Bearer gsk_example\u{200e}",
+    ] {
+        assert_eq!(groq_key(value), "gsk_example")
+    }
 }

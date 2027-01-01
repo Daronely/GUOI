@@ -1,4 +1,5 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
+mod addons;
 mod credentials;
 mod desktop;
 mod files;
@@ -178,8 +179,13 @@ fn main() {
         .manage(session::Sessions::default())
         .on_window_event(|w, e| {
             use tauri::Manager;
-            if matches!(e, tauri::WindowEvent::Destroyed) {
+            if w.label() == "main" && matches!(e, tauri::WindowEvent::Destroyed) {
                 w.state::<session::Sessions>().stop();
+                for (id, widget) in w.app_handle().webview_windows() {
+                    if id.starts_with("note-") {
+                        let _ = widget.destroy();
+                    }
+                }
             }
         })
         .setup(desktop::setup)
@@ -207,6 +213,8 @@ fn main() {
             tools::github,
             tools::releases,
             tools::taskbar_x,
+            addons::model_updates,
+            desktop::note_window,
             plugins::plugin_fetch
         ])
         .run(tauri::generate_context!())

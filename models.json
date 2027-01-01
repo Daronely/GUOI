@@ -1,0 +1,5 @@
+{
+  "gooya":{"revision":1,"commit":"","sha256":"3f85f450fc21415e1eddaa0aa894c667e76d14aa9a342c4e77f1f9009b96f170"},
+  "speak":{"revision":1,"commit":"","sha256":"e8c2f4c8381bec787bec81cedf6d0b32ddeb5eaeb136cc1c554014614eefe443"},
+  "chat":{"revision":1,"commit":"91cad51170dc346986eccefdc2dd33a9da36ead9","sha256":"6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"}
+}

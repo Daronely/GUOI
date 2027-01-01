@@ -168,14 +168,15 @@ pub(crate) async fn request(
         .timeout(Duration::from_secs(if verifying { 30 } else { 90 }))
         .build()
         .map_err(|_| "Could not start client.")?;
-    let mut body = json!({"model":model,"messages":messages,"stream":false});
+    let mut body = json!({"model":model.trim(),"messages":messages,"stream":false});
+    let groq = url.host_str() == Some("api.groq.com");
     if verifying {
-        let field = if url.host_str() == Some("api.openai.com") {
+        let field = if groq || url.host_str() == Some("api.openai.com") {
             "max_completion_tokens"
         } else {
             "max_tokens"
         };
-        body[field] = json!(16);
+        body[field] = json!(if groq { 128 } else { 16 });
     }
     let mut post = client
         .post(url)
@@ -199,6 +200,8 @@ pub(crate) async fn request(
             401 => "API key rejected (401). Check the key and try again.",
             403 => "Access denied (403). Check provider permissions or region.",
             402 | 429 => "Quota, billing or rate limit reached. Check your provider.",
+            404 if groq => "Groq could not find that model. Check the model ID and access.",
+            400 | 422 if groq => "Groq rejected the request. Check model availability and the prompt. Try llama-3.3-70b-versatile.",
             400 | 404 | 422 => "Check the model ID, endpoint and request format.",
             500..=599 => "Provider temporarily unavailable. Try again later.",
             _ => "Provider rejected the request. Check the endpoint.",

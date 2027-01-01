@@ -260,3 +260,48 @@ fn icon_format() {
     assert_eq!(&ico[62 + 63 * 256..66 + 63 * 256], &[33, 22, 11, 255]);
     assert_eq!(ico[ico.len() - 8], 127)
 }
+
+#[tauri::command]
+pub async fn note_window(
+    app: AppHandle,
+    id: String,
+    action: String,
+    pinned: bool,
+) -> Result<(), String> {
+    if id.len() != 36 || !id.bytes().all(|c| c.is_ascii_hexdigit() || c == b'-') {
+        return Err("Invalid note".into());
+    }
+    let label = format!("note-{id}");
+    if action == "edit" {
+        show(&app, &format!("note:{id}"));
+        return Ok(());
+    }
+    if let Some(w) = app.get_webview_window(&label) {
+        if action == "close" {
+            return w.destroy().map_err(|e| e.to_string());
+        }
+        let _ = w.unminimize();
+        let _ = w.show();
+        return w.set_focus().map_err(|e| e.to_string());
+    }
+    if action != "open" {
+        return Ok(());
+    }
+    let offset = (app.webview_windows().len() % 7) as f64 * 28.;
+    tauri::WebviewWindowBuilder::new(
+        &app,
+        label,
+        tauri::WebviewUrl::App(format!("index.html?note={id}").into()),
+    )
+    .title("GUOI · Note")
+    .inner_size(330., 300.)
+    .min_inner_size(240., 150.)
+    .position(86. + offset, 84. + offset)
+    .decorations(false)
+    .transparent(true)
+    .always_on_top(pinned)
+    .skip_taskbar(true)
+    .build()
+    .map(|_| ())
+    .map_err(|e| e.to_string())
+}

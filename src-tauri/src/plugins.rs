@@ -17,13 +17,16 @@ fn path(id: Option<&str>) -> Result<String, String> {
 
 #[tauri::command]
 pub async fn plugin_fetch(id: Option<String>) -> Result<String, String> {
+    catalogue(path(id.as_deref())?).await
+}
+pub(crate) async fn catalogue(url: String) -> Result<String, String> {
     let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .timeout(std::time::Duration::from_secs(15))
         .build()
         .map_err(|e| e.to_string())?;
     let mut response = client
-        .get(path(id.as_deref())?)
+        .get(url)
         .send()
         .await
         .map_err(|_| "Could not reach the GitHub plugin folder.")?;
