@@ -185,7 +185,7 @@ Open **Plugins** from the shared header. Install **Pets** to meet Miso and tap t
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
-## Music
+## Music · 1.75.72
 
 Use **Alt+8** or the Music card, then **Add music** to select local audio. Hit Play to start. Use Space on the player background to pause or resume and the arrow keys to seek five seconds. The footer offers playback controls in other workspaces. Reordering switches off shuffle. The queue and favorites clear when GUOI quits. WebView2 determines codec support. No music files are bundled or uploaded.
 
@@ -199,7 +199,7 @@ Write an idea in **Editor → Quick note**. Press **Alt+6** to open Notes, add a
 
 For a desktop copy, choose **Make widget → Connect to Notes**, then select one note. Drag the dotted handle. Pin keeps the window above other apps. Closing the widget leaves the original in Notes. **Alt+7** also opens the clock. Keep **Close to system tray** enabled. Quitting GUOI closes all widgets. Notes live in local app storage, outside your Git project. Keep a separate backup of important text.
 
-## 1.74.71 — Widget settings
+## Widget settings
 
 Use **Widgets → Widget settings** to choose a note or clock. Each gets its own theme, size and opening rule. Daily times follow the local clock while GUOI is running with the tray enabled. Use the settings panel to resize a window.
 

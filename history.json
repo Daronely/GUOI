@@ -13,7 +13,18 @@
       "changes": [
         "Play your own audio in Music (Alt+8). Search, favorite and reorder tracks, shuffle or repeat, seek, set volume and speed, and keep listening while you work. Playback and the queue stay local to this session.",
         "Clip the native Windows widget corners at the current display scale, including after a size change."
-      ]
+      ],
+      "verification": {
+        "windowsX64Sha256": "674ea05164115c8120a83d819c0a332d3659392e8ef92618ba478e460c0f209f",
+        "signature": "Verified updater signature and signed version. No Authenticode certificate.",
+        "installedChecksPassed": 33,
+        "windowsScreenshots": 41,
+        "githubActions": {
+          "candidate": 53202281635,
+          "release": 53203459236,
+          "installed": 53203931862
+        }
+      }
     },
     {
       "version": "1.74.71",
@@ -27,7 +38,18 @@
         "Restore the raised edge and pressed state of primary buttons in both themes.",
         "Style nested scrollbars and improve contrast in lists and editors.",
         "Reduce unnecessary scrolling on the home screen."
-      ]
+      ],
+      "verification": {
+        "windowsX64Sha256": "0e1429b9b412610554098e2c542bc0ae25f30710b53880966c0a7192410c3705",
+        "signature": "Verified updater signature and signed version. No Authenticode certificate.",
+        "installedChecksPassed": 31,
+        "windowsScreenshots": 40,
+        "githubActions": {
+          "candidate": 53200850826,
+          "release": 53201809696,
+          "installed": 53202242063
+        }
+      }
     },
     {
       "version": "1.70.67",
@@ -37,7 +59,18 @@
         "Keep the active note selected when an edit stops matching the search.",
         "Retain unsaved note edits in memory on storage failure and offer Retry save before quitting.",
         "Choose reading direction per Markdown paragraph and keep code left to right."
-      ]
+      ],
+      "verification": {
+        "windowsX64Sha256": "a5705cb9633b2c59907196c4777f043d4844e772112846dbfb03f7b3c7340078",
+        "signature": "Verified updater signature and signed version. No Authenticode certificate.",
+        "installedChecksPassed": 30,
+        "windowsScreenshots": 39,
+        "githubActions": {
+          "candidate": 53199382194,
+          "release": 53200308436,
+          "installed": 53200784892
+        }
+      }
     },
     {
       "version": "1.70.63",

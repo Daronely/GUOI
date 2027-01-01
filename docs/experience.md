@@ -128,3 +128,21 @@ A first widget screenshot revealed a fully transparent surface even though text 
 ## 1.70.63
 
 The mint shadow stayed visible under a purple hover state. Widgets now shares its primary button colors with Editor and uses a matching illustrated heading. Moving from an empty picker to a new page takes one click. The clock hands and preview respond to the motion preference. Opening an existing widget source resets an unrelated search or preview so the requested text is editable.
+
+## 1.70.67 through 1.75.72
+
+A search could drop the active note when an edit removed the last match. The regression check edits that result and follows the same note through the change. A failed device write leaves a draft in memory. Free space and retry before quitting. Mixed Persian and English paragraphs use their own direction, with left-to-right code.
+
+The in-app updater shows transfer speed above the percentage in the footer. The separate startup screen keeps both figures. Browser tests injected download events and simulated the local daily clock. Daily widgets require GUOI to be running with the tray enabled. Browser checks covered widths of 840, 960 and 1300 pixels, light and dark surfaces, narrow toolbars, long lists and the Music queue. These tests use a simulated desktop bridge.
+
+The installed 1.74.71 widget capture exposed white corners on Windows. The 1.75.72 candidate uses a native clipping region based on the current size and scale. The [Windows build check](https://github.com/Daronely/GUOI/actions/runs/53202281635) exercised the native file picker with a generated silent WAV. Audio formats depend on WebView2. Closing GUOI clears the local queue and favorites.
+
+### Public installer checks
+
+Each Windows job installs the downloaded public x64 build after a digest check. The public updater signature and signed version were separately checked against the configured GUOI key. Authenticode publisher certification is still outstanding. Authenticated model checks used a local Qwen server. Paid provider accounts were outside this run.
+
+| Version | Passed checks | Windows screenshots |
+| --- | ---: | ---: |
+| [1.70.67](https://github.com/Daronely/GUOI/actions/runs/53200784892) | 30 | 39 |
+| [1.74.71](https://github.com/Daronely/GUOI/actions/runs/53202242063) | 31 | 40 |
+| [1.75.72](https://github.com/Daronely/GUOI/actions/runs/53203931862) | 33 | 41 |
