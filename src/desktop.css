@@ -1,0 +1,448 @@
+.app header {
+  z-index: 25;
+  padding-inline: 14px;
+  gap: 6px;
+}
+.app header .caption {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 25vw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.app header .word {
+  order: 5;
+  max-width: min(15vw, 164px);
+  margin-left: auto;
+}
+.app header .prefsButton {
+  order: 6;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 6px;
+}
+.app header > i {
+  order: 4;
+}
+.menuBar,
+.statusActions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+.menuAnchor {
+  position: relative;
+}
+.menuBar button {
+  padding: 7px 10px;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  border-radius: 9px;
+}
+.menuBar button svg {
+  width: 14px;
+  height: 14px;
+  color: var(--violet);
+}
+.menuAnchor > button svg {
+  width: 11px;
+  opacity: 0.8;
+}
+.menuAnchor > button[aria-expanded="true"] {
+  background: var(--accent);
+  color: var(--violet);
+}
+.menuAnchor > button[aria-expanded="true"] svg,
+.chatDrop[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+.menuList {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  display: grid;
+  min-width: 218px;
+  padding: 6px;
+  background: var(--panel);
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 40px #08071c40;
+}
+.menuList button {
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+.menuList small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.app footer {
+  gap: 9px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.app footer > small,
+.app footer .noticeText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app footer .statusActions {
+  padding-left: 9px;
+  border-left: 1px solid var(--line);
+  gap: 2px;
+}
+.statusActions button {
+  height: 26px;
+  width: 28px;
+  border-radius: 7px;
+}
+.statusActions button svg {
+  width: 15px;
+  height: 15px;
+}
+.app footer .quest {
+  flex: none;
+}
+.installStrip {
+  display: flex;
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  translate: -50% 0;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: var(--top);
+  font-size: 11px;
+  border-radius: 10px;
+  height: 29px;
+  z-index: 44;
+  max-width: 39vw;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.installStrip span,
+.installStrip strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.installStrip progress {
+  margin: 0;
+  width: 105px;
+  height: 6px;
+  accent-color: var(--mint);
+  min-width: 60px;
+}
+.installStrip b {
+  color: var(--violet);
+}
+.app:has(.installStrip) footer :is(.noticeText, .quest, small) {
+  visibility: hidden;
+}
+.app .chat .chatDrop {
+  border: 1px solid var(--line);
+  background: var(--accent);
+  color: var(--violet);
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  padding: 0;
+}
+.chatDrop svg {
+  transition: rotate 0.2s;
+}
+.app .modelRoom fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.app .modelRoom fieldset legend {
+  float: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.modelRoom legend:before {
+  content: "";
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  background: var(--violet);
+}
+.modelRoom fieldset + fieldset legend:before {
+  background: var(--mint);
+}
+.app .modelRoom .setups {
+  margin: 18px 0 16px;
+}
+.app .modelRoom fieldset > button {
+  align-self: flex-start;
+}
+.app .listen button.playOrb:first-of-type {
+  height: 44px;
+  width: 44px;
+  padding: 0;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #a0fbd7, #58d6cb);
+  color: #162d35;
+  border: 1px solid #b4ffe5;
+  box-shadow:
+    0 3px 0 #307e79,
+    0 6px 15px #23d8be22;
+}
+.app .listen .playOrb svg {
+  fill: currentColor;
+  width: 19px;
+  height: 19px;
+}
+.playOrb[aria-label="Play recording"] svg {
+  margin-left: 3px;
+}
+.app .listen {
+  padding: 12px 14px 15px;
+  gap: 14px;
+}
+.app .package .petChoices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 6px;
+  gap: 6px;
+  margin: 12px 2px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--bg);
+}
+.app .petChoices button {
+  justify-content: center;
+  padding: 9px 6px;
+  min-width: 0;
+  border-radius: 10px;
+}
+.app .petChoices [aria-pressed="true"] {
+  background: var(--violet);
+  color: var(--bg);
+  font-weight: 800;
+}
+.app .guideLink {
+  font-size: 12px;
+  padding: 5px 9px;
+  color: var(--violet);
+  background: var(--accent);
+  border-radius: 8px;
+}
+.app .phpTag {
+  color: var(--mint);
+  font-weight: 800;
+}
+.app .trail .bird,
+.app .trail .bird:is(:hover, :active):enabled {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  gap: 0;
+  pointer-events: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transition: none;
+  filter: drop-shadow(0 2px 2px #16113042);
+  cursor: pointer;
+}
+.app .bird > svg:first-child {
+  width: 40px;
+  height: 36px;
+  overflow: visible;
+}
+.bird[data-left="true"] > svg:first-child {
+  scale: -1 1;
+}
+.app .bird .wing {
+  animation: none;
+  transform-origin: 23px 22px;
+}
+.app .bird[data-pose="flight"] .wing {
+  animation: beat 0.16s ease-in-out infinite alternate;
+}
+.app .bird[data-pose="preen"] .pipHead {
+  transform-origin: 25px 20px;
+  animation: groom 0.41s ease-in-out 2 alternate;
+}
+.app .bird .pipLove {
+  position: absolute;
+  width: 18px;
+  height: 17px;
+  top: -13px;
+  right: 0;
+  animation: greet 1.25s ease both;
+}
+@keyframes beat {
+  from {
+    rotate: -30deg;
+  }
+  to {
+    rotate: 76deg;
+  }
+}
+@keyframes groom {
+  to {
+    rotate: 84deg;
+    translate: -5px 6px;
+  }
+}
+@keyframes greet {
+  0% {
+    opacity: 0;
+    scale: 0.45;
+  }
+  20% {
+    opacity: 1;
+    scale: 1.15;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -18px;
+  }
+}
+.app * {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+.app *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.app *::-webkit-scrollbar-track,
+.app *::-webkit-scrollbar-corner {
+  background: transparent;
+}
+.app *::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--violet) 42%, transparent);
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.app *::-webkit-scrollbar-thumb:hover {
+  background-color: var(--violet);
+}
+.app *::-webkit-scrollbar-button {
+  display: none;
+}
+@media (max-width: 1050px) {
+  .app header .caption {
+    max-width: 22vw;
+  }
+  .menuBar button {
+    padding: 7px;
+    gap: 4px;
+  }
+  .app header .word {
+    max-width: 13vw;
+  }
+  .app footer {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .app footer .statusActions {
+    gap: 0;
+    padding-left: 4px;
+  }
+  .app footer .quest {
+    display: none;
+  }
+  .installStrip {
+    left: 54%;
+    max-width: 38vw;
+  }
+}
+.app .trail:has(.bird) {
+  z-index: 27;
+}
+.app:has(.menuList) .trail:has(.bird) {
+  z-index: 11;
+}
+.app header .prefsButton:hover {
+  color: var(--mint);
+  background: var(--wash);
+}
+.app .shade section[aria-label="Settings"] {
+  width: min(500px, 94vw);
+  padding: 18px 24px;
+}
+.app .shade section[aria-label="Settings"] label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  margin: 2px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-weight: 650;
+}
+.app .shade section[aria-label="Settings"] label svg {
+  color: var(--violet);
+  width: 16px;
+}
+.app .shade section[aria-label="Settings"] label input {
+  margin-left: auto;
+}
+.app .shade section[aria-label="Settings"] label input:not([type="checkbox"]) {
+  max-width: 56%;
+}
+.app .shade section[aria-label="Settings"] .newFile {
+  background: var(--accent);
+  margin-bottom: 8px;
+}
+.app .shade section[aria-label="Settings"] .newFile img {
+  width: 28px;
+}
+.app .statusActions button:hover {
+  background: var(--accent);
+  color: var(--violet);
+}
+.app .bird .pipLove {
+  pointer-events: none;
+}
+.app .trail .bird:active:enabled > svg:first-child {
+  translate: 0 1px;
+}
+.app .kit .kitRow small {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.app .package .catalogue {
+  flex-wrap: wrap;
+}
+.app .package .catalogue b {
+  min-width: 0;
+}
+.app .package p {
+  line-height: 1.55;
+}
+.app .sessionTime {
+  bottom: 44px;
+}
+.app .statusActions button {
+  padding: 4px;
+}

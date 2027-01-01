@@ -1,11 +1,11 @@
 {
   "id": "web-lens",
   "name": "Web Lens",
-  "description": "Editor tools for PHP localhost previews and linked CSS. Install PHP in Tool setup.",
+  "description": "Run PHP on localhost with PHP from Tool setup. Open CSS through its HTML page. HTML runs without this plugin.",
   "kind": "runner",
   "api": 1,
   "icon": "code",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "palette": [
     "#74e8c1"
   ]

@@ -1,6 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
 import {
   BookMarked,
+  Sun,
+  Monitor,
+  Gauge,
+  Power,
+  PanelBottom,
   Download,
   Keyboard,
   Puzzle,
@@ -60,7 +65,7 @@ export function Settings({
         Edit character
       </button>
       <label>
-        Window name
+        <Monitor /> Window name
         <input
           maxLength={20}
           value={title}
@@ -71,11 +76,11 @@ export function Settings({
         />
       </label>
       <label>
-        Light theme
+        <Sun /> Light theme
         <input type="checkbox" checked={light} onChange={toggle} />
       </label>
       <label>
-        Reduce motion
+        <Gauge /> Reduce motion
         <input
           type="checkbox"
           checked={reduce}
@@ -88,7 +93,7 @@ export function Settings({
       {native && (
         <>
           <label>
-            Start with Windows
+            <Power /> Start with Windows
             <input
               type="checkbox"
               checked={!!startup}
@@ -110,7 +115,7 @@ export function Settings({
             />
           </label>
           <label>
-            Close to system tray
+            <PanelBottom /> Close to system tray
             <input
               type="checkbox"
               checked={toTray}

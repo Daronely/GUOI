@@ -131,6 +131,7 @@ with sync_playwright() as pw, TemporaryDirectory() as root:
         """()=>window["engine-progress"]({payload:{stage:"Downloading",file:"amir.onnx",done:23000000,total:63000000,speed:525000}})"""
     )
     cap("transfer")
+    assert "36%" in L(".installStrip").inner_text()
     assert L(".meter").inner_text().find("36%") >= 0
     assert L(".walker").bounding_box()["y"] < L(".meter").bounding_box()["y"]
     page.evaluate(
@@ -147,14 +148,20 @@ with sync_playwright() as pw, TemporaryDirectory() as root:
     btn("AI")
     cap("bird")
     bird = L(".bird")
-    target = L('.labTabs [aria-label="AI"]').bounding_box()
-    before = bird.bounding_box()
-    assert (
-        abs(before["x"] + 16 - target["x"] - target["width"] / 2) < 4
-        and before["y"] < target["y"]
-    ), (before, target)
-    bird.evaluate("e=>e.getAnimations()[0].currentTime=10200")
-    page.wait_for_timeout(150)
-    assert bird.bounding_box()["x"] > before["x"] + 200
-
+    page.wait_for_function("document.querySelector('.bird').dataset.pose==='rest'")
+    assert bird.locator(".wing").evaluate("w=>getComputedStyle(w).animationName==='none'")
+    bird.click()
+    L(".pipLove").wait_for()
+    cap("heart")
+    page.wait_for_function("document.querySelector('.bird').dataset.pose==='flight'", timeout=13000)
+    page.wait_for_function("document.querySelector('.bird').dataset.pose==='rest'")
+    for width,height in [(840,540),(1300,820)]:
+        size(width,height)
+        page.wait_for_timeout(400)
+        box=bird.bounding_box()
+        assert box['x']>=0 and box['x']+box['width']<=width
+        assert L('.labTabs button').evaluate_all("""(els,b)=>els.some(e=>{
+            const r=e.getBoundingClientRect()
+            return Math.abs(r.top-b.y-b.height)<5 && r.left < b.x+20 && r.right>b.x+20
+        })""",box),box
     print("PASS WAV export, studio, benchmark, download, bird")

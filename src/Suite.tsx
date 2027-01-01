@@ -10,7 +10,6 @@ import {
   FolderOpen,
   FlaskConical,
   Send,
-  Settings2,
   AudioLines,
   Download,
   MessageCircle,
@@ -585,11 +584,14 @@ export function Chat({
           <Paintbrush /> Edit character
         </button>
         <button
+          className="chatDrop"
+          aria-expanded={options}
+          data-tip={options ? "Hide connection" : "Connection settings"}
           aria-label="Connection"
           disabled={busy || link.pending}
           onClick={() => config(!options)}
         >
-          <Settings2 />
+          <ChevronDown />
         </button>
       </div>
       {options && (

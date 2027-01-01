@@ -101,6 +101,7 @@ export function World({
         localStorage[key] = String(Number(localStorage[key] || 0) + 1);
         window.dispatchEvent(new Event("grow"));
       }
+      if (what === "Five active minutes") return;
       react(what);
       clearTimeout(id);
       id = window.setTimeout(() => react(""), 2200);

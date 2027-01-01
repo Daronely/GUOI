@@ -217,7 +217,7 @@ export function Walkers({ pets, reduce }: { pets: Plugin[]; reduce: boolean }) {
       {pets.map((p, i) =>
         p.kind === "walker" ? (
           p.id === "pets" && form === "Bird" ? (
-            <Bird key={p.id} still={reduce || still} />
+            <Bird key={p.id} still={reduce || still} pace={p.seconds} />
           ) : (
             <Wander still={reduce || still} key={p.id} pet={p} i={i} />
           )
@@ -241,6 +241,7 @@ function Options({ p, save }: { p: Plugin; save: (v: Plugin) => void }) {
             <button
               key={x}
               aria-pressed={form === x}
+              data-tip={x === "Bird" ? "Pip · Tap for a heart" : x}
               onClick={() => {
                 localStorage.petForm = x;
                 choose(x);
@@ -254,7 +255,7 @@ function Options({ p, save }: { p: Plugin; save: (v: Plugin) => void }) {
       )}
       {p.kind === "walker" ? (
         <label>
-          Walking pace
+          {p.id === "pets" && form === "Bird" ? "Flight pace" : "Walking pace"}
           <select
             value={p.seconds}
             onChange={(e) => save({ ...p, seconds: Number(e.target.value) })}
@@ -337,16 +338,34 @@ function Options({ p, save }: { p: Plugin; save: (v: Plugin) => void }) {
     </details>
   );
 }
+const guides: Record<string, string> = {
+  pets: "Choose a kitten, cat or Pip, a white bird that lands on controls and reacts to a tap.",
+  "web-lens":
+    "Run PHP on localhost with PHP 8.4 from Tool setup. Run CSS to open its linked HTML page. HTML works on its own.",
+  python:
+    "Run .py files with GUOI’s private Python. Add Jedi in Tool setup for suggestions.",
+  java: "Run a .java source file with the Java JDK from Tool setup.",
+  dotnet: "Run single-file C# apps with the .NET 10 SDK from Tool setup.",
+  "native-c":
+    "Compile and run C and C++ files with GCC and G++ from Tool setup.",
+  prism: "Syntax colors, suggestions, diagnostics and matching bracket pairs.",
+};
 export function Plugins({
+  tools,
+  target,
+  status,
   editor = false,
   pets,
   change,
 }: {
+  tools: () => void;
+  target: string;
+  status: (v: string) => void;
   editor?: boolean;
   pets: Plugin[];
   change: (p: Plugin[]) => void;
 }) {
-  const [search, find] = useState(""),
+  const [search, find] = useState(target === "Editor" ? "" : target),
     [updates, offer] = useState<Record<string, Plugin>>({}),
     [filter, select] = useState(editor ? "Editor" : "All");
   const [ids, setIds] = useState<string[]>([
@@ -360,13 +379,6 @@ export function Plugins({
     ]),
     [message, set] = useState(""),
     [busy, wait] = useState(false);
-  const activeView = useRef(true);
-  useEffect(() => {
-    activeView.current = true;
-    return () => {
-      activeView.current = false;
-    };
-  }, []);
   async function run(fn: () => Promise<string>) {
     wait(true);
     set("Connecting to GitHub…");
@@ -388,32 +400,42 @@ export function Plugins({
     const list = await download(null);
     if (!Array.isArray(list) || list.length > 200 || !list.every(validId))
       throw Error("Invalid catalogue.");
-    setIds(list);
+    setIds([...new Set([...ids, ...list])]);
     return "Catalogue refreshed.";
   }
   async function install(id: string) {
-    const pet = parsePlugin(await download(id), id);
-    if (!activeView.current) return "";
-    const old = pets.find((p) => p.id === id);
-    if (old) {
-      pet.disabled = old.disabled;
-      if (pet.kind === "walker" && old.kind === "walker")
-        pet.seconds = old.seconds;
-      if (pet.kind === "highlight" && old.kind === "highlight") {
-        pet.palette = old.palette;
-        pet.languages = [
-          ...new Set([
-            ...old.languages,
-            ...pet.languages.filter((l) =>
-              ["C", "Cpp", "CSharp", "Java"].includes(l),
-            ),
-          ]),
-        ];
+    status(id === "web-lens" ? "Web Lens" : id);
+    try {
+      const pet = parsePlugin(await download(id), id);
+
+      const old = pets.find((p) => p.id === id);
+      if (old) {
+        pet.disabled = old.disabled;
+        if (pet.kind === "walker" && old.kind === "walker")
+          pet.seconds = old.seconds;
+        if (pet.kind === "highlight" && old.kind === "highlight") {
+          pet.palette = old.palette;
+          pet.languages = [
+            ...new Set([
+              ...old.languages,
+              ...pet.languages.filter((l) =>
+                ["C", "Cpp", "CSharp", "Java"].includes(l),
+              ),
+            ]),
+          ];
+        }
       }
+      const latest = installed();
+      save(
+        latest.some((x) => x.id === id)
+          ? latest.map((x) => (x.id === id ? pet : x))
+          : [...latest, pet],
+      );
+      offer({});
+      return pet.name + " installed.";
+    } finally {
+      status("");
     }
-    save([...pets.filter((p) => p.id !== id), pet]);
-    offer({});
-    return pet.name + " installed.";
   }
   return (
     <>
@@ -449,17 +471,27 @@ export function Plugins({
       {[
         ...new Set([
           ...(editor ? ["web-lens"] : []),
-          ...pets.map((p) => p.id),
           ...ids,
+          ...pets.map((p) => p.id),
         ]),
       ]
         .filter((id) => {
           const p = pets.find((p) => p.id === id);
           return (
-            (id.replaceAll("-", " ") + " " + id + " " + (p?.name || ""))
+            [
+              id.replaceAll("-", " "),
+              id,
+              id.replaceAll("-", ""),
+              p?.name,
+              guides[id],
+              id === "pets" ? "Pip bird kitten" : "",
+              id === "dotnet" ? "C#" : "",
+            ]
+              .join(" ")
               .toLowerCase()
-              .includes(search.toLowerCase()) &&
+              .includes(search.trim().toLowerCase()) &&
             (filter === "All" ||
+              (filter === "Editor" && !!search.trim() && id === "pets") ||
               (filter === "Editor" &&
                 (p
                   ? p.kind !== "walker"
@@ -513,6 +545,9 @@ export function Plugins({
                   <Icon />
                 </span>
                 <b>{label}</b>
+                {id === "web-lens" && (
+                  <small className="phpTag">PHP · CSS</small>
+                )}
                 <small>
                   {id === "pets"
                     ? "Everywhere"
@@ -589,13 +624,15 @@ export function Plugins({
                 )}
               </div>
               <p>
-                {active?.description ??
-                  (id === "pets"
-                    ? "A pixel cat to keep you company."
-                    : id === "prism"
-                      ? "Syntax colors and matching bracket pairs."
-                      : "")}
+                {guides[id] ||
+                  active?.description ||
+                  "Download the package to view its details."}
               </p>
+              {id === "web-lens" && (
+                <button className="guideLink" disabled={busy} onClick={tools}>
+                  PHP 8.4 · Open Tool setup
+                </button>
+              )}
               {active && (
                 <Options
                   p={active}

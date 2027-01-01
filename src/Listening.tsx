@@ -75,6 +75,7 @@ export function Listening({
         onError={() => say("Audio unavailable")}
       />
       <button
+        className="playOrb"
         aria-label={playing ? "Pause recording" : "Play recording"}
         onClick={() =>
           playing

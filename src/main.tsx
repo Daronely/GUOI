@@ -63,6 +63,8 @@ import "@fontsource-variable/baloo-bhaijaan-2";
 import "./new.css";
 import "./workbench.css";
 import "./polish.css";
+import "./desktop.css";
+import { MenuBar } from "./MenuBar";
 import { Shell, EditorStart, ToolSetup } from "./Workbench";
 import { TerminalSquare, Wrench, Square, PanelsTopLeft } from "lucide-react";
 import { Machines } from "./Machines";
@@ -139,8 +141,38 @@ function WorkspaceTheme({
     </Daylight.Provider>
   );
 }
+function InstallStrip({
+  task,
+  data,
+}: {
+  task: string;
+  data?: { stage: string; done: number; total: number; file: string };
+}) {
+  const name =
+    (
+      {
+        installVoice: "Amir",
+        installGooya: "Gooya",
+        installChat: "Qwen",
+      } as Record<string, string>
+    )[task] || task;
+  const pct =
+    data?.total && data.stage === "Downloading"
+      ? Math.min(100, Math.floor((data.done / data.total) * 100))
+      : undefined;
+  return (
+    <div role="status" className="installStrip" data-tip={data?.file || name}>
+      <strong>{name}</strong>
+      <span>{data?.stage || "Installing…"}</span>
+      <progress aria-label={name} max={100} value={pct} />
+      {pct !== undefined && <b>{pct}%</b>}
+    </div>
+  );
+}
 function App() {
   useRestore(win);
+  const [pluginPage, pluginScope] = useState("");
+  const [installing, installStatus] = useState("");
   const [pinned, pin] = useState(false),
     [startup, setStartup] = useState<boolean>(),
     [toTray, setTray] = useState(localStorage.closeToTray !== "no");
@@ -350,6 +382,7 @@ function App() {
     localStorage.recent = JSON.stringify(r);
   }
   function modal(s: string) {
+    if (s === "Plugins") pluginScope("");
     if (s === "Terminal" && solo && p) {
       if (focusMode) {
         calm(false);
@@ -623,6 +656,7 @@ function App() {
       !activePlugins.some((x) => x.kind === "runner" && x.id === runner)
     ) {
       modal("Plugins");
+      pluginScope(runner);
       tell("Install and enable " + runner + " to run this file.");
       return;
     }
@@ -726,6 +760,7 @@ function App() {
         }
         return;
       }
+      if (document.querySelector(".menuList") && e.key === "Escape") return;
       if (setup) {
         if (e.key === "Escape" && setup === "edit") stage("");
         return;
@@ -769,7 +804,7 @@ function App() {
           break;
         case "n":
           e.preventDefault();
-          modal(p ? "New file" : "New project");
+          modal(p ? "New file" : solo ? "New folder" : "New project");
           break;
         case "s":
           e.preventDefault();
@@ -903,61 +938,44 @@ function App() {
           </div>
           <i data-tauri-drag-region />
           {!boot && (
-            <>
-              <button
-                aria-label="Tool setup"
-                data-tip="Tool setup"
-                disabled={!!busy || !!dialog || !!setup}
-                onClick={() => modal("Tool setup")}
-              >
-                <Wrench />
-              </button>
-              <button
-                aria-label="GitHub"
-                data-tip="GitHub"
-                onClick={() =>
-                  void invoke("github").catch(() =>
-                    warn("Visit github.com/Daronely/GUOI"),
-                  )
-                }
-              >
-                <ExternalLink />
-              </button>
-              {
-                <button
-                  data-tip="Plugins"
-                  aria-label="Plugins"
-                  disabled={!!busy || !!dialog || !!setup}
-                  onClick={() => modal("Plugins")}
-                >
-                  <Puzzle />
-                </button>
+            <MenuBar
+              route={route}
+              blocked={!!busy || !!dialog || !!setup}
+              project={!!p}
+              file={!!doc && page === 0}
+              dirty={dirty && !outside && page === 0}
+              runnable={
+                !!doc &&
+                page === 0 &&
+                !outside &&
+                /\.(py|c|cpp|cc|java|cs|php|html?|css)$/i.test(doc.path)
               }
-              <button
-                data-tip="First steps"
-                aria-label="First steps"
-                disabled={!!busy || !!dialog || !!setup}
-                onClick={() => modal("First steps")}
-              >
-                <BookOpen />
-              </button>
-              <button
-                data-tip="Switch theme"
-                aria-label="Switch theme"
-                disabled={!!dialog || !!setup}
-                onClick={toggle}
-              >
-                {light ? <Moon /> : <Sun />}
-              </button>
-              <button
-                disabled={!!busy || !!dialog || !!setup}
-                data-tip="Settings (Ctrl + ,)"
-                aria-label="Settings (Ctrl + ,)"
-                onClick={() => modal("Settings")}
-              >
-                <Settings />
-              </button>
-            </>
+              visit={visit}
+              dialog={modal}
+              lab={setLab}
+              vm={(type) => setVM({ type, n: Date.now() })}
+              load={(file) => void load("", file ? "single" : "open")}
+              save={save}
+              refresh={refresh}
+              focus={focusMode}
+              quiet={() => calm(!quiet)}
+              preview={() => {
+                desk.divide(false);
+                desk.view(!desk.preview);
+              }}
+              theme={toggle}
+            />
+          )}
+          {!boot && (
+            <button
+              className="prefsButton"
+              disabled={!!busy || !!dialog || !!setup}
+              data-tip="Settings (Ctrl + ,)"
+              aria-label="Settings (Ctrl + ,)"
+              onClick={() => modal("Settings")}
+            >
+              <Settings />
+            </button>
           )}
         </header>
         {boot ? (
@@ -1086,7 +1104,10 @@ function App() {
                       <button
                         aria-label="Editor plugins"
                         data-tip="Editor plugins"
-                        onClick={() => modal("Plugins")}
+                        onClick={() => {
+                          pluginScope("Editor");
+                          show("Plugins");
+                        }}
                       >
                         <Puzzle />
                       </button>
@@ -1181,7 +1202,10 @@ function App() {
                     folder={() => modal("New folder")}
                     open={() => load()}
                     tools={() => modal("Tool setup")}
-                    plugins={() => modal("Plugins")}
+                    plugins={() => {
+                      pluginScope("Editor");
+                      show("Plugins");
+                    }}
                   />
                 </div>
               ) : !p ? (
@@ -1680,6 +1704,44 @@ function App() {
                   Local workspace
                 </>
               )}
+              <div className="statusActions">
+                {" "}
+                <button
+                  aria-label="Tool setup"
+                  data-tip="Tool setup"
+                  disabled={!!busy || !!dialog || !!setup}
+                  onClick={() => modal("Tool setup")}
+                >
+                  <Wrench />
+                </button>
+                <button
+                  aria-label="GitHub"
+                  data-tip="GitHub"
+                  onClick={() =>
+                    void invoke("github").catch(() =>
+                      warn("Visit github.com/Daronely/GUOI"),
+                    )
+                  }
+                >
+                  <ExternalLink />
+                </button>
+                <button
+                  data-tip="First steps"
+                  aria-label="First steps"
+                  disabled={!!busy || !!dialog || !!setup}
+                  onClick={() => modal("First steps")}
+                >
+                  <BookOpen />
+                </button>
+                <button
+                  data-tip="Switch theme"
+                  aria-label="Switch theme"
+                  disabled={!!dialog || !!setup}
+                  onClick={toggle}
+                >
+                  {light ? <Moon /> : <Sun />}
+                </button>
+              </div>
               {hub && doc && (
                 <small>
                   {base(doc.path).includes(".")
@@ -1690,7 +1752,9 @@ function App() {
                 </small>
               )}
               <i />
-              <div role="status">{notice}</div>
+              <div role="status" className="noticeText">
+                {notice}
+              </div>
               {server && (
                 <button className="webStop" data-tip={server} onClick={stopWeb}>
                   <Square />
@@ -1705,8 +1769,20 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.58.36
+              v1.61.44
             </footer>
+            {(models.busy.startsWith("install") || installing) && (
+              <InstallStrip
+                task={
+                  models.busy.startsWith("install") ? models.busy : installing
+                }
+                data={
+                  models.busy.startsWith("install")
+                    ? models.transfer
+                    : undefined
+                }
+              />
+            )}
             {busy && (
               <div className="loading" role="status">
                 {busy}…
@@ -1755,7 +1831,13 @@ function App() {
                   </h2>
                   {alert}
                   {dialog === "Tool setup" ? (
-                    <ToolSetup />
+                    <ToolSetup
+                      status={installStatus}
+                      plugins={() => {
+                        pluginScope("web-lens");
+                        show("Plugins");
+                      }}
+                    />
                   ) : ["Commands", "Git", "Merge edits", "Terminal"].includes(
                       dialog,
                     ) ? (
@@ -1820,7 +1902,14 @@ function App() {
                       }}
                     />
                   ) : dialog === "Plugins" ? (
-                    <Plugins editor={solo} pets={pets} change={setPets} />
+                    <Plugins
+                      status={installStatus}
+                      tools={() => modal("Tool setup")}
+                      target={pluginPage}
+                      editor={pluginPage === "Editor"}
+                      pets={pets}
+                      change={setPets}
+                    />
                   ) : dialog === "Settings" ? (
                     <Preferences
                       logo={logo}

@@ -25,12 +25,12 @@ const pages = [
   [
     files,
     "Your first little file",
-    "Try index.html in Editor. Run saves it and opens your browser. For hello.py, enable Python in Plugins. Only run trusted files.",
+    "Try index.html in Editor. Run saves it and opens your browser. For PHP, install Web Lens in Plugins and PHP in Tool setup. Only run trusted files.",
   ],
   [
     pets,
     "A little company",
-    "Open Plugins with the puzzle button. Install Pets from GitHub to meet Miso. Choose a cat size or a bird in Pets settings. Tap your cat for a heart.",
+    "Open Plugins in the menu bar. Install Pets and choose a cat or Pip, the white bird. Tap your companion for a heart.",
   ],
   [
     prism,

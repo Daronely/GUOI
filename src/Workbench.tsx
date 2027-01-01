@@ -127,7 +127,7 @@ export function EditorStart({
           <button onClick={plugins}>
             <Puzzle />
             <strong>Editor plugins</strong>
-            <small>Web Lens, Prism and runners</small>
+            <small>PHP & CSS with Web Lens · Prism · runners</small>
           </button>
           <button onClick={tools}>
             <Wrench />
@@ -148,25 +148,41 @@ export function EditorStart({
   );
 }
 const kits = [
-  ["python", "Private Python", "3.12 · isolated from your system", Box],
-  ["jedi", "Python completion", "Jedi · Ctrl + Space", Braces],
+  [
+    "python",
+    "Private Python",
+    "Python 3.12 for Run · independent of system Python",
+    Box,
+  ],
+  [
+    "jedi",
+    "Python completion",
+    "Jedi suggestions in .py files · Ctrl + Space",
+    Braces,
+  ],
   [
     "web",
     "Web completion",
     "HTML, CSS, JS, TS and JSON · includes Node if needed",
     CodeXml,
   ],
-  ["php", "PHP", "Local web server · PHP 8.4", FileCode2],
-  ["qemu", "QEMU", "Virtual machines · x86-64", Monitor],
-  ["dotnet", ".NET 10 SDK", "Single-file C# projects", Blocks],
-  ["node", "Node.js", "LTS runtime and npm", TerminalSquare],
-  ["java", "Java", "Temurin 21 JDK", Coffee],
-  ["native", "C and C++", "WinLibs · GCC and G++", CodeXml],
-  ["git", "Git", "Git for Windows", GitBranch],
+  ["php", "PHP", "PHP 8.4 server · Run .php with Web Lens", FileCode2],
+  ["qemu", "QEMU", "Boot x86-64 guests in VM with your own ISO", Monitor],
+  ["dotnet", ".NET 10 SDK", "Run a .cs file with the C# plugin", Blocks],
+  ["node", "Node.js", "Node LTS and npm for web completion", TerminalSquare],
+  ["java", "Java", "Run .java files with Java and Temurin 21", Coffee],
+  ["native", "C and C++", "GCC and G++ for the C and C++ plugin", CodeXml],
+  ["git", "Git", "Project history, commits and sync in Project Hub", GitBranch],
 ] as const;
 const setup = (name: string, op: string) =>
   invoke<string>("utility", { kind: "setup", args: { name, op } });
-export function ToolSetup() {
+export function ToolSetup({
+  status,
+  plugins,
+}: {
+  status: (v: string) => void;
+  plugins: () => void;
+}) {
   const [pending, set] = useState(""),
     [results, show] = useState<Record<string, { ok: boolean; msg: string }>>(
       {},
@@ -174,12 +190,15 @@ export function ToolSetup() {
   async function run(name: string, op: string) {
     if (pending) return;
     set(name);
+    if (op === "install")
+      status(kits.find((row) => row[0] === name)?.[1] || name);
     try {
       const msg = await setup(name, op);
       show((r) => ({ ...r, [name]: { ok: true, msg } }));
     } catch (e) {
       show((r) => ({ ...r, [name]: { ok: false, msg: String(e) } }));
     } finally {
+      if (op === "install") status("");
       set("");
     }
   }
@@ -188,7 +207,10 @@ export function ToolSetup() {
       <p>
         First use prepares GUOI’s private Python. Install uses WinGet, PyPI or
         npm. Windows may request administrator approval. Review the package
-        licenses before installing.
+        licenses before installing.{" "}
+        <button className="guideLink" disabled={!!pending} onClick={plugins}>
+          PHP &amp; CSS → Web Lens
+        </button>
       </p>
       {kits.map(([id, label, hint, Icon]) => (
         <div className="kitRow" key={id}>
