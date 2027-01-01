@@ -32,7 +32,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: GUOI ${{ github.ref_name }}
-          releaseBody: Windows x64 · Local Markdown Notes, live desktop widgets, a clock and Quick note in Editor. Keep plugin and model progress in the footer. Installed components refresh after upgrading. Includes Groq connection fixes and improved compact layouts.
+          releaseBody: Windows x64 · Widgets now matches Editor in both themes. Try the live clock preview and scroll through longer note lists. Edit source note opens the right page even with a search filter active. Signed automatic update.
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true

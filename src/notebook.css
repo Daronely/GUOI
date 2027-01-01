@@ -440,3 +440,24 @@
     height: 16px;
   }
 }
+
+/* Only animate the hands and the incoming picker when motion is enabled. */
+.widgetLibrary .deskIntro .clockHands {
+  transform-origin: 160px 45px;
+  animation: setHands 0.68s cubic-bezier(0.22, 0.85, 0.32, 1) both;
+}
+@keyframes setHands {
+  from {
+    transform: rotate(-100deg);
+  }
+}
+.widgetLibrary .widgetPicks,
+.widgetLibrary .widgetSample {
+  animation: showPreview 0.22s ease-out both;
+}
+@keyframes showPreview {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

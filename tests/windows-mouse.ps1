@@ -127,6 +127,21 @@ $null=Locate 'Water the herbs'
 Hit 'Pin widget'
 if (!$frame.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Current.IsTopmost){throw 'Widget pin failed'}
 Capture 'widget'
+$window=$mainFrame
+[Pointer]::SetForegroundWindow($app.MainWindowHandle)
+Start-Sleep -Milliseconds 300
+[System.Windows.Forms.SendKeys]::SendWait('%6')
+$search=Locate 'Search notes'
+$search.SetFocus()
+[System.Windows.Forms.SendKeys]::SendWait('missing entry')
+$null=Locate 'No matches'
+$window=$frame
+Hit 'Edit source note'
+$window=$mainFrame
+$null=Locate 'Note body'
+Capture 'sourceNote'
+Write-Host 'PASS widget source overrides a stale note filter'
+$window=$frame
 Hit 'Close widget'
 $window=$mainFrame
 Write-Host 'PASS desktop note, separate window and pin'

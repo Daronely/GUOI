@@ -208,6 +208,7 @@ function App() {
     [output, print] = useState("");
   const [docked, dock] = useState(false);
   const [server, serverUrl] = useState("");
+  const [noteRequest, reopenNote] = useState(0);
   const [labTab, setLab] = useState("AI"),
     [vmAction, setVM] = useState({ type: "", n: 0 });
   const solo = route === "editor";
@@ -389,6 +390,7 @@ function App() {
   trayAction.current = (action) => {
     if (action.startsWith("note:")) {
       localStorage.lastNote = action.slice(5);
+      reopenNote((n) => n + 1);
       visit("notes");
       return;
     }
@@ -1305,7 +1307,7 @@ function App() {
               {!hub ? (
                 <div className="hubScroll">
                   {route === "notes" ? (
-                    <Notebook visit={visit} />
+                    <Notebook key={noteRequest} visit={visit} />
                   ) : route === "widgets" ? (
                     <Widgets
                       tray={toTray}
@@ -1973,7 +1975,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.70.61
+              v1.70.62
             </footer>
             {busy && (
               <div className="loading" role="status">

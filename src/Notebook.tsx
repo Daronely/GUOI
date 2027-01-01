@@ -464,7 +464,8 @@ export function Widgets({
               fill="var(--accent)"
             />
             <circle cx="160" cy="45" r="23" fill="var(--panel)" />
-            <path d="M160 31v14l10 6M20 64v14m-7-7h14m184-46v10m-5-5h10" />
+            <path className="clockHands" d="M160 31v14l10 6" />
+            <path d="M20 64v14m-7-7h14m184-46v10m-5-5h10" />
           </g>
           <path stroke="var(--mint)" d="M185 94v12m-6-6h12M86 5v10m-5-5h10" />
         </svg>

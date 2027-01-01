@@ -1337,7 +1337,7 @@ dependencies = [
 
 [[package]]
 name = "guoi"
-version = "1.70.61"
+version = "1.70.62"
 dependencies = [
  "base64 0.21.7",
  "portable-pty",
