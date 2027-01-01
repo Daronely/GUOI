@@ -1,3 +1,5 @@
+import { Rails, destinations } from "./Rails";
+import "@fontsource-variable/nunito";
 import { Settings as Preferences, Guide } from "./Preferences";
 import { Pin } from "lucide-react";
 import { listen } from "@tauri-apps/api/event";
@@ -60,6 +62,7 @@ import "./suite.css";
 import "@fontsource-variable/baloo-bhaijaan-2";
 import "./new.css";
 import "./workbench.css";
+import "./polish.css";
 import { Shell, EditorStart, ToolSetup } from "./Workbench";
 import { TerminalSquare, Wrench, Square, PanelsTopLeft } from "lucide-react";
 import { Machines } from "./Machines";
@@ -147,12 +150,15 @@ function App() {
     [output, print] = useState("");
   const [docked, dock] = useState(false);
   const [server, serverUrl] = useState("");
+  const [labTab, setLab] = useState("AI"),
+    [vmAction, setVM] = useState({ type: "", n: 0 });
   const solo = route === "editor";
   const hub = route === "hub" || solo,
     chat = useChat(),
     models = useEngines();
   function visit(v: string) {
     show("");
+    if (v !== route) window.dispatchEvent(new Event("dismiss-tips"));
     if (v === "editor") go(0);
     if (v !== "editor") dock(false);
     move(v);
@@ -387,13 +393,26 @@ function App() {
     if (!(await allowed())) return;
     await run("Opening project", async () => {
       if (!native) throw "Open the desktop app to work with local files.";
-      const selected =
+      const fileMode = action === "single";
+      const chosen =
         path ||
         (await open({
-          directory: true,
-          title: action === "new" ? "Choose parent folder" : "Open project",
+          directory: !fileMode,
+          title: fileMode
+            ? "Open file"
+            : action === "new" || action === "makeFolder"
+              ? "Choose parent folder"
+              : "Open project",
         }));
-      if (!selected) return;
+      if (!chosen) return;
+      const fileName = fileMode ? base(chosen) : "";
+      let selected = fileMode ? chosen.slice(0, -fileName.length) : chosen;
+      if (fileMode) action = "open";
+      if (action === "makeFolder") {
+        await invoke("create_directory", { parent: selected, name });
+        selected = join(selected, name);
+        action = "open";
+      }
       setBusy("Reading workspace");
       let project: Project;
       try {
@@ -430,6 +449,17 @@ function App() {
       );
       advance(1);
       await browse("");
+      if (fileName) {
+        const raw = await disk<string>("read", fileName);
+        put((old) => [
+          old.find((d) => d.path === fileName) ?? {
+            path: fileName,
+            raw,
+            draft: normal(raw),
+          },
+          ...old.filter((d) => d.path !== fileName),
+        ]);
+      }
     });
   }
   async function refreshGit() {
@@ -546,6 +576,10 @@ function App() {
         tell("Saved a separate copy");
         await refreshGit();
       });
+      return;
+    }
+    if (!p && solo && dialog === "New folder") {
+      void load("", "makeFolder");
       return;
     }
     if (dialog === "New project") {
@@ -705,6 +739,11 @@ function App() {
         return;
       }
       if (lock.current || boot) return;
+      if (!dialog && e.altKey && !e.ctrlKey && /^[1-5]$/.test(e.key)) {
+        e.preventDefault();
+        visit(destinations[Number(e.key) - 1][0]);
+        return;
+      }
       if (e.key === "Escape") {
         if (!dialog && focusMode) calm(false);
         show("");
@@ -953,166 +992,178 @@ function App() {
               </div>
             )}
             <div className="body" inert={!!dialog || !!busy || !!setup}>
-              <nav
-                className={solo ? "editorRail" : ""}
-                hidden={hub && focusMode}
-              >
-                <button
-                  aria-label="GUOI home"
-                  data-tip="GUOI home"
-                  className={route === "home" ? "active" : ""}
-                  onClick={() => visit("home")}
-                >
-                  <Grid2x2 />
-                </button>
-                {hub && !solo && p && (
+              {!(hub && focusMode) && (
+                <Rails
+                  route={route}
+                  visit={visit}
+                  tab={labTab}
+                  select={setLab}
+                />
+              )}
+              {route === "vm" && (
+                <nav aria-label="Machine tools" className="studioRail">
                   <button
-                    data-tip="Memory Lane"
-                    aria-label="Memory Lane"
-                    onClick={() => modal("Memory Lane")}
+                    data-tip="New machine"
+                    aria-label="New machine"
+                    onClick={() => setVM({ type: "new", n: Date.now() })}
                   >
-                    <Flower2 />
+                    <Plus />
                   </button>
-                )}
-                {hub && (
                   <button
-                    aria-label="Commands"
-                    data-tip="Commands (Ctrl + Shift + P)"
-                    onClick={() => modal("Commands")}
+                    data-tip="Check QEMU"
+                    aria-label="Probe QEMU"
+                    onClick={() => setVM({ type: "probe", n: Date.now() })}
                   >
-                    <Command />
+                    <RefreshCw />
                   </button>
-                )}
-                {hub && !solo && (
                   <button
-                    aria-label="Labs"
-                    data-tip="Labs"
-                    onClick={() => visit("labs")}
+                    data-tip="Tool setup"
+                    aria-label="Machine setup"
+                    onClick={() => modal("Tool setup")}
                   >
-                    <FlaskConical />
+                    <Wrench />
                   </button>
-                )}
-                {hub && p && (
-                  <button
-                    aria-label="Terminal"
-                    data-tip="Terminal (Ctrl + `)"
-                    onClick={() => modal("Terminal")}
-                  >
-                    <TerminalSquare />
-                  </button>
-                )}
-                {solo ? (
-                  <>
+                </nav>
+              )}
+              {hub && !focusMode && (
+                <nav aria-label="Workspace tools" className="editorRail">
+                  {hub && !solo && p && (
                     <button
-                      aria-label="Open another folder"
-                      data-tip="Open folder"
-                      onClick={() => load()}
+                      data-tip="Memory Lane"
+                      aria-label="Memory Lane"
+                      onClick={() => modal("Memory Lane")}
                     >
-                      <FolderOpen />
+                      <Flower2 />
                     </button>
-                    {doc && (
+                  )}
+                  {hub && (
+                    <button
+                      aria-label="Commands"
+                      data-tip="Commands (Ctrl + Shift + P)"
+                      onClick={() => modal("Commands")}
+                    >
+                      <Command />
+                    </button>
+                  )}
+                  {hub && p && (
+                    <button
+                      aria-label="Terminal"
+                      data-tip="Terminal (Ctrl + `)"
+                      onClick={() => modal("Terminal")}
+                    >
+                      <TerminalSquare />
+                    </button>
+                  )}
+                  {solo ? (
+                    <>
                       <button
-                        aria-label="Live preview"
-                        aria-pressed={desk.preview}
-                        data-tip="Live preview"
-                        onClick={() => {
-                          desk.divide(false);
-                          desk.view(!desk.preview);
-                        }}
+                        aria-label="Open another folder"
+                        data-tip="Open folder"
+                        onClick={() => load()}
                       >
-                        <PanelsTopLeft />
+                        <FolderOpen />
                       </button>
-                    )}
-                    <button
-                      aria-label="Editor plugins"
-                      data-tip="Editor plugins"
-                      onClick={() => modal("Plugins")}
-                    >
-                      <Puzzle />
-                    </button>
-                  </>
-                ) : hub ? (
-                  <>
-                    <button
-                      data-tip="Project hub"
-                      aria-label="Project hub"
-                      className={!p ? "active" : ""}
-                      onClick={home}
-                    >
-                      <House />
-                    </button>
-                    {p ? (
-                      icons.map((Icon, n) => (
+                      <button
+                        aria-label="Open file"
+                        data-tip="Open file"
+                        onClick={() => load("", "single")}
+                      >
+                        <FileCode2 />
+                      </button>
+                      {doc && (
                         <button
-                          data-tip={pages[n]}
-                          aria-label={pages[n]}
-                          key={n}
-                          aria-current={page === n ? "page" : undefined}
-                          className={page === n ? "active" : ""}
+                          aria-label="Live preview"
+                          aria-pressed={desk.preview}
+                          data-tip="Live preview"
                           onClick={() => {
-                            go(n);
-                            filter("");
-                            if (n === 0)
-                              void run("Reading folder", () => browse(dir));
-                            else void run("Reading Git", refreshGit);
+                            desk.divide(false);
+                            desk.view(!desk.preview);
                           }}
                         >
-                          <Icon />
+                          <PanelsTopLeft />
                         </button>
-                      ))
-                    ) : (
-                      <>
-                        <button
-                          data-tip="Open folder"
-                          aria-label="Open folder"
-                          onClick={() => load()}
-                        >
-                          <FolderOpen />
-                        </button>
-                        <button
-                          data-tip="Create project"
-                          aria-label="Create project"
-                          onClick={() => modal("New project")}
-                        >
-                          <FolderPlus />
-                        </button>
+                      )}
+                      <button
+                        aria-label="Editor plugins"
+                        data-tip="Editor plugins"
+                        onClick={() => modal("Plugins")}
+                      >
+                        <Puzzle />
+                      </button>
+                    </>
+                  ) : hub ? (
+                    <>
+                      <button
+                        data-tip="Project hub"
+                        aria-label="Project hub"
+                        className={!p ? "active" : ""}
+                        onClick={home}
+                      >
+                        <House />
+                      </button>
+                      {p ? (
+                        icons.map((Icon, n) => (
+                          <button
+                            data-tip={pages[n]}
+                            aria-label={pages[n]}
+                            key={n}
+                            aria-current={page === n ? "page" : undefined}
+                            className={page === n ? "active" : ""}
+                            onClick={() => {
+                              go(n);
+                              filter("");
+                              if (n === 0)
+                                void run("Reading folder", () => browse(dir));
+                              else void run("Reading Git", refreshGit);
+                            }}
+                          >
+                            <Icon />
+                          </button>
+                        ))
+                      ) : (
+                        <>
+                          <button
+                            data-tip="Open folder"
+                            aria-label="Open folder"
+                            onClick={() => load()}
+                          >
+                            <FolderOpen />
+                          </button>
+                          <button
+                            data-tip="Create project"
+                            aria-label="Create project"
+                            onClick={() => modal("New project")}
+                          >
+                            <FolderPlus />
+                          </button>
 
-                        <button
-                          data-tip="Plugin library"
-                          aria-label="Plugin library"
-                          onClick={() => modal("Plugins")}
-                        >
-                          <Puzzle />
-                        </button>
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <button
-                      aria-label="Project Hub"
-                      data-tip="Project Hub"
-                      onClick={() => visit("hub")}
-                    >
-                      <FolderOpen />
-                    </button>
-                    <button
-                      aria-label="Labs"
-                      data-tip="Labs"
-                      className={route === "labs" ? "active" : ""}
-                      onClick={() => visit("labs")}
-                    >
-                      <FlaskConical />
-                    </button>
-                  </>
-                )}
-              </nav>
+                          <button
+                            data-tip="Plugin library"
+                            aria-label="Plugin library"
+                            onClick={() => modal("Plugins")}
+                          >
+                            <Puzzle />
+                          </button>
+                        </>
+                      )}
+                    </>
+                  ) : null}
+                </nav>
+              )}
               {!hub ? (
                 <div className="hubScroll">
                   {route === "vm" ? (
-                    <Machines tools={() => modal("Tool setup")} />
+                    <Machines
+                      action={vmAction}
+                      tools={() => modal("Tool setup")}
+                    />
                   ) : route === "labs" ? (
-                    <Labs state={models} chat={() => modal("My character")} />
+                    <Labs
+                      tab={labTab}
+                      chooseTab={setLab}
+                      state={models}
+                      chat={() => modal("My character")}
+                    />
                   ) : (
                     <Home
                       name={character.name}
@@ -1124,6 +1175,10 @@ function App() {
               ) : solo && !p ? (
                 <div className="hubScroll">
                   <EditorStart
+                    recent={recent.map((x) => x.path)}
+                    reopen={load}
+                    file={() => load("", "single")}
+                    folder={() => modal("New folder")}
                     open={() => load()}
                     tools={() => modal("Tool setup")}
                     plugins={() => modal("Plugins")}
@@ -1378,7 +1433,9 @@ function App() {
                                   onClick={() => edit(x)}
                                 >
                                   <span dir="auto">{base(x.path)}</span>
-                                  {changed(x) && <b aria-label="Unsaved changes">•</b>}
+                                  {changed(x) && (
+                                    <b aria-label="Unsaved changes">•</b>
+                                  )}
                                 </button>
                               ))}
                             </div>
@@ -1610,7 +1667,7 @@ function App() {
                 </div>
               )}
             </div>
-            {!solo && <Walkers reduce={reduce} pets={activePlugins} />}
+            <Walkers key={route} reduce={reduce} pets={activePlugins} />
             <footer inert={!!dialog || !!busy || !!setup}>
               {hub && !solo && p?.branch ? (
                 <>
@@ -1648,7 +1705,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.45.25
+              v1.55.33
             </footer>
             {busy && (
               <div className="loading" role="status">
@@ -1704,14 +1761,22 @@ function App() {
                     ) ? (
                     <Palette
                       initial={dialog}
-                      openTerminal={solo ? () => {
-                        show("");
-                        calm(false);
-                        dock(true);
-                        requestAnimationFrame(() => {
-                          document.querySelector<HTMLTextAreaElement>(".docked .xterm textarea")?.focus();
-                        });
-                      } : undefined}
+                      openTerminal={
+                        solo
+                          ? () => {
+                              show("");
+                              calm(false);
+                              dock(true);
+                              requestAnimationFrame(() => {
+                                document
+                                  .querySelector<HTMLTextAreaElement>(
+                                    ".docked .xterm textarea",
+                                  )
+                                  ?.focus();
+                              });
+                            }
+                          : undefined
+                      }
                       root={p?.path || ""}
                       desk={desk}
                       close={show}
@@ -1835,16 +1900,20 @@ function App() {
                         />
                       </label>
                       <p>
-                        {dialog === "New project"
-                          ? "Choose a parent folder next. A new Git repository will be created inside it."
-                          : "In " +
-                            join(
-                              p?.path || "",
-                              dialog === "Keep a copy"
-                                ? doc?.path.split("/").slice(0, -1).join("/") ||
-                                    ""
-                                : dir,
-                            )}
+                        {!p && solo && dialog === "New folder"
+                          ? "Choose a parent folder next."
+                          : dialog === "New project"
+                            ? "Choose a parent folder next. A new Git repository will be created inside it."
+                            : "In " +
+                              join(
+                                p?.path || "",
+                                dialog === "Keep a copy"
+                                  ? doc?.path
+                                      .split("/")
+                                      .slice(0, -1)
+                                      .join("/") || ""
+                                  : dir,
+                              )}
                       </p>
                       <button
                         className="primary"

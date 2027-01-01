@@ -30,7 +30,7 @@ const pages = [
   [
     pets,
     "A little company",
-    "Open Plugins with the puzzle button. Install Pets from GitHub to meet Miso. Choose a pace in Pets settings. Tap your cat for a heart.",
+    "Open Plugins with the puzzle button. Install Pets from GitHub to meet Miso. Choose a cat size or a bird in Pets settings. Tap your cat for a heart.",
   ],
   [
     prism,
@@ -40,7 +40,7 @@ const pages = [
   [
     labs,
     "Give words a voice",
-    "Use Labs → Models to install Gooya, Amir or Qwen. Track each download, then open AI to read Persian aloud.",
+    "Use Labs → Models to install Gooya, Amir or Qwen. Track each download, then open Voice to read Persian aloud and save WAV audio.",
   ],
 ];
 const names = [
@@ -111,7 +111,14 @@ const hairShades = coats.map(([, shade]) => {
   shadePicker.fillStyle = shade;
   return shadePicker.fillStyle;
 });
-const hatShades = ["#4ac6a5", "#ffcb5c", "#fc785f", "#6bea93", "#e3465c", "#ffcb5c"];
+const hatShades = [
+  "#4ac6a5",
+  "#ffcb5c",
+  "#fc785f",
+  "#6bea93",
+  "#e3465c",
+  "#ffcb5c",
+];
 const outfitShades = ["#fe8769", "#fe8769", "#cd3157", "#ffffff", "#fc7ac2"];
 const defaults = {
   name: "Guoi",
@@ -209,7 +216,8 @@ export function portrait(a: Look) {
         .replace(
           "</svg>",
           tint(hat, a.hatColor || hatShades[a.Hat]) +
-            tint(outfit, a.outfitColor || outfitShades[a.Outfit]) + "</svg>",
+            tint(outfit, a.outfitColor || outfitShades[a.Outfit]) +
+            "</svg>",
         ),
     )
   );
@@ -218,7 +226,7 @@ export function useIcon(win: AppWindow | null, url: string) {
   useEffect(() => {
     if (!win) return;
     let stale = false;
-    let linked=false;
+    let linked = false;
     const img = new Image();
     img.src = url;
     const apply = () =>
@@ -242,9 +250,13 @@ export function useIcon(win: AppWindow | null, url: string) {
                 pixels: Array.from(ctx.getImageData(0, 0, 64, 64).data),
               }).catch(() => {});
               await invoke("sync_taskbar");
-              if(!stale&&!linked){
-                linked=true;
-                void invoke("shortcut_portrait",{pixels:Array.from(ctx.getImageData(0,0,64,64).data)}).catch(()=>{linked=false})
+              if (!stale && !linked) {
+                linked = true;
+                void invoke("shortcut_portrait", {
+                  pixels: Array.from(ctx.getImageData(0, 0, 64, 64).data),
+                }).catch(() => {
+                  linked = false;
+                });
               }
             }
           } finally {

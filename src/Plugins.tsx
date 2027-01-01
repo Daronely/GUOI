@@ -1,3 +1,4 @@
+import { Bird } from "./Bird";
 import { memo, useState, useRef, useEffect } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import {
@@ -205,17 +206,28 @@ export function Walkers({ pets, reduce }: { pets: Plugin[]; reduce: boolean }) {
     q.addEventListener("change", update);
     return () => q.removeEventListener("change", update);
   }, []);
+  const [form, choose] = useState(localStorage.petForm || "Cat");
+  useEffect(() => {
+    const update = () => choose(localStorage.petForm);
+    window.addEventListener("guoi-pet", update);
+    return () => window.removeEventListener("guoi-pet", update);
+  }, []);
   return (
-    <div className="trail">
+    <div className="trail" data-form={form}>
       {pets.map((p, i) =>
         p.kind === "walker" ? (
-          <Wander still={reduce || still} key={p.id} pet={p} i={i} />
+          p.id === "pets" && form === "Bird" ? (
+            <Bird key={p.id} still={reduce || still} />
+          ) : (
+            <Wander still={reduce || still} key={p.id} pet={p} i={i} />
+          )
         ) : null,
       )}
     </div>
   );
 }
 function Options({ p, save }: { p: Plugin; save: (v: Plugin) => void }) {
+  const [form, choose] = useState(localStorage.petForm || "Cat");
   if (p.kind === "runner") return null;
   return (
     <details>
@@ -223,6 +235,23 @@ function Options({ p, save }: { p: Plugin; save: (v: Plugin) => void }) {
         <Sparkles />
         {p.name} settings
       </summary>
+      {p.id === "pets" && (
+        <div className="tools petChoices">
+          {["Kitten", "Cat", "Big cat", "Bird"].map((x) => (
+            <button
+              key={x}
+              aria-pressed={form === x}
+              onClick={() => {
+                localStorage.petForm = x;
+                choose(x);
+                window.dispatchEvent(new Event("guoi-pet"));
+              }}
+            >
+              {x}
+            </button>
+          ))}
+        </div>
+      )}
       {p.kind === "walker" ? (
         <label>
           Walking pace

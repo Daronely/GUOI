@@ -1,3 +1,6 @@
+import { Listening } from "./Listening";
+import { ModelRoom, useRoom, hosts } from "./ModelRoom";
+import { studio } from "./Rails";
 import { listen } from "@tauri-apps/api/event";
 import { useState, useEffect, useContext, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
@@ -20,26 +23,7 @@ import { Face } from "./Welcome";
 import guide from "./companion.md?raw";
 type Message = { role: string; content: string };
 type Proposal = { folder?: string; file?: string; text?: string };
-const providers = [
-  ["Local · Qwen", "", "Qwen 2.5 1.5B"],
-  [
-    "Groq",
-    "https://api.groq.com/openai/v1/chat/completions",
-    "llama-3.3-70b-versatile",
-  ],
-  ["OpenAI", "https://api.openai.com/v1/chat/completions", "gpt-4.1-mini"],
-  [
-    "Gemini",
-    "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-    "gemini-2.5-flash",
-  ],
-  [
-    "OpenRouter",
-    "https://openrouter.ai/api/v1/chat/completions",
-    "openai/gpt-4.1-mini",
-  ],
-  ["Custom", "http://localhost:11434/v1/chat/completions", ""],
-];
+const providers = hosts;
 const engine = (op: string, text = "", messages: Message[] = []) =>
   invoke<string>("engine", { op, text, messages });
 const models = [
@@ -79,8 +63,11 @@ function Meter({ data }: { data: Transfer & { at: number } }) {
         <i />
         {downloading && total > 0
           ? Math.floor((100 * done) / total) + "%"
-          : elapsed + "s"}
+          : downloading
+            ? "Size unknown"
+            : elapsed + "s"}
       </div>
+      {!downloading && <progress aria-label={stage} />}
       {downloading && (
         <>
           <progress max={total || 1} value={total ? done : undefined} />
@@ -100,6 +87,7 @@ function Meter({ data }: { data: Transfer & { at: number } }) {
   );
 }
 export function useEngines() {
+  const room = useRoom();
   const [text, setText] = useState(
       "سلام! به گوی خوش آمدی. امروز چه چیزی می‌سازی؟",
     ),
@@ -155,6 +143,7 @@ export function useEngines() {
     }
   }
   return {
+    room,
     ready,
     busy,
     error,
@@ -177,6 +166,14 @@ export function Home({
   name: string;
 }) {
   const face = useContext(Face);
+  const [title] = useState(() => {
+    const lines =
+      "Starlight clearing|Moonlit meadow|A quiet orbit|Where stars rest|The blue hour|Meet the moon|A sky of sparks|Small wonders|Hello, firefly|Cloud nine|A little light|Into the pines|A gentle start|Your secret lake|A softer day|Quiet currents|Wander awhile|Find your rhythm|Lantern hour|Night garden|Beyond the hills|One small step|Take your time|Make a wish|Room to dream|The next page|Stay curious|An open sky|A fresh chapter|Lilac skies|Just breathe|After the rain|Make a little magic|A slow sunrise|Begin again|Under the stars|Drift a little|By the water|A new adventure|This moment"
+        .split("|")
+        .filter((x) => x !== sessionStorage.lastTitle);
+    return (sessionStorage.lastTitle =
+      lines[Math.floor(Math.random() * lines.length)]);
+  });
   return (
     <main className="suite">
       <section className="hero">
@@ -186,7 +183,7 @@ export function Home({
             <span />
             GUOI　 /　 HOME
           </div>
-          <h1>Starlight clearing</h1>
+          <h1>{title}</h1>
           <p>What would you like to explore?</p>
           <button className="primary" onClick={chat}>
             <MessageCircle />
@@ -280,14 +277,18 @@ function Picker({
 }
 export function Labs({
   state,
+  tab,
+  chooseTab,
   chat,
 }: {
   state: ReturnType<typeof useEngines>;
+  tab: string;
+  chooseTab: (t: string) => void;
   chat: () => void;
 }) {
   const { text, write, voice, select } = state;
   const { ready, busy, error, start, audio, transfer } = state;
-  const [tab, chooseTab] = useState("AI");
+
   const reader = useRef<HTMLTextAreaElement>(null);
   const player = useRef<HTMLAudioElement>(null);
   // Only a fresh result in the visible reader should start playback.
@@ -310,18 +311,35 @@ export function Labs({
     <main className="labs">
       <div className="labTabs">
         <b>Labs</b>
-        {["AI", "Models"].map((t) => (
-          <button key={t} aria-pressed={tab === t} onClick={() => chooseTab(t)}>
-            {t}
+        {studio.map(([t, label, Icon]) => (
+          <button
+            aria-label={t}
+            key={t}
+            aria-pressed={tab === t}
+            onClick={() => chooseTab(t)}
+          >
+            <Icon />
+            {label}
           </button>
         ))}
-        <i />
-        <button onClick={chat}>
-          <MessageCircle />
-          Chat
-        </button>
       </div>
-      <h1>{tab === "AI" ? "Voice studio" : "Local models"}</h1>
+      <h1>
+        {tab === "AI"
+          ? "Voice studio"
+          : tab === "Chat"
+            ? "Model chat"
+            : tab === "Compare"
+              ? "Benchmark"
+              : "Local models"}
+      </h1>
+      {(tab === "Chat" || tab === "Compare") && (
+        <ModelRoom
+          room={state.room}
+          ready={!!ready.chat}
+          models={() => chooseTab("Models")}
+          compare={tab === "Compare"}
+        />
+      )}
       {busy && busy.startsWith("install") && (
         <Meter
           data={
@@ -336,7 +354,10 @@ export function Labs({
           }
         />
       )}
-      <div className={tab === "Models" ? "modelsOnly" : "readerOnly"}>
+      <div
+        hidden={tab !== "AI" && tab !== "Models"}
+        className={tab === "Models" ? "modelsOnly" : "readerOnly"}
+      >
         <div className="labGrid">
           <section>
             <h2>
@@ -358,7 +379,9 @@ export function Labs({
                 pick={(i) => select(i ? "speak" : "gooya")}
               />
               <i />
-              {text.length}/600
+              <span className="counter" title="Characters used">
+                {text.length} / 600
+              </span>
               <button
                 className="primary"
                 disabled={!ready[voice] || !text.trim() || !!busy}
@@ -368,10 +391,7 @@ export function Labs({
               </button>
             </div>
             {audio && (
-              <>
-                <audio ref={player} controls src={audio} />
-                <small role="status">Audio ready</small>
-              </>
+              <Listening key={audio.slice(-80)} audio={audio} player={player} />
             )}
             <p>
               {!ready[voice] && (

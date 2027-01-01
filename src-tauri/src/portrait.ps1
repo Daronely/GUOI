@@ -7,7 +7,7 @@ foreach($folder in $folders){
    $shortcut=$shell.CreateShortcut($file.FullName)
    if($shortcut.TargetPath -ne $env:GUOI_EXE){continue}
    $icon="$env:GUOI_ICON,0"
-   if($shortcut.IconLocation.Replace(', ', ',') -ne $icon){
+   if(([string]$shortcut.IconLocation).Replace(', ', ',') -ne $icon){
      $shortcut.IconLocation=$icon
      $shortcut.Save()
    }

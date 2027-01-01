@@ -3,6 +3,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
   FolderOpen,
+  FolderPlus,
+  SquareCode,
+  Clock3,
   Puzzle,
   Wrench,
   TerminalSquare,
@@ -22,84 +25,116 @@ import {
 import "@xterm/xterm/css/xterm.css";
 
 export function CodeMark() {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      width="32"
-      height="32"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="2" y="4" width="28" height="24" rx="6" />
-      <path d="M3 11h26M8 7.5h.3m4 0h.3M11 16l-4 3 4 3m10-6 4 3-4 3" />
-      <path stroke="var(--mint)" d="m18 14-4 10" />
-    </svg>
-  );
+  return <SquareCode />;
 }
 export function EditorStart({
   open,
+  file,
+  folder,
+  recent,
+  reopen,
   tools,
   plugins,
 }: {
+  file: () => void;
+  folder: () => void;
+  recent: string[];
+  reopen: (x: string) => void;
   open: () => void;
   tools: () => void;
   plugins: () => void;
 }) {
   return (
     <main className="codeStart">
-      <svg
-        className="codeArt"
-        viewBox="0 0 224 132"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path d="M26 112H210" stroke="currentColor" opacity=".3" />
-        <g stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round">
-          <path d="M76 99V110M115 99V110M62 110H129" />
-          <rect x="34" y="23" width="125" height="76" rx="8" fill="#211e39" />
-          <path d="M34 39H159M50 30h2m5 0h2m5 0h2" />
-          <path
-            stroke="#72e6be"
-            d="M53 56h32m-23 10h39m-39 10h20m-29 10h15"
-            strokeLinecap="round"
-          />
-          <path d="M91 56h17M88 76h35" stroke="#fcbb8e" strokeLinecap="round" />
-          <path
-            d="M157 111v-11c-8-3-10-10-10-17V64l13 7h15l14-7v19c0 8-2 12-9 17v11z"
-            fill="#9482e1"
-          />
-          <path d="M156 85h4m15 0h4m-13 5h4" stroke="#211e39" />
-          <path d="M180 110c25 0 24-19 18-21m-32 21v-6m6 6v-6" />
-          <path d="M183 20v16m-8-8h16M16 53v12m-6-6h12M124 6v9m-4-4h8" />
-        </g>
-      </svg>
-      <div className="codeIntro">
-        <CodeMark />
-        <div>
-          <small>GUOI / WORKSPACE</small>
-          <h1>Editor</h1>
+      <section className="deskIntro">
+        <svg
+          className="codeArt"
+          viewBox="0 0 224 132"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M26 112H210" stroke="currentColor" opacity=".3" />
+          <g stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round">
+            <path d="M76 99V110M115 99V110M62 110H129" />
+            <rect x="34" y="23" width="125" height="76" rx="8" fill="#211e39" />
+            <path d="M34 39H159M50 30h2m5 0h2m5 0h2" />
+            <path
+              stroke="#72e6be"
+              d="M53 56h32m-23 10h39m-39 10h20m-29 10h15"
+              strokeLinecap="round"
+            />
+            <path
+              d="M91 56h17M88 76h35"
+              stroke="#fcbb8e"
+              strokeLinecap="round"
+            />
+            <path
+              d="M157 111v-11c-8-3-10-10-10-17V64l13 7h15l14-7v19c0 8-2 12-9 17v11z"
+              fill="#9482e1"
+            />
+            <path d="M156 85h4m15 0h4m-13 5h4" stroke="#211e39" />
+            <path d="M180 110c25 0 24-19 18-21m-32 21v-6m6 6v-6" />
+            <path d="M183 20v16m-8-8h16M16 53v12m-6-6h12M124 6v9m-4-4h8" />
+          </g>
+        </svg>
+        <div className="codeIntro">
+          <CodeMark />
+          <div>
+            <small>GUOI / WORKSPACE</small>
+            <h1>Editor</h1>
+          </div>
         </div>
-      </div>
-      <p>Choose a folder for your files, tabs and terminal.</p>
-      <button className="primary" onClick={open}>
-        <FolderOpen />
-        Open folder <kbd>Ctrl O</kbd>
-      </button>
-      <div className="codeCards">
-        <button onClick={plugins}>
-          <Puzzle />
-          <strong>Editor plugins</strong>
-          <small>Web Lens, Prism and runners</small>
-        </button>
-        <button onClick={tools}>
-          <Wrench />
-          <strong>Tool setup</strong>
-          <small>Python, PHP and language servers</small>
-        </button>
+        <p>Choose a folder for your files, tabs and terminal.</p>
+        <div className="deskActions">
+          <button className="primary" onClick={open}>
+            <FolderOpen />
+            Open folder <kbd>Ctrl O</kbd>
+          </button>
+          <button onClick={file}>
+            <FileCode2 />
+            Open file
+          </button>
+          <button onClick={folder}>
+            <FolderPlus />
+            New folder
+          </button>
+        </div>
+      </section>
+      <div className="deskLower">
+        <section>
+          <h2>
+            <Clock3 />
+            Recent folders
+          </h2>
+          {recent.length === 0 ? (
+            <p>Open a file or folder to start your first session.</p>
+          ) : (
+            recent.map((x) => (
+              <button
+                className="recentDesk"
+                key={x}
+                title={x}
+                onClick={() => reopen(x)}
+              >
+                <FolderOpen />
+                <bdi>{x.split(/[\\/]/).filter(Boolean).pop()}</bdi>
+                <small>{x}</small>
+              </button>
+            ))
+          )}
+        </section>
+        <div className="codeCards">
+          <button onClick={plugins}>
+            <Puzzle />
+            <strong>Editor plugins</strong>
+            <small>Web Lens, Prism and runners</small>
+          </button>
+          <button onClick={tools}>
+            <Wrench />
+            <strong>Tool setup</strong>
+            <small>Python, PHP and language servers</small>
+          </button>
+        </div>
       </div>
       <div className="codeHints">
         <span>

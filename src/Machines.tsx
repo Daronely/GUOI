@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Monitor, Plus, Play, Camera, Disc, RotateCcw } from "lucide-react";
@@ -12,7 +12,13 @@ const fresh = () => ({
   id: crypto.randomUUID(),
 });
 type VM = ReturnType<typeof fresh>;
-export function Machines({ tools }: { tools: () => void }) {
+export function Machines({
+  tools,
+  action,
+}: {
+  action: { type: string; n: number };
+  tools: () => void;
+}) {
   const [list, set] = useState<VM[]>(() =>
     JSON.parse(localStorage.machines || "[]"),
   );
@@ -21,6 +27,14 @@ export function Machines({ tools }: { tools: () => void }) {
     [note, say] = useState("Install QEMU in Tool setup, then check it here."),
     [shots, show] = useState<string[]>([]),
     [snapshot, name] = useState("clean");
+  useEffect(() => {
+    if (!action.n || busy) return;
+    if (action.type === "new") {
+      pick(fresh());
+      show([]);
+      say("Ready for a new disk.");
+    } else if (action.type === "probe") void act("probe");
+  }, [action.n]);
   const exists = list.some((x) => x.id === pc.id);
   function save(db: VM[]) {
     localStorage.machines = JSON.stringify(db);

@@ -58,11 +58,11 @@ def check_labs(page):
     page.evaluate("window.starts = 0;document.addEventListener('play', () => window.starts++, true)")
     button("Read aloud").click()
     player = page.locator("audio")
-    player.wait_for()
+    player.wait_for(state="attached")
     page.wait_for_function("window.starts === 1")
     button("GUOI home").click()
     button("Labs").first.click()
-    player.wait_for()
+    player.wait_for(state="attached")
     page.wait_for_timeout(600)
     print("play count after navigation", page.evaluate("window.starts"))
     assert page.evaluate("window.starts") == 1, "Previous audio restarted on returning to Labs"
@@ -71,7 +71,7 @@ def check_labs(page):
     reader.fill("متن بعدی")
     assert not player.count(), "Old audio is still marked ready for edited text"
     button("Read aloud").click()
-    player.wait_for()
+    player.wait_for(state="attached")
     voice.click(); button("Gooya").click()
     assert not player.count(), "Old audio remains after switching voices"
     page.evaluate("window.delaySpeech = true")

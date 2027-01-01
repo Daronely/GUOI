@@ -192,6 +192,7 @@ fn main() {
             sync_taskbar,
             desktop::tray_icon,
             desktop::export_wave,
+            create_directory,
             desktop::shortcut_portrait,
             desktop::character_file,
             desktop::startup,
@@ -245,4 +246,13 @@ mod tests {
         assert!(loaded.history[0].ends_with("first"));
         fs::remove_dir_all(root).unwrap()
     }
+}
+
+#[tauri::command]
+fn create_directory(parent: String, name: String) -> Result<(), String> {
+    let base = Path::new(&parent);
+    if !base.is_dir() || name.is_empty() || name.contains(['/', '\\']) {
+        return Err("Choose a parent directory and one folder name.".into());
+    }
+    fs::create_dir(files::resolve(base, &name)?).map_err(|e| e.to_string())
 }

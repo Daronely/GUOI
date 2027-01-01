@@ -13,6 +13,13 @@ public class Pointer {
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hwnd);
 }
 '@
+if($env:GITHUB_ACTIONS -eq 'true'){
+ $testLink=Join-Path ([Environment]::GetFolderPath("DesktopDirectory")) "GUOI-Test.lnk"
+ $linkShell=New-Object -ComObject WScript.Shell
+ $link=$linkShell.CreateShortcut($testLink)
+ $link.TargetPath="$env:LOCALAPPDATA\GUOI\guoi.exe"
+ $link.Save()
+}
 $app=Start-Process "$env:LOCALAPPDATA\GUOI\guoi.exe" -PassThru
 Start-Sleep -Seconds 6
 $app.Refresh()
@@ -85,6 +92,15 @@ $small=[Pointer]::SendMessageW($app.MainWindowHandle,127,[UIntPtr]::Zero,[IntPtr
 $big=[Pointer]::SendMessageW($app.MainWindowHandle,127,[UIntPtr]1,[IntPtr]::Zero)
 if ($small -eq [IntPtr]::Zero -or $small -eq $before -or $small -ne $big) {throw "Window icons mismatch ($before,$small,$big)"}
 Write-Host 'PASS tour, companion and both Windows icon sizes'
+if($testLink){
+ for($attempt=0;$attempt -lt 35;$attempt++){
+  Start-Sleep -Milliseconds 300
+  $ico=$linkShell.CreateShortcut($testLink).IconLocation.Split(',')[0]
+  if($ico -and (Test-Path -LiteralPath $ico)){break}
+ }
+ if(!$ico -or !(Test-Path -LiteralPath $ico) -or $ico -notlike '*portraits*.ico'){throw 'Missing character shortcut'}
+ Write-Host 'PASS custom desktop shortcut'
+}
 Capture 'home'
 Hit 'Editor'
 $null=Locate 'Editor plugins'
@@ -282,6 +298,14 @@ if ($env:GUOI_AI -eq 'yes') {
  Hit 'Read aloud'
  $null=Locate 'Audio ready' 240
  Capture 'gooya'
+ Hit 'Download WAV'
+ Start-Sleep -Seconds 2
+ $wavePath=Join-Path $env:RUNNER_TEMP 'guoi-recording.wav'
+ [System.Windows.Forms.SendKeys]::SendWait("^a$wavePath{ENTER}")
+ Start-Sleep -Seconds 2
+ $wav=[IO.File]::ReadAllBytes($wavePath)
+ if($wav.Length -lt 1000 -or [Text.Encoding]::ASCII.GetString($wav,8,4) -ne 'WAVE'){throw 'Invalid recording'}
+ Write-Host 'PASS native WAV export'
  Write-Host 'PASS downloaded Gooya and synthesized Persian audio in GUOI'
  Hit 'Models'
  Hit 'Install Qwen 2.5 · Chat'
@@ -294,6 +318,13 @@ if ($env:GUOI_AI -eq 'yes') {
  Capture 'qwen'
  Write-Host 'PASS local companion response'
  Hit 'Close dialog'
+ Hit 'Compare'
+ Hit 'Choose model B'
+ Hit 'Use On device B'
+ Hit 'Run benchmark'
+ $null=Locate 'Benchmark complete' 1000
+ Capture 'benchmark'
+ Write-Host 'PASS two local Qwen benchmark runs'
 }
 $portrait = Join-Path $env:APPDATA 'com.daronely.guoi\character.json'
 if (!(Test-Path $portrait) -or !(Get-Content $portrait -Raw | ConvertFrom-Json).name) {throw 'Missing character backup'}
@@ -329,6 +360,7 @@ if ($env:GUOI_AI -eq 'yes') {
   Hit 'Meadow'
   $null=Locate 'Close file'
   Capture 'restored'
+  if($testLink -and $linkShell.CreateShortcut($testLink).IconLocation.Split(',')[0] -ne $ico){throw 'Lost custom shortcut'}
   Write-Host 'PASS second launch with matching icon handles and restored editor'
   Hit 'Close'
   if (!$app.WaitForExit(5500)) {throw 'Final exit failed'}

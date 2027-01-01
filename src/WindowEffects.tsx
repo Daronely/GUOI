@@ -167,11 +167,19 @@ export function Tooltips() {
   }>();
   useEffect(() => {
     let timer: number;
-    function clear() {
+    function withinTip(e?: Event) {
+      if (!(e instanceof PointerEvent) || !(e.relatedTarget instanceof Element))
+        return false;
+      const tip = (e.target as Element)?.closest?.("[data-tip]");
+      return !!tip && tip.contains(e.relatedTarget);
+    }
+    function clear(e?: Event) {
+      if (withinTip(e)) return;
       clearTimeout(timer);
       set(undefined);
     }
     function show(e: Event) {
+      if (withinTip(e)) return;
       const el = (e.target as Element)?.closest?.<HTMLElement>("[data-tip]");
       if (!el) return;
       clear();

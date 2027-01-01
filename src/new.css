@@ -94,7 +94,8 @@ body,
     opacity: 0;
   }
 }
-header .pinned:before {
+header .pinned:after {
+  pointer-events: none;
   content: "";
   position: absolute;
   width: 4px;
