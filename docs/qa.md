@@ -106,3 +106,9 @@ The independent loopback run used the real 1.5B Qwen GGUF from Labs behind a tem
 Run tests/desktop.py with Vite running. It simulates updater events (3 of 8 MiB), checks menu and caption bounds at three window sizes in five workspaces and exercises keyboard navigation, Help, Settings and Go. tests/editor-layout.py covers PHP setup after a missing runtime, including the footer bounds. tests/studio.py checks the model download meter and invalidation of results after editing a prompt. The real Windows runtime check separately installs PHP and verifies the localhost response.
 
 The credential test runs an HTTP API on a random loopback port and checks HTTP errors, redirects, invalid JSON, incomplete responses and a final chat request using the retained credential. tests/connections.py separately simulates the shared Credential Manager slot while testing draft retention in Compare.
+
+## Notes and fixed status bar · 1.70.58
+
+Run `python tests/notebook.py` against Vite. The fixture compares both footer and modal rectangles before and during a held GitHub request, exercises a simulated model catalog and preserves a disabled plugin's speed across upgrades. It checks opacity as well as live text in a second browser page. Verify the real window separately with tests/windows-mouse.ps1. Add a note, pin its independent window, capture its content, then close it before resuming the main tour. On Windows check that a manual app update result takes precedence over recent plugin feedback.
+
+Check the desktop clock and note window again after disabling Close to system tray. With Reduce motion off, look for scrolling code clipped inside the monitor and a sleeping kitten. With it on, verify that neither moves.

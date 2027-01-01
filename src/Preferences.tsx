@@ -223,13 +223,21 @@ export function Guide({
         and run Git tools. Only run trusted commands. The flower opens Memory
         Lane.
       </p>
+      <h3>Notes &amp; Widgets</h3>
+      <p>
+        Capture a thought from Editor or open Notes with Alt+6. Choose Make
+        widget, connect to Notes and select one page. Keep Close to system tray
+        enabled. Drag the dotted handle and use the pin to keep a widget above
+        other apps.
+      </p>
       <h3>Plugins &amp; updates</h3>
       <p>
         Open Plugins in the menu bar to install packages from GitHub. Search for
         PHP to find Web Lens, then choose PHP in Tool setup. The wrench, GitHub,
         guide and theme controls sit beside Local workspace. They stay on this
-        device until removed. Use Update to fetch a new package. The launcher
-        checks signed app releases separately at startup.
+        device until removed. After a signed app upgrade, installed packages and
+        compatible weights refresh automatically. On other starts, choose Update
+        or Later. Watch progress in the footer.
       </p>
       <h3>License · © Daronely</h3>
       <p>

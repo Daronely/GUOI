@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.70.58 — A notebook on your desktop
+
+- Write local Markdown notes with search, pinning, checklists, color, duplicate and trash recovery. Use Alt+6.
+- Link one note at a time to a movable desktop widget with live text, optional pinning and an Edit shortcut. Close to system tray must stay on.
+- Place a desk clock from Widgets (Alt+7). Close a widget to remove it from the next session.
+- Capture a quick note from Editor. The desk cat dozes beside scrolling code when motion is enabled.
+- Right-click controls and text for local actions. The native web page Save As menu is suppressed.
+- Refresh installed plugins and compatible model weights after an app upgrade. On normal starts, choose Update or Later.
+- Keep the status bar and dialog stationary during plugin checks. Model downloads share that bar.
+- Normalize pasted Groq authorization headers and distinguish unavailable models from key failures.
+- Keep the navigation rail compact and put Plugins after Help.
+- Use matching scrollbars inside dialogs and plugin lists.
+- Space out Settings actions and make the entire About card open GitHub.
+- Keep the bird on visible Labs controls. Pets 1.5.0 adds a sleeping pose.
+
 ## 1.64.52 — Menus, PHP Tools and visible downloads
 
 - Navigate with Go, Tools and Help menus alongside File, Plugins and the active workspace menu. Use arrow keys to move between menus.

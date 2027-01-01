@@ -64,3 +64,7 @@ Walkers can add an optional actions object with sit, look, scratch, lick, stand 
 For an editor theme, copy prism/plugin.json and change the ID, metadata and languages. The highlight kind uses six hex colors for keywords, strings, numbers, tags and functions, properties, and types. Bracket pairs cycle through that same palette. Test with Python and HTML before submitting.
 
 Open the puzzle button on any screen. A walker can appear anywhere, Prism colors the editor and a runner enables Run for its language. The reserved runner IDs are python, native-c, java and dotnet. These packages contain metadata and no executable code. New adapters require a reviewed native change.
+
+### Package refresh
+
+Pets 1.5.0 adds a sleeping sit cycle. Keep a stable ID and kind, increment the package version for changed content and stay below 64 KiB. GUOI checks installed declarative packages on startup. It keeps local enablement, walking speed and Prism settings. It applies newer packages after an application upgrade and offers Update or Later on ordinary launches. No plugin is bundled into the installer.

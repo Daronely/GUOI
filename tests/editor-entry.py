@@ -41,8 +41,8 @@ with sync_playwright() as pw:
     click("Save character")
     page.locator(".shelf").get_by_role("button", name="Editor", exact=True).click()
     page.locator(".codeStart").get_by_role("button", name="New folder").click()
-    page.fill("form input", "Snow")
-    page.locator("form button").first.click()
+    page.fill("[role=dialog] form input", "Snow")
+    page.locator("[role=dialog] form button").first.click()
     page.wait_for_function("window.loaded?.path==='C:/Garden/Snow'")
     assert page.evaluate(
         "window.created.name==='Snow' && window.created.parent==='C:/Garden'"

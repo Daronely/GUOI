@@ -118,3 +118,9 @@ The public installer matched latest.json and passed independent updater signatur
 ### Installed releases 1.61.47 and 1.64.52
 
 Both public downloads passed independent updater signature verification and 28 installed checks each. [1.61.47](https://github.com/Daronely/GUOI/actions/runs/53138985819) and [1.64.52](https://github.com/Daronely/GUOI/actions/runs/53139988654) exercised a real authenticated local Qwen endpoint, persistence after restart, Persian speech, terminal input and app controls. The [1.64.52 candidate](https://github.com/Daronely/GUOI/actions/runs/53138599020) also passed PHP installation and localhost response, QEMU setup, language completion and three C# launches. The installed app checked for signed releases. Startup download telemetry and the missing-PHP handoff used simulated events in browser tests. A live upgrade from 1.64.52 to a future version remains untested.
+
+## GUOI 1.70.58
+
+The original progress strip changed the dialog's available height. In an 840×540 window this moved the controls under the pointer. The footer now retains its space throughout the request. In the editor, an empty recent list left a large unused lower area. Quick note and three shortcuts now make it useful before opening a folder.
+
+A first widget screenshot revealed a fully transparent surface even though text synchronization succeeded. The widget now renders immediately, independently of the main window entrance animation. The compact settings capture also exposed an earlier two-pixel gap rule. The three actions now have ten pixels between them.

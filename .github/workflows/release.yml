@@ -32,7 +32,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: GUOI ${{ github.ref_name }}
-          releaseBody: Windows x64 · Test and save model connections in Windows Credential Manager. Reveal, retest or remove a saved key. Updated chat loading indicators and specific provider errors. Test requests may incur API fees. Signed GUOI updates from 0.3.1.
+          releaseBody: Windows x64 · Local Markdown Notes, live desktop widgets, a clock and Quick note in Editor. Keep plugin and model progress in the footer. Installed components refresh after upgrading. Includes Groq connection fixes and improved compact layouts.
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true

@@ -3,7 +3,7 @@
   <h1>GUOI</h1>
   <p>Write a file, make a commit, grow a garden. A quiet desktop for Windows.</p>
   <p><strong><a href="https://github.com/Daronely/GUOI/releases/latest">Download for Windows x64</a></strong> · <a href="#start-here">Quick start</a> · <a href="#virtual-machines">Virtual machines</a> · <a href="#labs">Labs</a> · <a href="plugins/README.md">Build a plugin</a> · <a href="CHANGELOG.md">Changelog</a></p>
-  <img src="assets/screenshots/home.png" alt="A lakeside sunset with a swing and five places to visit">
+  <img src="assets/screenshots/home.png" alt="A lakeside sunset with a swing and seven places to visit">
 </div>
 
 [![Windows](https://github.com/Daronely/GUOI/actions/workflows/windows-check.yml/badge.svg)](https://github.com/Daronely/GUOI/actions/workflows/windows-check.yml) [![Guest boot](https://github.com/Daronely/GUOI/actions/workflows/machine.yml/badge.svg)](https://github.com/Daronely/GUOI/actions/workflows/machine.yml)
@@ -12,6 +12,7 @@
 
 | Where to go | Try this |
 | --- | --- |
+| [Notes and Widgets](#notes-and-widgets) | Pin a live checklist or desk clock beside another app. |
 | [Editor](#editor) | Open a folder, preview a page or type in the terminal. |
 | [Project Hub](#project-hub) | Open two files, compare a change with HEAD or save a snapshot in Git. |
 | [Labs](#labs) | Save Persian narration, chat with a model or compare two replies. |
@@ -184,7 +185,19 @@ Open **Plugins** from the shared header. Install **Pets** to meet Miso and tap t
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
-## Version 1.64.52 · Menus, PHP Tools and visible downloads
+## Notes and Widgets
+
+Write an idea in **Editor → Quick note**. Press **Alt+6** to open Notes, add a checklist, then choose **Preview**. Pinning a note sorts it first in your notebook. **Move to trash** keeps a recoverable copy.
+
+<table><tr><td width="68%"><img src="assets/screenshots/notes.png" alt="Markdown checklist with Persian text in Notes"></td><td><img src="assets/screenshots/widget.png" alt="The selected note in a pinned desktop window"></td></tr></table>
+
+For a desktop copy, choose **Make widget → Connect to Notes**, then select one note. Drag the dotted handle. Pin keeps the window above other apps. Closing the widget leaves the original in Notes. **Alt+7** also opens the clock. Keep **Close to system tray** enabled. Quitting GUOI closes all widgets. Notes live in local app storage, outside your Git project. Keep a separate backup of important text.
+
+## Version 1.70.58 · A notebook on your desktop
+
+Plugin checks and model downloads use the fixed footer. After an app upgrade, GUOI refreshes installed packages and compatible weights from the catalog. Otherwise the top notice lets you defer updates. A new installation starts without optional packages. Use **Settings → Reduce motion** to pause the editor scene.
+
+### Menus and PHP Tools
 
 Open **Tools → PHP Tools** and install PHP. Use the Web Lens link to install or enable the plugin. Open a trusted .php file, select Run file and confirm the local preview. Use Stop PHP in the footer when finished. **Go** switches workspaces, and **Help** opens First steps, Keyboard shortcuts or GitHub.
 
