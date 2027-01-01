@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.70.67 — Safer note editing
+
+- Show average download speed in the manual update message and keep percentage in the footer.
+- Keep the active note selected when an edit stops matching the search.
+- Retain unsaved note edits in memory on storage failure and offer Retry save before quitting.
+- Choose reading direction per Markdown paragraph and keep code left to right.
+
 ## 1.70.63 — Widget layout and scrolling
 
 - Match the Editor button palette in both themes and remove the green edge on hover.

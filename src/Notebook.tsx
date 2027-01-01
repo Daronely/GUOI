@@ -49,15 +49,19 @@ function read(id: string): Note | null {
     return null;
   }
 }
+const drafts = new Map<string, Note>();
 function notes() {
   return Object.keys(localStorage)
     .filter((k) => k.startsWith(prefix))
-    .map((k) => read(k.slice(prefix.length)))
+    .map(
+      (k) => drafts.get(k.slice(prefix.length)) ?? read(k.slice(prefix.length)),
+    )
     .filter((n): n is Note => !!n)
     .sort((a, b) => Number(b.star) - Number(a.star) || b.at - a.at);
 }
 function save(n: Note) {
   localStorage.setItem(prefix + n.id, JSON.stringify(n));
+  drafts.delete(n.id);
   window.dispatchEvent(new Event("note-change"));
 }
 export function createNote(text = "", title = "") {
@@ -105,6 +109,12 @@ function useNotes() {
   return list;
 }
 function Markup({ text }: { text: string }) {
+  const article = useRef<HTMLElement>(null);
+  useEffect(() => {
+    article.current
+      ?.querySelectorAll("p,li,blockquote,h1,h2,h3,h4,th,td")
+      .forEach((el) => el.setAttribute("dir", "auto"));
+  }, [text]);
   const html = DOMPurify.sanitize(
     marked.parse(
       text.replace(
@@ -143,6 +153,7 @@ function Markup({ text }: { text: string }) {
   );
   return (
     <article
+      ref={article}
       className="notePrint"
       dir="auto"
       dangerouslySetInnerHTML={{ __html: html }}
@@ -164,21 +175,36 @@ export function Notebook({ visit }: { visit: (v: string) => void }) {
   );
   const n = filtered.find((x) => x.id === id) || filtered[0];
   function select(v: string) {
+    warn("");
     pick(v);
     localStorage.lastNote = v;
     view(false);
   }
   function write(changes: Partial<Note>) {
     if (!n) return;
+    const next = { ...n, ...changes, at: Date.now() };
+    if (!changes.trash && n.trash === next.trash) {
+      pick(n.id);
+      if (
+        !(next.title + " " + next.text)
+          .toLowerCase()
+          .includes(query.toLowerCase())
+      )
+        filter("");
+    }
     try {
-      save({ ...n, ...changes, at: Date.now() });
+      save(next);
       warn("");
       if (changes.trash) {
         localStorage.removeItem(widgets + n.id);
         void desk(n.id, "close").catch(() => {});
       }
     } catch {
-      warn("Device storage is full. Copy your draft before leaving.");
+      if ("text" in changes || "title" in changes) {
+        drafts.set(n.id, next);
+        window.dispatchEvent(new Event("note-change"));
+      }
+      warn("Storage full. Copy your draft before quitting.");
     }
   }
   function add(copy = false) {
@@ -223,16 +249,35 @@ export function Notebook({ visit }: { visit: (v: string) => void }) {
           <Search />
           <input
             aria-label="Search notes"
+            dir="auto"
             placeholder="Search notes"
             value={query}
-            onChange={(e) => filter(e.target.value)}
+            onChange={(e) => {
+              filter(e.target.value);
+              view(false);
+              warn("");
+            }}
           />
         </label>
         <div className="noteHead">
-          <button aria-pressed={!trash} onClick={() => bin(false)}>
+          <button
+            aria-pressed={!trash}
+            onClick={() => {
+              bin(false);
+              view(false);
+              warn("");
+            }}
+          >
             All notes
           </button>
-          <button aria-pressed={trash} onClick={() => bin(true)}>
+          <button
+            aria-pressed={trash}
+            onClick={() => {
+              bin(true);
+              view(false);
+              warn("");
+            }}
+          >
             <Trash2 />
             Trash
           </button>
@@ -270,7 +315,14 @@ export function Notebook({ visit }: { visit: (v: string) => void }) {
         className="paper"
         style={{ "--ink": shades[n?.tint ?? 0] } as React.CSSProperties}
       >
-        {error && <p role="alert">{error}</p>}
+        {n && drafts.has(n.id) ? (
+          <div className="noteHead saveWarning">
+            <small>Unsaved · Copy your text before quitting.</small>
+            <button onClick={() => write({})}>Retry save</button>
+          </div>
+        ) : (
+          error && <p role="alert">{error}</p>
+        )}
         {!n ? (
           <div className="noteEmpty">
             <StickyNote />
@@ -387,7 +439,7 @@ export function Notebook({ visit }: { visit: (v: string) => void }) {
             <div className="noteHead">
               <small>
                 {n.text.trim().split(/\s+/).filter(Boolean).length} words ·{" "}
-                {error ? "Unsaved" : "Saved locally"}
+                {error || drafts.has(n.id) ? "Unsaved" : "Saved locally"}
               </small>
               {!trash && (
                 <button

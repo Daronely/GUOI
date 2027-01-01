@@ -30,6 +30,14 @@ with sync_playwright() as pw:
     p.evaluate("window.finishUpdate()")
     btn("Skip tour")
     btn("Save character")
+    btn("Settings (Ctrl + ,)")
+    btn("Check for updates")
+    p.locator("footer .installStrip").get_by_text("37%").wait_for()
+    label=p.locator(".loading").inner_text()
+    assert "/s" in label and "%" not in label,label
+    snap("manual-update")
+    p.evaluate("window.finishUpdate()")
+    p.locator(".loading").wait_for(state="hidden")
     for w,h in ((840,540),(960,630),(1300,820)):
         p.set_viewport_size({"width":w,"height":h})
         p.wait_for_timeout(450)

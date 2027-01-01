@@ -8,6 +8,16 @@
   "versioning": "Independent major.feature.fix counters. See AGENTS.md.",
   "releases": [
     {
+      "version": "1.70.67",
+      "title": "Safer note editing",
+      "changes": [
+        "Show average download speed in the manual update message and keep percentage in the footer.",
+        "Keep the active note selected when an edit stops matching the search.",
+        "Retain unsaved note edits in memory on storage failure and offer Retry save before quitting.",
+        "Choose reading direction per Markdown paragraph and keep code left to right."
+      ]
+    },
+    {
       "version": "1.70.63",
       "title": "Widget layout and scrolling",
       "changes": [

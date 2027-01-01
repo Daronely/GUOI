@@ -193,7 +193,14 @@ Write an idea in **Editor → Quick note**. Press **Alt+6** to open Notes, add a
 
 For a desktop copy, choose **Make widget → Connect to Notes**, then select one note. Drag the dotted handle. Pin keeps the window above other apps. Closing the widget leaves the original in Notes. **Alt+7** also opens the clock. Keep **Close to system tray** enabled. Quitting GUOI closes all widgets. Notes live in local app storage, outside your Git project. Keep a separate backup of important text.
 
-## Version 1.70.63 · Widgets
+## 1.70.67 — Safer note editing
+
+- Show average download speed in the manual update message and keep percentage in the footer.
+- Keep the active note selected when an edit stops matching the search.
+- Retain unsaved note edits in memory on storage failure and offer Retry save before quitting.
+- Choose reading direction per Markdown paragraph and keep code left to right.
+
+### Desktop widgets
 
 <img src="assets/screenshots/widgets.png" width="760" alt="Live note and local clock previews in Widgets">
 

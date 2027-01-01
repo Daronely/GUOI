@@ -461,3 +461,45 @@
     transform: translateY(4px);
   }
 }
+.app .paper .saveWarning {
+  color: var(--error);
+  background: var(--accent);
+  border-radius: 10px;
+  padding-inline: 10px;
+}
+.app .paper textarea {
+  unicode-bidi: plaintext;
+  text-align: start;
+  caret-color: var(--ink);
+}
+.app .notePrint :is(p, li, h1, h2, h3, h4, blockquote, th, td) {
+  text-align: start;
+}
+.app .notePrint :is(code, pre) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.app .notePrint pre {
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 12px;
+}
+.app .notePrint table {
+  border-collapse: collapse;
+  max-width: 100%;
+}
+.app .notePrint :is(th, td) {
+  border: 1px solid var(--line);
+  padding: 5px 10px;
+}
+.app .noteFind:focus-within {
+  outline: 2px solid var(--violet);
+}
+.app .notebook .noteItem[aria-current="true"] {
+  box-shadow: inset 3px 0 var(--violet);
+}
+.app .notebook .paper .noteHead:has(.tints) {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 9px;
+  flex-wrap: wrap;
+}

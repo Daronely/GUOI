@@ -366,7 +366,8 @@ function App() {
         track(transfer);
         if (s.startsWith("Installing "))
           localStorage.installingFrom = appVersion;
-        if (manual) setBusy(s + (n == null ? "" : " " + n + "%"));
+        if (manual)
+          setBusy(s + (transfer ? " · " + amount(transfer.speed) + "/s" : ""));
         else start(s);
         progress(n);
       },
@@ -1975,7 +1976,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.70.63
+              v1.70.67
             </footer>
             {busy && (
               <div className="loading" role="status">
