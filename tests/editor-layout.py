@@ -20,6 +20,9 @@ with sync_playwright() as pw:
             if (cmd === "terminal" && a.op === "start") window.starts++;
             if (cmd === "plugin_fetch")
               return (await fetch("/plugins/"+(a.id?a.id+"/plugin.json":"index.json"))).text();
+            if (cmd === "web_preview") throw "Install PHP from Tool setup first.";
+            if (cmd === "utility" && a.kind === "setup")
+                return new Promise(r=>window.phpDone=()=>r("PHP 8.4"));
             if (cmd === "engine") return "{}";
             if (cmd === "disk") {
               if (a.op === "list") return Object.keys(files).map(name=>[name,false]);
@@ -31,6 +34,7 @@ with sync_playwright() as pw:
           }
         };
     """)
+    page.on("dialog",lambda d:d.accept())
     page.goto(os.getenv("GUOI_URL", "http://localhost:5173"))
 
     def click(name):
@@ -99,6 +103,17 @@ with sync_playwright() as pw:
     click("PHP & CSS → Web Lens")
     click("Install Web Lens")
     expect(page.get_by_label("Remove Web Lens")).to_be_visible()
+    click("Close dialog")
+    click("Run file")
+    expect(page.locator(".phpIntro")).to_be_visible()
+    click("Install PHP")
+    status=page.locator("footer .installStrip")
+    expect(status).to_contain_text("PHP")
+    assert status.evaluate("""el=>{const b=el.getBoundingClientRect(),f=el.closest('footer').getBoundingClientRect();
+        return b.top>=f.top && b.bottom<=f.bottom && b.right<=f.right && b.width>110}""")
+    capture("php-install")
+    page.evaluate("window.phpDone()")
+    expect(status).to_have_count(0)
     click("Close dialog")
     click("Plugins")
     expect(page.get_by_label("Install Pets")).to_be_visible()

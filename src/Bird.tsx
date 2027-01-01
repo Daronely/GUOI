@@ -141,7 +141,7 @@ export function Bird({ still, pace }: { still: boolean; pace: number }) {
           />
           <path
             fill="#fffdf7"
-            d="M8 21Q15 19 18 12Q23 3 32 8Q40 11 38 22Q37 36 23 36Q11 36 8 21Z"
+            d="M8 21Q15 19 19 15Q28 11 36 20Q37 36 23 36Q11 36 8 21Z"
           />
           <path
             fill="#d6dbfa"
@@ -152,7 +152,7 @@ export function Bird({ still, pace }: { still: boolean; pace: number }) {
             <path fill="#ffbd51" d="M37 16l6 3-6 2z" />
             <path
               fill="white"
-              d="M18 16Q18 10 23 8L19 3L27 6L28 2L31 7Q39 9 38 18"
+              d="M17 18Q17 10 23 8L19 3L27 6L28 2L31 7Q39 9 38 18Q38 25 29 26Q20 26 17 18Z"
             />
             <ellipse
               cx="31"

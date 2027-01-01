@@ -86,11 +86,17 @@ export function useRoom() {
     update,
     busy,
     history,
-    record,
+    record: (items: Message[]) => {
+      record(items);
+      warn("");
+    },
     draft,
     type,
     prompt,
-    write,
+    write: (text: string) => {
+      write(text);
+      report([]);
+    },
     results,
     run,
     error,
@@ -233,7 +239,7 @@ export function ModelRoom({
         </button>
       </div>
 
-      {error && <p role="alert">{error}</p>}
+      {!compare && error && <p role="alert">{error}</p>}
       {compare && (
         <>
           <small>

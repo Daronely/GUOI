@@ -177,11 +177,13 @@ const kits = [
 const setup = (name: string, op: string) =>
   invoke<string>("utility", { kind: "setup", args: { name, op } });
 export function ToolSetup({
+  php = false,
   status,
   plugins,
 }: {
   status: (v: string) => void;
   plugins: () => void;
+  php?: boolean;
 }) {
   const [pending, set] = useState(""),
     [results, show] = useState<Record<string, { ok: boolean; msg: string }>>(
@@ -212,49 +214,58 @@ export function ToolSetup({
           PHP &amp; CSS → Web Lens
         </button>
       </p>
-      {kits.map(([id, label, hint, Icon]) => (
-        <div className="kitRow" key={id}>
-          <Icon />
-          <div>
-            <strong>{label}</strong>
-            <small>{hint}</small>
-            {pending === id ? (
-              <small role="status">Preparing tools…</small>
-            ) : (
-              results[id] && (
-                <small
-                  role="status"
-                  className={results[id].ok ? "good" : "bad"}
-                >
-                  {results[id].msg}
-                </small>
-              )
-            )}
-          </div>
-          <button
-            disabled={!!pending}
-            aria-label={"Check " + label}
-            data-tip={"Check " + label}
-            onClick={() => run(id, "check")}
-          >
-            <RefreshCw />
-          </button>
-          <button
-            disabled={!!pending || results[id]?.ok}
-            aria-label={"Install " + label}
-            onClick={() => run(id, "install")}
-          >
-            {pending === id ? (
-              <LoaderCircle className="spin" />
-            ) : results[id]?.ok ? (
-              <Check />
-            ) : (
-              <Download />
-            )}
-            {results[id]?.ok ? "Ready" : "Install"}
-          </button>
+      {php && (
+        <div className="phpIntro">
+          <strong>PHP Tools</strong> Install PHP here and enable Web Lens in
+          Plugins. Then open a .php file and choose Run file to start localhost.
+          Stop PHP ends the server.
         </div>
-      ))}
+      )}
+      {(php ? kits.filter(([id]) => id === "php") : kits).map(
+        ([id, label, hint, Icon]) => (
+          <div className="kitRow" key={id}>
+            <Icon />
+            <div>
+              <strong>{label}</strong>
+              <small>{hint}</small>
+              {pending === id ? (
+                <small role="status">Preparing tools…</small>
+              ) : (
+                results[id] && (
+                  <small
+                    role="status"
+                    className={results[id].ok ? "good" : "bad"}
+                  >
+                    {results[id].msg}
+                  </small>
+                )
+              )}
+            </div>
+            <button
+              disabled={!!pending}
+              aria-label={"Check " + label}
+              data-tip={"Check " + label}
+              onClick={() => run(id, "check")}
+            >
+              <RefreshCw />
+            </button>
+            <button
+              disabled={!!pending || results[id]?.ok}
+              aria-label={"Install " + label}
+              onClick={() => run(id, "install")}
+            >
+              {pending === id ? (
+                <LoaderCircle className="spin" />
+              ) : results[id]?.ok ? (
+                <Check />
+              ) : (
+                <Download />
+              )}
+              {results[id]?.ok ? "Ready" : "Install"}
+            </button>
+          </div>
+        ),
+      )}
     </div>
   );
 }

@@ -71,7 +71,7 @@ import { Machines } from "./Machines";
 import { Face, Welcome, portrait, saved, useIcon } from "./Welcome";
 import { Scene, Garden, Daylight } from "./Scene";
 const Editor = lazy(() => import("./Editor"));
-import { launch } from "./launch.ts";
+import { launch, amount, type Transfer } from "./launch.ts";
 export type Project = {
   path: string;
   repo: boolean;
@@ -171,6 +171,7 @@ function InstallStrip({
 }
 function App() {
   useRestore(win);
+  const [phpSetup, focusPHP] = useState(false);
   const [pluginPage, pluginScope] = useState("");
   const [installing, recordInstall] = useState("");
   const [installStart, markInstall] = useState(0);
@@ -213,6 +214,7 @@ function App() {
     [reduce, motion] = useState(localStorage.motion !== "on"),
     [title, rename] = useState(localStorage.title || "GUOI");
   const [boot, start] = useState("Starting GUOI"),
+    [transfer, track] = useState<Transfer>(),
     [pct, progress] = useState<number>(),
     [busy, setBusy] = useState(""),
     [error, warn] = useState(""),
@@ -297,7 +299,8 @@ function App() {
     warn("");
     const msg = await launch(
       check,
-      (s, n) => {
+      (s, n, transfer) => {
+        track(transfer);
         if (s.startsWith("Installing "))
           localStorage.installingFrom = appVersion;
         if (manual) setBusy(s + (n == null ? "" : " " + n + "%"));
@@ -392,6 +395,8 @@ function App() {
     if (dialog !== "Plugins") pluginScope("");
   }, [dialog]);
   function modal(s: string) {
+    focusPHP(s === "PHP Tools");
+    if (s === "PHP Tools") s = "Tool setup";
     if (s === "Plugins") pluginScope("");
     if (s === "Terminal" && solo && p) {
       if (focusMode) {
@@ -713,9 +718,19 @@ function App() {
             )
           )
             return;
-          const url = await invoke<string>("web_preview", {
-            relative: doc.path,
-          });
+          let url: string;
+          try {
+            url = await invoke<string>("web_preview", { relative: doc.path });
+          } catch (e) {
+            if (
+              /\.php$/i.test(doc.path) &&
+              /Install PHP|PHP.*not found/i.test(String(e))
+            ) {
+              modal("PHP Tools");
+              return;
+            }
+            throw e;
+          }
           if (url.startsWith("http:")) serverUrl(url);
           tell("Opened in your browser");
           return;
@@ -951,6 +966,11 @@ function App() {
           <i data-tauri-drag-region />
           {!boot && (
             <MenuBar
+              github={() =>
+                void invoke("github").catch(() =>
+                  warn("Visit github.com/Daronely/GUOI"),
+                )
+              }
               route={route}
               blocked={!!busy || !!dialog || !!setup}
               project={!!p}
@@ -996,8 +1016,29 @@ function App() {
           <div className="launch" role="status">
             <img src={logo} />
             <strong>{title.trim() || "GUOI"}</strong>
-            <progress max="100" value={pct} />
-            {boot} {pct != null && pct + "%"}
+            <div className="launchStatus">
+              <div>
+                <span>{boot}</span>
+                {pct != null && <b>{pct}%</b>}
+              </div>
+              <div
+                className="launchTrack"
+                role="progressbar"
+                aria-label={boot}
+                aria-valuenow={pct}
+              >
+                <i style={{ width: pct == null ? "34%" : pct + "%" }} />
+              </div>
+              {transfer && (
+                <div className="launchSize">
+                  <span>
+                    {amount(transfer.bytes)}
+                    {transfer.total > 0 && " / " + amount(transfer.total)}
+                  </span>
+                  <span>{amount(transfer.speed)}/s</span>
+                </div>
+              )}
+            </div>
           </div>
         ) : (
           <>
@@ -1767,6 +1808,33 @@ function App() {
                 </small>
               )}
               <i />
+              {busy.startsWith("Downloading and verifying") && (
+                <InstallStrip
+                  task="GUOI"
+                  data={{
+                    stage: "Downloading",
+                    file: "Update",
+                    done: pct || 0,
+                    total: pct == null ? 0 : 100,
+                  }}
+                />
+              )}
+              {(models.busy.startsWith("install") || installing) && (
+                <InstallStrip
+                  task={
+                    models.busy.startsWith("install") ? models.busy : installing
+                  }
+                  data={
+                    models.busy.startsWith("install") ||
+                    (models.transfer &&
+                      models.transfer.at >= installStart &&
+                      models.transfer.file === "Python 3.12" &&
+                      models.transfer.done < models.transfer.total)
+                      ? models.transfer
+                      : undefined
+                  }
+                />
+              )}
               <div role="status" className="noticeText">
                 {notice}
               </div>
@@ -1784,35 +1852,8 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.61.47
+              v1.64.52
             </footer>
-            {busy.startsWith("Downloading and verifying") && (
-              <InstallStrip
-                task="GUOI"
-                data={{
-                  stage: "Downloading",
-                  file: "Update",
-                  done: pct || 0,
-                  total: pct == null ? 0 : 100,
-                }}
-              />
-            )}
-            {(models.busy.startsWith("install") || installing) && (
-              <InstallStrip
-                task={
-                  models.busy.startsWith("install") ? models.busy : installing
-                }
-                data={
-                  models.busy.startsWith("install") ||
-                  (models.transfer &&
-                    models.transfer.at >= installStart &&
-                    models.transfer.file === "Python 3.12" &&
-                    models.transfer.done < models.transfer.total)
-                    ? models.transfer
-                    : undefined
-                }
-              />
-            )}
             {busy && (
               <div className="loading" role="status">
                 {busy}…
@@ -1862,6 +1903,7 @@ function App() {
                   {alert}
                   {dialog === "Tool setup" ? (
                     <ToolSetup
+                      php={phpSetup}
                       status={installStatus}
                       plugins={() => {
                         pluginScope("web-lens");
@@ -1934,7 +1976,7 @@ function App() {
                   ) : dialog === "Plugins" ? (
                     <Plugins
                       status={installStatus}
-                      tools={() => modal("Tool setup")}
+                      tools={() => modal("PHP Tools")}
                       target={pluginPage}
                       editor={pluginPage === "Editor"}
                       pets={pets}

@@ -121,6 +121,9 @@ with sync_playwright() as pw, TemporaryDirectory() as root:
     btn("Run benchmark")
     cap("bench")
     assert L(".modelRoom section").count() == 2
+    L('[aria-label="Benchmark prompt"]').fill("A different question")
+    assert L(".modelRoom section").count() == 0
+    assert not page.get_by_text("Benchmark complete").count()
     btn("Models")
     cap("library")
     click("Plugins")

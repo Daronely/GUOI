@@ -113,3 +113,31 @@ test("A broken transfer retries with a fresh progress counter", async () => {
   assert.deepEqual(pct, [50, 50]);
   assert.equal(installed, 1);
 });
+test("download telemetry keeps actual bytes even with no total and resets on retry", async () => {
+  const snapshots = [];
+  let attempt = 0;
+  await launch(
+    async () => ({
+      version: "1.0.0",
+      download: async (send) => {
+        send({
+          event: "Started",
+          data: { contentLength: attempt ? 100 : undefined },
+        });
+        send({ event: "Progress", data: { chunkLength: 30 } });
+        if (!attempt++) throw Error("network");
+        send({ event: "Progress", data: { chunkLength: 25 } });
+      },
+      install: async () => {},
+    }),
+    (_, p, t) => {
+      if (t) snapshots.push([p, t.bytes, t.total]);
+    },
+    async () => {},
+  );
+  assert.deepEqual(snapshots, [
+    [undefined, 30, 0],
+    [30, 30, 100],
+    [55, 55, 100],
+  ]);
+});

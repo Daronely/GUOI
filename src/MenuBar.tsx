@@ -19,6 +19,7 @@ type Props = {
   quiet: () => void;
   focus: boolean;
   preview: () => void;
+  github: () => void;
   theme: () => void;
 };
 export function MenuBar(p: Props) {
@@ -48,7 +49,6 @@ export function MenuBar(p: Props) {
           ["Open file", () => p.load(true)],
           ["Open folder", () => p.load()],
           ["New project", () => p.dialog("New project")],
-          ...sections,
         ];
   const local: Entry[] =
     hub || editor
@@ -125,6 +125,9 @@ export function MenuBar(p: Props) {
           aria-expanded={open === name}
           aria-haspopup="menu"
           disabled={p.blocked}
+          onPointerEnter={(e) => {
+            if (open && e.pointerType === "mouse") set(name);
+          }}
           onClick={() => set(open === name ? "" : name)}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
@@ -147,6 +150,32 @@ export function MenuBar(p: Props) {
             role="menu"
             aria-label={name}
             onKeyDown={(e) => {
+              if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+                e.preventDefault();
+                const buttons = Array.from(
+                  ref.current!.querySelectorAll<HTMLButtonElement>(
+                    ".menuAnchor > button",
+                  ),
+                );
+                const i = buttons.findIndex(
+                  (b) => b.getAttribute("aria-expanded") === "true",
+                );
+                const target =
+                  buttons[
+                    (i + (e.key === "ArrowRight" ? 1 : -1) + buttons.length) %
+                      buttons.length
+                  ];
+                target.focus();
+                set(target.textContent || "");
+                requestAnimationFrame(() =>
+                  ref.current
+                    ?.querySelector<HTMLButtonElement>(
+                      "[role=menuitem]:enabled",
+                    )
+                    ?.focus(),
+                );
+                return;
+              }
               if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key))
                 return;
               e.preventDefault();
@@ -198,6 +227,14 @@ export function MenuBar(p: Props) {
     >
       {menu("File", files)}
       {menu(label, local)}
+      {menu("Go", sections)}
+      {menu("Tools", [
+        tools,
+        ["PHP Tools", () => p.dialog("PHP Tools")],
+        ["My character", () => p.dialog("My character")],
+        ["Settings", () => p.dialog("Settings"), "Ctrl ,"],
+        ["Switch theme", p.theme],
+      ])}
       <button
         aria-label="Plugins"
         data-tip="Plugins"
@@ -210,6 +247,11 @@ export function MenuBar(p: Props) {
         <Puzzle />
         Plugins
       </button>
+      {menu("Help", [
+        ["First steps", () => p.dialog("First steps")],
+        ["Keyboard shortcuts", () => p.dialog("Shortcuts")],
+        ["GUOI on GitHub", p.github],
+      ])}
     </div>
   );
 }

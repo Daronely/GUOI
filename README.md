@@ -184,7 +184,11 @@ Open **Plugins** from the shared header. Install **Pets** to meet Miso and tap t
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
-## Version 1.61.47 · Keep benchmark drafts intact
+## Version 1.64.52 · Menus, PHP Tools and visible downloads
+
+Open **Tools → PHP Tools** and install PHP. Use the Web Lens link to install or enable the plugin. Open a trusted .php file, select Run file and confirm the local preview. Use Stop PHP in the footer when finished. **Go** switches workspaces, and **Help** opens First steps, Keyboard shortcuts or GitHub.
+
+<table><tr><td width="50%"><img src="assets/screenshots/updating.png" alt="Update progress in a desktop simulation"><br><strong>Update progress</strong></td><td><img src="assets/screenshots/php-install.png" alt="PHP Tools and footer"><br><strong>PHP Tools</strong></td></tr></table>
 
 Retesting one model no longer clears an unsaved API key in the other benchmark panel when both use the same endpoint and model.
 

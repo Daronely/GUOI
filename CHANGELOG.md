@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.64.52 — Menus, PHP Tools and visible downloads
+
+- Navigate with Go, Tools and Help menus alongside File, Plugins and the active workspace menu. Use arrow keys to move between menus.
+- Track update size, bytes received, average speed and measured percentage at startup.
+- Open Tools → PHP Tools for the runtime and Web Lens. Running PHP with a missing runtime opens the setup steps.
+- Align Plugins, Check for updates and Keyboard shortcuts in Settings.
+- Attach installation status to the footer and keep it clear of the Tool setup dialog.
+- Keep Pip’s body under its head when preening.
+- Clear stale benchmark results when the question changes.
+- Keep chat errors out of Compare and clear them when clearing chat.
+
 ## 1.61.47 — Keep benchmark drafts intact
 
 - Retesting one model no longer clears an unsaved API key in the other benchmark panel when both use the same endpoint and model.

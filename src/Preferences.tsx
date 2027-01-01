@@ -7,6 +7,7 @@ import {
   Power,
   PanelBottom,
   Download,
+  ChevronRight,
   Keyboard,
   Puzzle,
   ExternalLink,
@@ -127,26 +128,24 @@ export function Settings({
           </label>
         </>
       )}
-      {
+      <div className="settingsLinks">
         <button onClick={() => show("Plugins")}>
           <Puzzle />
-          Plugins
+          Plugins <ChevronRight />
         </button>
-      }
-      {native && (
-        <button
-          className="centerAction"
-          disabled={anyDirty}
-          onClick={() => update(true)}
-        >
-          <Download />
-          {anyDirty ? "Save your draft before updating" : "Check for updates"}
+        {native && (
+          <button disabled={anyDirty} onClick={() => update(true)}>
+            <Download />
+            {anyDirty ? "Save your draft before updating" : "Check for updates"}
+            <ChevronRight />
+          </button>
+        )}
+        <button onClick={() => show("Shortcuts")}>
+          <Keyboard />
+          Keyboard shortcuts
+          <ChevronRight />
         </button>
-      )}
-      <button className="centerAction" onClick={() => show("Shortcuts")}>
-        <Keyboard />
-        Keyboard shortcuts
-      </button>
+      </div>
       <div className="aboutGuoi">
         <img src={logo} width={44} alt="" />
         <div>

@@ -1,7 +1,13 @@
 import type { check } from "@tauri-apps/plugin-updater";
+export type Transfer = { bytes: number; total: number; speed: number };
+export function amount(bytes: number) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KiB";
+  return (bytes / 1048576).toFixed(2) + " MiB";
+}
 export async function launch(
   query: typeof check,
-  status: (label: string, progress?: number) => void,
+  status: (label: string, progress?: number, transfer?: Transfer) => void,
   restart: () => Promise<void>,
 ) {
   let phase = "Checking for updates";
@@ -26,6 +32,7 @@ export async function launch(
       bytes = 0;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
+        const started = performance.now();
         await update.download(
           (e) => {
             if (e.event === "Started") total = e.data.contentLength || 0;
@@ -36,6 +43,14 @@ export async function launch(
                 total
                   ? Math.min(100, Math.floor((bytes / total) * 100))
                   : undefined,
+                {
+                  bytes,
+                  total,
+                  speed: Math.round(
+                    (bytes * 1000) /
+                      Math.max(1000, performance.now() - started),
+                  ),
+                },
               );
             }
           },
@@ -58,7 +73,8 @@ export async function launch(
     phase = "Installing " + update.version;
     status(phase);
     await update.install();
-    phase = "Restarting Project Hub";
+    phase = "Restarting GUOI";
+    status(phase);
     await restart();
     return "";
   } catch (e) {
@@ -74,7 +90,7 @@ export async function launch(
     if (/timeout|timed out/i.test(reason))
       return phase + " timed out. Try again when GitHub is reachable.";
     if (phase.startsWith("Restarting"))
-      return "Update installed. Restart Project Hub manually.";
+      return "Update installed. Restart GUOI manually.";
     if (phase.startsWith("Installing"))
       return (
         phase +

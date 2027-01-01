@@ -110,24 +110,49 @@
 .app footer .quest {
   flex: none;
 }
-.installStrip {
+.app footer .installStrip {
   display: flex;
-  position: absolute;
-  bottom: 4px;
-  left: 50%;
-  translate: -50% 0;
   align-items: center;
-  gap: 9px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  background: var(--top);
+  flex: 0 1 330px;
+  min-width: 120px;
+  gap: 8px;
+  color: var(--text);
   font-size: 11px;
-  border-radius: 10px;
-  height: 29px;
-  z-index: 44;
-  max-width: 39vw;
-  white-space: nowrap;
+  height: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.app footer .installStrip span {
+  color: var(--muted);
+}
+.app footer .installStrip progress {
+  flex: 1;
+  min-width: 48px;
+  accent-color: var(--violet);
+}
+.app:has(footer .installStrip) .shade {
+  bottom: 37px;
+}
+.app:has(footer .installStrip) .shade section[role="dialog"] {
+  max-height: calc(100vh - 105px);
+}
+.app:has(.shade) footer {
   pointer-events: none;
+}
+.kit .phpIntro {
+  grid-column: 1/-1;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  background: var(--accent);
+  padding: 12px;
+  border-radius: 12px;
+}
+.phpIntro strong {
+  display: block;
+  color: var(--text);
+}
+.kit:has(.phpIntro) .kitRow {
+  grid-column: 1/-1;
 }
 .installStrip span,
 .installStrip strong {
@@ -146,7 +171,7 @@
   color: var(--violet);
 }
 .app:has(.installStrip) footer :is(.noticeText, .quest, small) {
-  visibility: hidden;
+  display: none;
 }
 .app .chat .chatDrop {
   border: 1px solid var(--line);
@@ -285,7 +310,7 @@
   animation: beat 0.16s ease-in-out infinite alternate;
 }
 .app .bird[data-pose="preen"] .pipHead {
-  transform-origin: 25px 20px;
+  transform-origin: 26px 20px;
   animation: groom 0.41s ease-in-out 2 alternate;
 }
 .app .bird .pipLove {
@@ -306,8 +331,8 @@
 }
 @keyframes groom {
   to {
-    rotate: 84deg;
-    translate: -5px 6px;
+    rotate: 48deg;
+    translate: -3px 3px;
   }
 }
 @keyframes greet {
@@ -369,10 +394,6 @@
   }
   .app footer .quest {
     display: none;
-  }
-  .installStrip {
-    left: 54%;
-    max-width: 38vw;
   }
 }
 .app .trail:has(.bird) {
@@ -458,4 +479,124 @@
 }
 .app header:has(.menuList) {
   z-index: 30;
+}
+.app .settingsLinks {
+  display: grid;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 16px;
+}
+.app .settingsLinks button {
+  display: grid;
+  grid-template-columns: 26px 1fr 18px;
+  width: 100%;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 12px;
+}
+.app .settingsLinks button:hover {
+  background: var(--accent);
+}
+.settingsLinks button svg:first-child {
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--violet);
+}
+.settingsLinks button svg:last-child {
+  color: var(--muted);
+  width: 15px;
+  transition: transform 0.2s;
+}
+.settingsLinks button:hover svg:last-child {
+  transform: translateX(2px);
+}
+.app .menuBar > button,
+.app .menuAnchor > button {
+  padding-inline: 7px;
+  gap: 3px;
+}
+.app .menuAnchor > button svg {
+  display: none;
+}
+@media (max-width: 1190px) {
+  .app .menuBar {
+    gap: 0;
+  }
+  .app .menuBar > button,
+  .app .menuAnchor > button {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .app .menuBar > button svg {
+    display: none;
+  }
+}
+@media (max-width: 920px) {
+  .app header .caption {
+    max-width: 18vw;
+  }
+  .app .menuBar > button,
+  .app .menuAnchor > button {
+    padding-inline: 4px;
+  }
+}
+.launchStatus {
+  width: min(390px, 82vw);
+  padding: 16px 19px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 12px 36px #13112a16;
+  color: var(--text);
+  font: 600 13px/1.5 system-ui;
+}
+.launchStatus > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.launchStatus b {
+  color: var(--violet);
+  font: 700 15px var(--mono);
+}
+.launchStatus .launchTrack {
+  background: var(--accent);
+  margin-top: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  height: 9px;
+}
+.launchTrack i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(95deg, #8670ed, #9d8fff, #39ccaa);
+  transition: width 0.18s;
+}
+.launchTrack:not([aria-valuenow]) i {
+  animation: scanUpdate 1.4s ease-in-out alternate infinite;
+}
+.launchStatus .launchSize {
+  margin-top: 10px;
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+@keyframes scanUpdate {
+  to {
+    transform: translateX(194%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launchTrack:not([aria-valuenow]) i {
+    animation: none;
+  }
 }

@@ -100,3 +100,9 @@ The independent loopback run used the real 1.5B Qwen GGUF from Labs behind a tem
 - In Labs, verify the player and both model labels in the compact window. Change workspaces mid-download and compare the footer with the Models panel. A transfer without a known length must not invent a percentage.
 - Browser regression runs used simulated desktop commands for storage, audio and downloads. Connection layouts passed at 840×540, 1060×690 and 1536×940. Review the installed Windows results separately in history.json.
 - Windows workflows [53134824004](https://github.com/Daronely/GUOI/actions/runs/53134824004) and [53134829222](https://github.com/Daronely/GUOI/actions/runs/53134829222) exercised guest restore and local engines respectively. External paid AI accounts were not used.
+
+## 1.64.52 desktop checks
+
+Run tests/desktop.py with Vite running. It simulates updater events (3 of 8 MiB), checks menu and caption bounds at three window sizes in five workspaces and exercises keyboard navigation, Help, Settings and Go. tests/editor-layout.py covers PHP setup after a missing runtime, including the footer bounds. tests/studio.py checks the model download meter and invalidation of results after editing a prompt. The real Windows runtime check separately installs PHP and verifies the localhost response.
+
+The credential test runs an HTTP API on a random loopback port and checks HTTP errors, redirects, invalid JSON, incomplete responses and a final chat request using the retained credential. tests/connections.py separately simulates the shared Credential Manager slot while testing draft retention in Compare.

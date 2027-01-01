@@ -50,3 +50,7 @@ For PHP, use a dedicated public folder without private files. Approving Run exec
 Press **Ctrl + backtick** in an open folder. Type `set /p name=Name:`, enter a name, then type `echo %name%`. You can also start `python hello.py` for programs that call input(). Closing or restarting the terminal ends its session. The separate Run output panel is bounded and non-interactive. Only execute trusted code.
 
 ![A Windows terminal reading a value inside GUOI](../assets/screenshots/terminal.png)
+
+### PHP Tools
+
+Use Tools → PHP Tools to see only the PHP runtime. Install Web Lens from the link, then return to install or check PHP. No separate plugin named PHP Tools is required. Installation activity stays in the footer. A moving line indicates that the installer has not reported a total size.
