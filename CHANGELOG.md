@@ -1,8 +1,9 @@
 # Changelog
 
-## 1.75.71 — Your listening room
+## 1.75.72 — Your listening room
 
 - Play your own audio in Music (Alt+8). Search, favorite and reorder tracks, shuffle or repeat, seek, set volume and speed, and keep listening while you work. Playback and the queue stay local to this session.
+- Clip the native Windows widget corners at the current display scale, including after a size change.
 
 ## 1.74.71 — A desktop of your own
 

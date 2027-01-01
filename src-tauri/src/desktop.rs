@@ -299,7 +299,7 @@ pub async fn note_window(
         return Ok(());
     }
     let offset = (app.webview_windows().len() % 7) as f64 * 28.;
-    tauri::WebviewWindowBuilder::new(
+    let widget = tauri::WebviewWindowBuilder::new(
         &app,
         label,
         tauri::WebviewUrl::App(format!("index.html?note={id}").into()),
@@ -315,6 +315,66 @@ pub async fn note_window(
     .always_on_top(pinned)
     .skip_taskbar(true)
     .build()
-    .map(|_| ())
-    .map_err(|e| e.to_string())
+    .map_err(|e| e.to_string())?;
+    #[cfg(windows)]
+    {
+        round_widget(&widget);
+        let key = widget.label().to_owned();
+        let last = std::sync::atomic::AtomicU64::new(0);
+        widget.on_window_event(move |event| {
+            if let tauri::WindowEvent::Resized(size) = event {
+                let next = ((size.width as u64) << 32) | size.height as u64;
+                if last.swap(next, std::sync::atomic::Ordering::Relaxed) != next {
+                    if let Some(w) = app.get_webview_window(&key) {
+                        // SetWindowRgn can generate nested window notifications.
+                        // Leave the resize listener before handling that work.
+                        tauri::async_runtime::spawn_blocking(move || round_widget(&w));
+                    }
+                }
+            }
+        });
+    }
+    Ok(())
+}
+
+// Clip the actual Windows surface, including WebView2's opaque corner pixels.
+// Client coordinates exclude the invisible resize borders in the window rect.
+#[cfg(windows)]
+fn round_widget(widget: &tauri::WebviewWindow) {
+    use windows_sys::Win32::{
+        Foundation::{POINT, RECT},
+        Graphics::Gdi::{ClientToScreen, CreateRoundRectRgn, DeleteObject, SetWindowRgn},
+        UI::WindowsAndMessaging::{GetClientRect, GetWindowRect},
+    };
+    let Ok(handle) = widget.hwnd() else { return };
+    let hwnd = handle.0 as windows_sys::Win32::Foundation::HWND;
+    let diameter = (42.0 * widget.scale_factor().unwrap_or(1.0)).round() as i32;
+    let mut origin = POINT::default();
+    let mut bounds = RECT::default();
+    let mut client = RECT::default();
+    // SAFETY: all out parameters are stack values. Windows owns the new
+    // region only on success. Free it here if the window rejects it.
+    unsafe {
+        if GetWindowRect(hwnd, &mut bounds) == 0
+            || GetClientRect(hwnd, &mut client) == 0
+            || ClientToScreen(hwnd, &mut origin) == 0
+            || client.right < 1
+            || client.bottom < 1
+        {
+            return;
+        }
+        let x = origin.x - bounds.left;
+        let y = origin.y - bounds.top;
+        let region = CreateRoundRectRgn(
+            x,
+            y,
+            x + client.right + 1,
+            y + client.bottom + 1,
+            diameter,
+            diameter,
+        );
+        if !region.is_null() && SetWindowRgn(hwnd, region, 1) == 0 {
+            DeleteObject(region);
+        }
+    }
 }

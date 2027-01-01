@@ -8,10 +8,11 @@
   "versioning": "Independent major.feature.fix counters. See AGENTS.md.",
   "releases": [
     {
-      "version": "1.75.71",
+      "version": "1.75.72",
       "title": "Your listening room",
       "changes": [
-        "Play your own audio in Music (Alt+8). Search, favorite and reorder tracks, shuffle or repeat, seek, set volume and speed, and keep listening while you work. Playback and the queue stay local to this session."
+        "Play your own audio in Music (Alt+8). Search, favorite and reorder tracks, shuffle or repeat, seek, set volume and speed, and keep listening while you work. Playback and the queue stay local to this session.",
+        "Clip the native Windows widget corners at the current display scale, including after a size change."
       ]
     },
     {

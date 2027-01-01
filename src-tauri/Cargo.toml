@@ -1,6 +1,6 @@
 [package]
 name = "guoi"
-version = "1.75.71"
+version = "1.75.72"
 edition = "2021"
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -24,4 +24,4 @@ debug=0
 custom-protocol = ["tauri/custom-protocol"]
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version="0.61.2", features=["Win32_Security_Credentials","Win32_Foundation"] }
+windows-sys = { version="0.61.2", features=["Win32_Security_Credentials","Win32_Foundation","Win32_Graphics_Gdi","Win32_UI_WindowsAndMessaging"] }

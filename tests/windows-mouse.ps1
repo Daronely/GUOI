@@ -164,6 +164,20 @@ $null=Locate 'Water the herbs'
 if($frame.Current.BoundingRectangle.Width -lt 430){throw 'Large widget preference ignored'}
 if($frame.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Current.CanResize){throw 'Widget allows edge resizing'}
 Write-Host 'PASS widget theme, fixed size and native large window'
+$window=$mainFrame
+[Pointer]::SetForegroundWindow($app.MainWindowHandle)
+Start-Sleep -Milliseconds 500
+Hit 'Widget settings'
+Hit 'Compact'
+Start-Sleep -Milliseconds 500
+if($frame.Current.BoundingRectangle.Width -gt 350){throw 'Live widget resize failed'}
+Hit 'Large'
+Start-Sleep -Milliseconds 500
+if($frame.Current.BoundingRectangle.Width -lt 430){throw 'Widget did not grow'}
+Write-Host 'PASS live widget resizing from Preferences'
+$window=$frame
+[Pointer]::SetForegroundWindow([IntPtr]$frame.Current.NativeWindowHandle)
+Start-Sleep -Milliseconds 400
 Hit 'Pin widget'
 if (!$frame.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Current.IsTopmost){throw 'Widget pin failed'}
 Capture 'widget'
