@@ -130,6 +130,17 @@ Local models are optional. Allow at least 3 GB of free space for all engines.
 </table>
 
 <details>
+<summary>See a recording and benchmark from the installed Windows app</summary>
+
+![Gooya playing a Persian recording](assets/screenshots/gooya.png)
+
+![Two sequential local Qwen runs with the same question](assets/screenshots/benchmark.png)
+
+Both slots used Qwen on the same [Windows runner](https://github.com/Daronely/GUOI/actions/runs/53130428573). This checks the comparison controls and local inference. Timings vary by hardware.
+
+</details>
+
+<details>
 <summary>Model sources, downloads and licenses</summary>
 
 The models are optional. The first install downloads weights and an isolated runtime under the current user's local GUOI data folder. Allow at least 3 GB of free space for all engines. The installer checks the downloaded weights and llama.cpp archive against SHA-256 values in [runtime.py](src-tauri/src/runtime.py). Local inference works without a cloud key.
