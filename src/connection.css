@@ -151,3 +151,27 @@
     padding: 12px;
   }
 }
+.keyPanel .glowReply {
+  height: 18px;
+  padding: 0 8px;
+  margin: 0;
+  font-size: 12px;
+}
+.keyPanel > span {
+  min-height: 18px;
+}
+@media (max-height: 650px) {
+  .app .room:has(.chat) {
+    padding-block: 9px;
+  }
+  .app .chat .conversation {
+    height: 18vh;
+  }
+}
+
+.app .modelRoom .tools .glowReply {
+  margin: 0;
+}
+.app .modelRoom .glowReply span i {
+  flex: none;
+}

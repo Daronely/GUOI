@@ -190,12 +190,17 @@ export function ModelRoom({
             {m.content}
           </p>
         ))}
+      {!compare && busy === "Thinking" && (
+        <p className="bubble user" dir="auto">
+          {draft}
+        </p>
+      )}
       <textarea
         aria-label={compare ? "Benchmark prompt" : "Chat prompt"}
         dir="auto"
         disabled={!!busy}
         placeholder="Ask your model…"
-        value={value}
+        value={!compare && busy === "Thinking" ? "" : value}
         onChange={(e) => (compare ? write : type)(e.target.value)}
       />
       <div className="tools">
@@ -208,11 +213,15 @@ export function ModelRoom({
             <Trash2 />
           </button>
         )}
-        <small>
-          {active.some((p) => p.provider)
-            ? "Sends text to the selected endpoints. API fees may apply."
-            : "Runs on this computer."}
-        </small>
+        {busy ? (
+          <Thinking label={busy} />
+        ) : (
+          <small>
+            {active.some((p) => p.provider)
+              ? "Sends text to the selected endpoints. API fees may apply."
+              : "Runs on this computer."}
+          </small>
+        )}
         <i />
         <button
           className="primary"
@@ -223,7 +232,7 @@ export function ModelRoom({
           {compare ? "Run benchmark" : "Send message"}
         </button>
       </div>
-      {busy && <Thinking label={busy} />}
+
       {error && <p role="alert">{error}</p>}
       {compare && (
         <>

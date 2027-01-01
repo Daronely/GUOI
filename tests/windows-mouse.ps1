@@ -325,6 +325,46 @@ if ($env:GUOI_AI -eq 'yes') {
  $null=Locate 'Benchmark complete' 1000
  Capture 'benchmark'
  Write-Host 'PASS two local Qwen benchmark runs'
+ # The verified Qwen bundle includes llama-server. This disposable key never
+ # leaves the runner. Check the real HTTP and Credential Manager paths together.
+ function CustomSlot {
+   Hit 'Chat'
+   Hit 'Choose model A'
+   Hit 'Use Custom A'
+   Hit 'Model ID 0'
+   [System.Windows.Forms.SendKeys]::SendWait('guoi')
+   Start-Sleep -Milliseconds 600
+ }
+ $engineRoot=Join-Path $env:LOCALAPPDATA 'com.daronely.guoi\engines'
+ $fileKey=Join-Path $env:RUNNER_TEMP 'temporary-model-key'
+ $trial=[Guid]::NewGuid().ToString('N')
+ [IO.File]::WriteAllText($fileKey,$trial)
+ $modelServer=Start-Process "$engineRoot\llama\llama-server.exe" -WorkingDirectory $engineRoot -ArgumentList "-m qwen.gguf --alias guoi --host 127.0.0.1 --port 11434 -c 3072 --api-key-file `"$fileKey`"" -WindowStyle Hidden -PassThru
+ try {
+   for($i=0;$i -lt 75;$i++) {
+     if($modelServer.HasExited){throw 'Loopback model server stopped'}
+     try { $health=Invoke-RestMethod 'http://127.0.0.1:11434/health' -TimeoutSec 2; if($health.status -eq 'ok'){break} } catch {}
+     Start-Sleep -Seconds 1
+   }
+   [Pointer]::SetForegroundWindow($app.MainWindowHandle)
+   CustomSlot
+   Hit 'API key A'
+   [System.Windows.Forms.SendKeys]::SendWait('sample-invalid')
+   Hit 'Test & save'
+   $null=Locate 'API key rejected (401). Check the key and try again.' 50
+   Capture 'rejected'
+   Hit 'API key A'
+   [System.Windows.Forms.SendKeys]::SendWait("^a$trial")
+   Hit 'Test & save'
+   $null=Locate 'API key verified and saved' 130
+   Capture 'verified'
+   Write-Host 'PASS real authenticated Qwen validation after rejection'
+ } finally {
+   if(!$modelServer.HasExited){$modelServer.Kill()}
+   Remove-Item -LiteralPath $fileKey -Force
+   $trial=$null
+ }
+
 }
 $portrait = Join-Path $env:APPDATA 'com.daronely.guoi\character.json'
 if (!(Test-Path $portrait) -or !(Get-Content $portrait -Raw | ConvertFrom-Json).name) {throw 'Missing character backup'}
@@ -356,6 +396,13 @@ if ($env:GUOI_AI -eq 'yes') {
   $big=[Pointer]::SendMessageW($app.MainWindowHandle,127,[UIntPtr]1,[IntPtr]::Zero)
   if ($small -eq [IntPtr]::Zero -or $small -ne $big) {throw 'Icon handles not restored'}
   Capture 'reopened'
+  Hit 'Labs'
+  CustomSlot
+  $null=Locate 'Saved in Windows Credential Manager'
+  Capture 'keyRestored'
+  Hit 'Remove key A'
+  $null=Locate 'Removed from Windows'
+  Write-Host 'PASS saved model key restored and forgotten after app restart'
   Hit 'Project Hub'
   Hit 'Meadow'
   $null=Locate 'Close file'

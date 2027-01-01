@@ -32,7 +32,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: GUOI ${{ github.ref_name }}
-          releaseBody: Windows x64 · Lakeside studio. Alt+1 through Alt+5 switch workspaces. Labs adds WAV export, chat and benchmarking. Open Project Hub → Ctrl+Shift+P for Git and editor tools. Install a runner in Plugins before Run. GUOI downloads its private Python runtime on first use. VM needs QEMU and your own boot image. Signed updates from 0.3.1. Requires Git for Windows.
+          releaseBody: Windows x64 · Test and save model connections in Windows Credential Manager. Reveal, retest or remove a saved key. Updated chat loading indicators and specific provider errors. Test requests may incur API fees. Signed GUOI updates from 0.3.1.
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true

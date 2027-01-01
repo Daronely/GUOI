@@ -119,7 +119,7 @@ Choose **VM → Tool setup → QEMU → Install** or install [QEMU for Windows](
 3. Select **Use** beside a voice to return to the reader. Type Persian text and choose **Read aloud**. The draft stays in memory as you move between screens.
 
 4. Use the waveform to seek or pause. Choose **WAV** to keep the recording. The counter measures characters. A download with a known total shows its percentage and speed. Python setup shows elapsed time.
-5. Choose **Chat** for local Qwen or select Groq, OpenAI, Gemini, OpenRouter or a compatible chat completions endpoint. Model settings and keys stay in memory for the session. Remote providers receive your messages and may charge for usage.
+5. Choose **Chat** for local Qwen or select Groq, OpenAI, Gemini, OpenRouter or a compatible chat completions endpoint. Select **Test & save** before sending a message. Remote providers receive your messages and may charge for usage.
 6. Choose **Benchmark**, configure both slots, and run one prompt. Runs are sequential. Each time includes startup and network delays. Compare the answers yourself. A single trial cannot establish accuracy or sustained throughput.
 
 Local models are optional. Allow at least 3 GB of free space for all engines.
@@ -158,7 +158,7 @@ The [PersianML community](https://t.me/PersianML) links to [PersianML models](ht
 <details>
 <summary>Chat providers, privacy and file proposals</summary>
 
-**Chat** supports Groq, OpenAI, Gemini, OpenRouter and custom OpenAI-compatible chat completions endpoints. Use HTTPS or localhost. Enter a model ID available to your account. Keys and chat history are kept in memory. Online providers receive the system prompt, character name, project-open flag and recent messages, including any code you paste. The assistant does not upload project files automatically. It can propose up to eight folders or new files. Review each path and all content before you approve creation. A later error does not roll back earlier items. The assistant cannot run commands or overwrite files.
+**Chat** supports Groq, OpenAI, Gemini, OpenRouter and custom OpenAI-compatible chat completions endpoints. Use HTTPS or localhost. Enter a model ID available to your account. Chat history stays in memory. [Saved connections](#saved-connections) use Windows Credential Manager. Online providers receive the system prompt, character name, project-open flag and recent messages, including any code you paste. The assistant does not upload project files automatically. It can propose up to eight folders or new files. Review each path and all content before you approve creation. A later error does not roll back earlier items. The assistant cannot run commands or overwrite files.
 
 </details>
 
@@ -184,7 +184,16 @@ Open **Plugins** from the shared header. Install **Pets** to meet Miso and tap t
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
-## Version 1.55.33 · Lakeside studio
+## Version 1.58.36 · Verified connections
+
+### Saved connections
+
+1. Open **My character → Connection** or **Labs → Chat**. Choose the provider and model. For Custom, enter the complete HTTPS chat completions URL or a trusted loopback URL. Keep secrets out of the URL and model ID.
+2. Enter the key. The eye button reveals it briefly. **Test & save** sends “Reply with OK only.” to the selected model. This can incur a small API charge. The test sends no conversation or project content.
+3. GUOI saves the key only after a successful chat response. For a local service that accepts anonymous requests, a successful test confirms connectivity only. Saved entries use the current Windows account and do not roam. Re-select the same endpoint and model to use the entry in either chat or either benchmark slot.
+4. Use **Retest** to check it again. Typing a replacement blocks sending until verification or cancellation. The trash icon deletes the local entry. Revoke a key at the provider to invalidate it elsewhere.
+
+If the provider returns 401, check the key. For 403 check access to the model or service. For 429 check usage limits and billing. A timeout or unreachable endpoint can indicate network trouble or a stopped server. GUOI does not display raw error bodies.
 
 **Alt+1** opens Home. Use **Alt+2** for Project Hub, **Alt+3** for Editor, **Alt+4** for Labs and **Alt+5** for VM. The narrow rail stays beside your tools.
 

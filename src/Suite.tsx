@@ -445,7 +445,7 @@ export function Labs({
         </div>
       </div>
       {busy && !busy.startsWith("install") && (
-        <p role="status">Reading your text…</p>
+        <Thinking label="Reading your text" />
       )}
       {error && <p role="alert">{error}</p>}
     </main>
@@ -631,7 +631,7 @@ export function Chat({
         </div>
       )}
       <div className="conversation">
-        {!history.length && (
+        {!history.length && !busy && (
           <p>
             Ask me about GUOI or open a project and ask me to create a file.
           </p>
@@ -686,7 +686,14 @@ export function Chat({
             <button onClick={() => preview([])}>Discard</button>
           </div>
         )}
-        {busy && <Thinking label={name + " is thinking"} />}
+        {busy && (
+          <>
+            <div className="user" dir="auto">
+              {draft}
+            </div>
+            <Thinking label={name + " is thinking"} />
+          </>
+        )}
         <div ref={end} />
       </div>
       {error && <p role="alert">{error}</p>}
@@ -703,7 +710,7 @@ export function Chat({
           aria-label="Message"
           placeholder="Write a message…"
           disabled={busy}
-          value={draft}
+          value={busy ? "" : draft}
           onChange={(e) => write(e.target.value)}
         />
         <button

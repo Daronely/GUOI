@@ -8,6 +8,24 @@
   "versioning": "Independent major.feature.fix counters. See AGENTS.md.",
   "releases": [
     {
+      "version": "1.58.36",
+      "title": "Verified connections",
+      "changes": [
+        "Test & save sends a small chat request before saving a connection in Windows Credential Manager. Saved keys are shared only by matching endpoint and model ID.",
+        "Reveal a key with the eye button. Focus loss and a 15-second timer hide it again.",
+        "Retest saved access or remove it. A failed replacement keeps the last working credential.",
+        "Distinguish authentication, permission, billing, rate limit, endpoint, timeout and network failures.",
+        "Prevent sending with unverified edits and clear a pending key when the model or server changes.",
+        "Replace the character chat progress line with an animated reply bubble. Use the same feedback for model checks, chat and benchmarks, with reduced-motion support."
+      ],
+      "versioning": "1.55.33 + 3 features (verified storage, reveal, retest/removal) + 3 fixes (error classification, unverified input, reply feedback).",
+      "commits": [
+        "7e94f6e",
+        "7bc74da",
+        "3fde7de"
+      ]
+    },
+    {
       "version": "1.55.33",
       "title": "Lakeside studio",
       "changes": [

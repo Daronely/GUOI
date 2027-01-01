@@ -185,8 +185,9 @@ export function Guide({
         <Scene />
         <strong>GUOI field guide</strong>
         <p>
-          Alt+1–5 opens Home, Project Hub, Editor, Labs or VM. Try Voice, Chat
-          and Benchmark in Labs. Open VM for a separate virtual computer.
+          Alt+1–5 opens Home, Project Hub, Editor, Labs or VM. Use Test &amp;
+          save for a model connection. Try Voice, Chat and Benchmark in Labs.
+          Open VM for a separate virtual computer.
         </p>
       </div>
       <button

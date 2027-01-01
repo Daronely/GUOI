@@ -1,3 +1,11 @@
+# GUOI 1.58.36 · Verified connections
+
+In the previous build, the first message doubled as a connection test. A rejected key looked much like a disconnected server. In the new build the user chooses when to test, sees the specific failure and can keep the last working key. Chat history is excluded from the check. The eye button auto-hides after 15 seconds or when focus leaves the window.
+
+At 840×540 the first validation indicator pushed the send button below the visible panel. A fixed-height status row removed the jump. The companion now places the pending message inside the conversation while it waits. The draft returns to the input on failure. Three dots use the app's colors and respect reduced motion.
+
+The first Windows build exposed a formatting incompatibility in the credential identifier. A subsequent native request test caught a missing Rustls provider when no updater had run. Explicit provider initialization makes the request independent of launch order.
+
 # GUOI 1.55.33 · Lakeside studio
 
 The original launcher lost the Editor shortcut inside other workspaces. A narrow launcher now stays beside the current tools. Pointer captures showed that hovering over Labs still lifted its icon by four pixels. The final style uses a border and fill. The regression test measures the card tops at both window sizes with the pointer still on the page.

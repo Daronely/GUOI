@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.58.36 — Verified connections
+
+- Test & save sends a small chat request before saving a connection in Windows Credential Manager. Saved keys are shared only by matching endpoint and model ID.
+- Reveal a key with the eye button. Focus loss and a 15-second timer hide it again.
+- Retest saved access or remove it. A failed replacement keeps the last working credential.
+- Distinguish authentication, permission, billing, rate limit, endpoint, timeout and network failures.
+- Prevent sending with unverified edits and clear a pending key when the model or server changes.
+- Replace the character chat progress line with an animated reply bubble. Use the same feedback for model checks, chat and benchmarks, with reduced-motion support.
+
 ## 1.55.33 — Lakeside studio
 
 - Use Alt+1 through Alt+5 to switch between Home, Project Hub, Editor, Labs and VM. The narrow launcher stays next to each workspace’s tools.

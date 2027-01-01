@@ -86,3 +86,9 @@ Start Vite, install the Python Playwright package and point GUOI_URL at Vite. Ru
 - [Windows release](https://github.com/Daronely/GUOI/actions/runs/53130045322) published version 1.55.33. The public installer SHA-256 is `c710e25cc39affabb4fa04f39ee2d7812d9d34cf344975e89112e11e92ed1151`. Its Tauri signature validated against the app public key. An altered payload failed verification. Authenticode remains unavailable.
 - [Upgrade check](https://github.com/Daronely/GUOI/actions/runs/53130431790) installed 1.45.25, launched it, observed 1.55.33 on disk and confirmed a new running process.
 - [Installed Windows run](https://github.com/Daronely/GUOI/actions/runs/53130428573) verified the public installer hash and passed 26 checks. The 32 captures include real Persian speech, WAV export via the system picker, a Qwen reply, two sequential on-device Qwen benchmark runs, a second launch and restored editor. External providers used test doubles in Chromium. The desktop shortcut test checks the ICO reference on disk. It cannot measure the Windows shell cache on another machine.
+
+## 1.58.36 · Verified connections
+
+Run `python tests/connections.py` against Vite. GUOI_CAPTURE_DIR is optional. This test uses a simulated bridge, a disposable fixture key and no account. Verify the eye toggle, auto-hide after 15 seconds, rejected replacements, masked screenshots and removal. Check the composer during validation at 840×540. Revisit the launcher, Hub, Editor, VM and four Labs tabs at 840×540, 1060×690 and 1536×940.
+
+The independent loopback run used the real 1.5B Qwen GGUF from Labs behind a temporary, authenticated llama.cpp server. A Chromium bridge passed requests through the project's Rust request function. Storage in that run was an in-memory stand-in. Test the Windows store separately with Cargo and the installed application. Do not enter a paid key in automation.
