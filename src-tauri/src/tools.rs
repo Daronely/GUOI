@@ -145,6 +145,10 @@ pub(crate) async fn request(
     messages: Value,
     verifying: bool,
 ) -> Result<String, String> {
+    // Chat must work even when the updater has never made an HTTPS request.
+    if rustls::crypto::CryptoProvider::get_default().is_none() {
+        let _ = rustls::crypto::ring::default_provider().install_default();
+    }
     let url = reqwest::Url::parse(&endpoint).map_err(|_| "Enter the full chat completions URL.")?;
     if !url.username().is_empty()
         || url.password().is_some()
