@@ -538,7 +538,17 @@ export function Widgets({
           ) : (
             <button
               className={list.length ? "manageNotes" : "primary"}
-              onClick={() => visit("notes")}
+              onClick={() => {
+                if (!list.length) {
+                  try {
+                    createNote();
+                  } catch {
+                    say("No space for a new note.");
+                    return;
+                  }
+                }
+                visit("notes");
+              }}
             >
               <NotebookPen />
               {list.length ? "Manage notes" : "Create your first note"}

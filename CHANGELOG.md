@@ -1,11 +1,12 @@
 # Changelog
 
-## 1.70.62 — Widget layout and scrolling
+## 1.70.63 — Widget layout and scrolling
 
 - Match the Editor button palette in both themes and remove the green edge on hover.
 - Align the widget previews and primary actions with consistent spacing, including the empty picker.
 - Keep long note lists inside the card and improve scrollbar contrast and row alignment.
 - Open the correct source note from a widget even when another note is filtered or previewed.
+- Create the first note directly from the empty widget picker.
 
 ## 1.70.58 — A notebook on your desktop
 

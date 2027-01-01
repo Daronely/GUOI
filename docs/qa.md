@@ -112,3 +112,7 @@ The credential test runs an HTTP API on a random loopback port and checks HTTP e
 Run `python tests/notebook.py` against Vite. The fixture compares both footer and modal rectangles before and during a held GitHub request, exercises a simulated model catalog and preserves a disabled plugin's speed across upgrades. It checks opacity as well as live text in a second browser page. Verify the real window separately with tests/windows-mouse.ps1. Add a note, pin its independent window, capture its content, then close it before resuming the main tour. On Windows check that a manual app update result takes precedence over recent plugin feedback.
 
 Check the desktop clock and note window again after disabling Close to system tray. With Reduce motion off, look for scrolling code clipped inside the monitor and a sleeping kitten. With it on, verify that neither moves.
+
+## 1.70.63 · Widget regression checks
+
+Run tests/widgets-layout.py against Vite at 840×540 and 1300×820 in both themes. Check the 12px action gap, hover shadows, empty state, direct first-note creation and scrolling with 35 mixed-direction titles. Run tests/widget-source.py to check a source request during a filtered preview. On Windows the pointer test pins a real widget, filters Notes to zero matches and reopens the source using the widget's pencil. Check for the editor after the filter clears.

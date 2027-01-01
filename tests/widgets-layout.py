@@ -42,8 +42,14 @@ with sync_playwright() as pw:
         page.get_by_text("Create your first note", exact=True).wait_for()
         click("GUOI home")
 
+    click("Widgets")
+    click("Connect to Notes")
+    click("Create your first note")
+    page.get_by_label("Note title").fill("صبح آرام")
+    assert page.locator(".noteItem").count() == 1
+    click("GUOI home")
     page.evaluate("""() => {
-        for (let k=0;k<35;k++) {
+        for (let k=0;k<34;k++) {
             const id=crypto.randomUUID();
             localStorage.setItem("guoi.note."+id, JSON.stringify({
                 id, title:k%2 ? "یادداشت روزانه "+k : "Garden sketches "+k,

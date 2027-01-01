@@ -124,3 +124,7 @@ Both public downloads passed independent updater signature verification and 28 i
 The original progress strip changed the dialog's available height. In an 840×540 window this moved the controls under the pointer. The footer now retains its space throughout the request. In the editor, an empty recent list left a large unused lower area. Quick note and three shortcuts now make it useful before opening a folder.
 
 A first widget screenshot revealed a fully transparent surface even though text synchronization succeeded. The widget now renders immediately, independently of the main window entrance animation. The compact settings capture also exposed an earlier two-pixel gap rule. The three actions now have ten pixels between them.
+
+## 1.70.63
+
+The mint shadow stayed visible under a purple hover state. Widgets now shares its primary button colors with Editor and uses a matching illustrated heading. Moving from an empty picker to a new page takes one click. The clock hands and preview respond to the motion preference. Opening an existing widget source resets an unrelated search or preview so the requested text is editable.
