@@ -135,8 +135,8 @@ with sync_playwright() as pw, TemporaryDirectory() as root:
     )
     cap("transfer")
     assert "36%" in L(".installStrip").inner_text()
-    assert L(".meter").inner_text().find("36%") >= 0
-    assert L(".walker").bounding_box()["y"] < L(".meter").bounding_box()["y"]
+    assert L("footer .installStrip").inner_text().find("36%") >= 0
+    assert L(".walker").bounding_box()["y"] < L("footer .installStrip").bounding_box()["y"]
     page.evaluate(
         """()=>window["engine-progress"]({payload:{stage:"Preparing Python environment",file:"",done:0,total:0,speed:0}})"""
     )

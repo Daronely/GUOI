@@ -353,6 +353,7 @@ const guides: Record<string, string> = {
 export function Plugins({
   tools,
   target,
+  feedback,
   status,
   editor = false,
   pets,
@@ -360,6 +361,7 @@ export function Plugins({
 }: {
   tools: () => void;
   target: string;
+  feedback: (text: string, error?: boolean) => void;
   status: (v: string) => void;
   editor?: boolean;
   pets: Plugin[];
@@ -377,16 +379,16 @@ export function Plugins({
       "dotnet",
       "web-lens",
     ]),
-    [message, set] = useState(""),
     [busy, wait] = useState(false);
   async function run(fn: () => Promise<string>) {
     wait(true);
-    set("Connecting to GitHub…");
+    status("GitHub");
     try {
-      set(await fn());
+      feedback(await fn());
     } catch (e) {
-      set(String(e));
+      feedback(String(e), true);
     } finally {
+      status("");
       wait(false);
     }
   }
@@ -408,23 +410,10 @@ export function Plugins({
     try {
       const pet = parsePlugin(await download(id), id);
 
-      const old = pets.find((p) => p.id === id);
-      if (old) {
-        pet.disabled = old.disabled;
-        if (pet.kind === "walker" && old.kind === "walker")
-          pet.seconds = old.seconds;
-        if (pet.kind === "highlight" && old.kind === "highlight") {
-          pet.palette = old.palette;
-          pet.languages = [
-            ...new Set([
-              ...old.languages,
-              ...pet.languages.filter((l) =>
-                ["C", "Cpp", "CSharp", "Java"].includes(l),
-              ),
-            ]),
-          ];
-        }
-      }
+      retain(
+        pet,
+        installed().find((p) => p.id === id),
+      );
       const latest = installed();
       save(
         latest.some((x) => x.id === id)
@@ -642,7 +631,57 @@ export function Plugins({
             </div>
           );
         })}
-      <p role="status">{message}</p>
     </>
   );
+}
+
+function retain(next: Plugin, old?: Plugin) {
+  if (!old) return;
+  next.disabled = old.disabled;
+  if (next.kind === "walker" && old.kind === "walker")
+    next.seconds = old.seconds;
+  if (next.kind === "highlight" && old.kind === "highlight") {
+    next.palette = old.palette;
+    next.languages = old.languages;
+  }
+}
+export type Extras = { plugins: Plugin[]; weights: string[] };
+export async function discover(): Promise<Extras> {
+  const [weights, found] = await Promise.all([
+    invoke<string[]>("model_updates", { install: null }).catch(() => []),
+    Promise.all(
+      installed().map(async (old) => {
+        try {
+          const next = parsePlugin(await download(old.id), old.id);
+          if (
+            next.kind === old.kind &&
+            next.version.localeCompare(old.version, undefined, {
+              numeric: true,
+            }) > 0
+          )
+            return next;
+        } catch {
+          /* Offline packages stay installed. */
+        }
+      }),
+    ),
+  ]);
+  return {
+    plugins: found.filter((p): p is Plugin => !!p),
+    weights: Array.isArray(weights) ? weights : [],
+  };
+}
+export function applyPackages(available: Plugin[]) {
+  const list = installed().map((old) => {
+    const next = available.find(
+      (p) =>
+        p.id === old.id &&
+        p.version.localeCompare(old.version, undefined, { numeric: true }) > 0,
+    );
+    if (!next) return old;
+    retain(next, old);
+    return next;
+  });
+  localStorage.setItem(key, JSON.stringify(list));
+  return list;
 }

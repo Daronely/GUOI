@@ -1,5 +1,7 @@
 import {
   Grid2x2,
+  NotebookPen,
+  PanelsTopLeft,
   FolderOpen,
   SquareCode,
   FlaskConical,
@@ -15,6 +17,8 @@ export const destinations = [
   ["editor", "Editor", SquareCode],
   ["labs", "Labs", FlaskConical],
   ["vm", "VM", Monitor],
+  ["notes", "Notes", NotebookPen],
+  ["widgets", "Widgets", PanelsTopLeft],
 ] as const;
 export const studio = [
   ["AI", "Voice", AudioLines],
@@ -35,10 +39,7 @@ export function Rails({
 }) {
   return (
     <>
-      <nav
-        aria-label="Applications"
-        className={"launchRail " + (route === "home" ? "" : "mini")}
-      >
+      <nav aria-label="Applications" className="launchRail mini">
         {destinations.map(([key, title, Icon], i) => (
           <button
             key={key}

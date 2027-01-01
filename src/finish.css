@@ -1,0 +1,240 @@
+.app .homeExtras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(9px, 1.15vw, 18px);
+  margin-top: clamp(10px, 2vh, 20px);
+}
+.app .homeExtras button,
+.app .aboutGuoi {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: clamp(10px, 2vh, 20px) 20px;
+  gap: 14px;
+  white-space: normal;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.app .homeExtras button:hover,
+.app .aboutGuoi:hover {
+  background: var(--accent);
+  border-color: var(--violet);
+}
+.app .homeExtras span,
+.aboutGuoi div {
+  flex: 1;
+}
+.homeExtras strong,
+.homeExtras small {
+  display: block;
+}
+.homeExtras small,
+.aboutGuoi p {
+  color: var(--muted);
+  margin: 3px 0 0;
+  line-height: 1.4;
+}
+.app .homeExtras svg:first-child {
+  color: var(--violet);
+  width: 25px;
+  height: 25px;
+}
+.app .homeExtras button:last-child svg:first-child {
+  color: var(--mint);
+}
+.app .settingsStack,
+.settingsLinks {
+  display: grid;
+  gap: 9px;
+}
+.app .shade section[aria-label="Settings"] .settingsStack .newFile,
+.app .settingsLinks button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  min-height: 42px;
+  border-radius: 12px;
+  background: var(--accent);
+}
+.app .settingsLinks button:hover,
+.app .shade section[aria-label="Settings"] .settingsStack .newFile:hover {
+  color: var(--violet);
+}
+.app .aboutGuoi {
+  padding: 15px;
+  background: var(--bg);
+}
+.app .aboutGuoi svg {
+  flex: none;
+}
+.app .pointerMenu,
+.app .extras {
+  position: fixed;
+  z-index: 99999;
+  display: flex;
+  gap: 4px;
+  flex-direction: column;
+  background: var(--panel);
+  padding: 6px;
+  box-shadow: 0 14px 45px #08062050;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  max-height: 90vh;
+  overflow: auto;
+}
+.app .pointerMenu button,
+.app .extras button {
+  display: block;
+  text-align: left;
+  min-width: 148px;
+  max-width: 225px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 8px 13px;
+  border-radius: 9px;
+}
+.app .pointerMenu button:hover,
+.app .extras button {
+  background: var(--accent);
+  color: var(--violet);
+}
+.app .extras {
+  top: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: row;
+  align-items: center;
+  padding-left: 15px;
+  font-size: 13px;
+  width: max-content;
+  max-width: 90vw;
+}
+.app .extras button {
+  min-width: auto;
+}
+.app footer .noticeText.failed {
+  color: #ed677a;
+}
+.app footer .noticeText.ok {
+  color: var(--mint);
+}
+.app * {
+  scrollbar-width: auto !important;
+  scrollbar-color: auto !important;
+}
+.app *::-webkit-scrollbar {
+  height: 11px !important;
+  width: 11px !important;
+}
+.app *::-webkit-scrollbar-track,
+.app *::-webkit-scrollbar-corner {
+  background: transparent;
+}
+.app *::-webkit-scrollbar-thumb {
+  border: 3px solid transparent !important;
+  border-radius: 20px !important;
+  background: color-mix(in srgb, var(--violet) 60%, transparent) padding-box !important;
+}
+.app *::-webkit-scrollbar-thumb:hover {
+  background: var(--violet) padding-box !important;
+}
+.app .quickNote {
+  background: linear-gradient(115deg, #a488ff12, transparent), var(--panel);
+}
+.app .quickNote .noteHead b {
+  flex: 1;
+}
+.app .quickNote .noteHead > svg {
+  color: var(--violet);
+}
+.codeDrift {
+  animation: codeFlow 6s linear infinite;
+}
+.deskKitten {
+  transform-origin: 166px 104px;
+  animation: breatheCat 3s ease-in-out infinite;
+}
+.kittenEyes {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: doze 12s infinite;
+}
+.snore {
+  stroke: var(--violet);
+  opacity: 0;
+  animation: snooze 12s infinite;
+}
+@keyframes codeFlow {
+  to {
+    transform: translateY(-52px);
+  }
+}
+@keyframes breatheCat {
+  50% {
+    transform: scale(1.014, 0.953);
+  }
+}
+@keyframes doze {
+  0%,
+  12%,
+  16%,
+  39%,
+  97%,
+  100% {
+    transform: scaleY(1);
+  }
+  14%,
+  42%,
+  94% {
+    transform: scaleY(0);
+  }
+}
+@keyframes snooze {
+  0%,
+  42%,
+  64%,
+  67%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+  42%,
+  67% {
+    transform: translate(-4px, 7px);
+  }
+  50%,
+  76% {
+    opacity: 1;
+  }
+  64%,
+  90% {
+    transform: translate(5px, -9px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .codeArt * {
+    animation: none !important;
+  }
+}
+@media (max-height: 650px) {
+  .app .suite .hero {
+    min-height: 160px;
+    height: 35vh;
+  }
+  .app .hubScroll .suite .shelf button {
+    min-height: 120px;
+    padding: 10px;
+  }
+  .app .homeExtras button {
+    padding: 9px 13px;
+  }
+}

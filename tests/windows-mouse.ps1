@@ -102,6 +102,34 @@ if($testLink){
  Write-Host 'PASS custom desktop shortcut'
 }
 Capture 'home'
+Hit 'Notes'
+Hit 'New note'
+Hit 'Note title'
+[System.Windows.Forms.SendKeys]::SendWait("Meadow note")
+Hit 'Note body'
+[System.Windows.Forms.SendKeys]::SendWait("Water the herbs")
+Capture 'notes'
+Hit 'Make widget'
+Hit 'Connect to Notes'
+Capture 'widgets'
+Hit 'Meadow note'
+$mainFrame=$window
+$desktop=[System.Windows.Automation.AutomationElement]::RootElement
+$widgetName=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'GUOI · Note')
+for ($i=0;$i -lt 30;$i++) {
+ $frame=$desktop.FindFirst([System.Windows.Automation.TreeScope]::Children,$widgetName)
+ if($frame){break}
+ Start-Sleep -Milliseconds 300
+}
+if(!$frame){throw 'No independent widget'}
+$window=$frame
+$null=Locate 'Water the herbs'
+Hit 'Pin widget'
+if (!$frame.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Current.IsTopmost){throw 'Widget pin failed'}
+Capture 'widget'
+Hit 'Close widget'
+$window=$mainFrame
+Write-Host 'PASS desktop note, separate window and pin'
 Hit 'Editor'
 $null=Locate 'Editor plugins'
 Capture 'editorStart'

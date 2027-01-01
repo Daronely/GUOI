@@ -129,10 +129,10 @@
   min-width: 48px;
   accent-color: var(--violet);
 }
-.app:has(footer .installStrip) .shade {
+.app .shade {
   bottom: 37px;
 }
-.app:has(footer .installStrip) .shade section[role="dialog"] {
+.app .shade section[role="dialog"] {
   max-height: calc(100vh - 105px);
 }
 .app:has(.shade) footer {

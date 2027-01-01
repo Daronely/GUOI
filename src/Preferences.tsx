@@ -54,7 +54,7 @@ export function Settings({
   update: (v: boolean) => void;
 }) {
   return (
-    <>
+    <div className="settingsStack">
       <button
         className="newFile"
         onClick={() => {
@@ -146,7 +146,12 @@ export function Settings({
           <ChevronRight />
         </button>
       </div>
-      <div className="aboutGuoi">
+      <button
+        className="aboutGuoi"
+        data-tip="GUOI on GitHub"
+        aria-label="About GUOI on GitHub"
+        onClick={() => void invoke("github")}
+      >
         <img src={logo} width={44} alt="" />
         <div>
           <b>GUOI · by Daronely</b>
@@ -155,15 +160,9 @@ export function Settings({
             comparisons and Persian voice experiments.
           </p>
         </div>
-        <button
-          aria-label="About GUOI on GitHub"
-          data-tip="GUOI on GitHub"
-          onClick={() => void invoke("github")}
-        >
-          <ExternalLink />
-        </button>
-      </div>
-    </>
+        <ExternalLink />
+      </button>
+    </div>
   );
 }
 export function Guide({

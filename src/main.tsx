@@ -1,3 +1,4 @@
+import { Notebook, Widgets, Widget, restoreWidgets } from "./Notebook";
 import { Rails, destinations } from "./Rails";
 import "@fontsource-variable/nunito";
 import { Settings as Preferences, Guide } from "./Preferences";
@@ -13,7 +14,14 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/vazirmatn";
 import "@fontsource-variable/manrope";
-import { installed, Plugins, Walkers } from "./Plugins";
+import {
+  discover,
+  applyPackages,
+  type Extras,
+  installed,
+  Plugins,
+  Walkers,
+} from "./Plugins";
 import { zoom, depart, minimize, useRestore, Tooltips } from "./WindowEffects";
 import { Puzzle } from "lucide-react";
 import { useMemo, lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -64,6 +72,8 @@ import "./new.css";
 import "./workbench.css";
 import "./polish.css";
 import "./desktop.css";
+import "./finish.css";
+import { ContextMenu } from "./ContextMenu";
 import { MenuBar } from "./MenuBar";
 import { Shell, EditorStart, ToolSetup } from "./Workbench";
 import { TerminalSquare, Wrench, Square, PanelsTopLeft } from "lucide-react";
@@ -146,7 +156,13 @@ function InstallStrip({
   data,
 }: {
   task: string;
-  data?: { stage: string; done: number; total: number; file: string };
+  data?: {
+    speed?: number;
+    stage: string;
+    done: number;
+    total: number;
+    file: string;
+  };
 }) {
   const name =
     (
@@ -163,7 +179,11 @@ function InstallStrip({
   return (
     <div role="status" className="installStrip" data-tip={data?.file || name}>
       <strong>{name}</strong>
-      <span>{data?.stage || "Installing…"}</span>
+      <span>
+        {data?.stage === "Downloading" && data.speed
+          ? (data.speed / 1048576).toFixed(2) + " MB/s"
+          : data?.stage || (task === "GitHub" ? "Checking…" : "Installing…")}
+      </span>
       <progress aria-label={name} max={100} value={pct} />
       {pct !== undefined && <b>{pct}%</b>}
     </div>
@@ -263,16 +283,54 @@ function App() {
       ? solo
         ? "  /  Editor"
         : "  /  Project Hub"
-      : route === "labs"
-        ? "  /  Labs"
-        : route === "vm"
-          ? "  /  VM"
-          : "") +
+      : route === "notes"
+        ? " / Notes"
+        : route === "widgets"
+          ? " / Widgets"
+          : route === "labs"
+            ? "  /  Labs"
+            : route === "vm"
+              ? "  /  VM"
+              : "") +
     (hub && p ? "  /  " + base(p.path) : "");
   useEffect(() => {
     document.title = label;
     void win?.setTitle(label);
   }, [label]);
+  const [extras, offerExtras] = useState<Extras>();
+  const [result, setResult] = useState({ text: "", error: false });
+  function feedback(text: string, error = false) {
+    setResult({ text, error });
+  }
+  useEffect(() => {
+    if (!result.text) return;
+    const t = setTimeout(() => feedback(""), result.error ? 12000 : 6000);
+    return () => clearTimeout(t);
+  }, [result]);
+  async function applyExtras(batch: Extras) {
+    offerExtras(undefined);
+    try {
+      installStatus("Plugins");
+      if (batch.plugins.length) setPets(applyPackages(batch.plugins));
+      for (const id of batch.weights) {
+        installStatus(
+          (
+            { chat: "Qwen", speak: "Amir", gooya: "Gooya" } as Record<
+              string,
+              string
+            >
+          )[id] || id,
+        );
+        await invoke("model_updates", { install: id });
+      }
+      feedback("Components updated.");
+    } catch (e) {
+      feedback(String(e), true);
+      offerExtras(batch);
+    } finally {
+      installStatus("");
+    }
+  }
   async function update(manual = false) {
     if (!native) {
       start("");
@@ -292,6 +350,9 @@ function App() {
       start("");
       return;
     }
+    const previous = localStorage.installingFrom || localStorage.lastBuild;
+    const upgraded = previous && previous !== appVersion;
+    localStorage.lastBuild = appVersion;
     delete localStorage.installingFrom;
     lock.current = true;
     reportUpdate("");
@@ -314,8 +375,22 @@ function App() {
     if (manual) setBusy("");
     if (manual && !msg) tell("GUOI is up to date");
     start("");
+    if (!localStorage.installingFrom)
+      void discover().then((batch) => {
+        if (!batch.plugins.length && !batch.weights.length) {
+          offerExtras(undefined);
+          return;
+        }
+        if (upgraded) void applyExtras(batch);
+        else offerExtras(batch);
+      });
   }
   trayAction.current = (action) => {
+    if (action.startsWith("note:")) {
+      localStorage.lastNote = action.slice(5);
+      visit("notes");
+      return;
+    }
     if (action === "quit") {
       quitting.current = true;
       void win?.close();
@@ -347,7 +422,7 @@ function App() {
     };
   }, []);
   useEffect(() => {
-    void update();
+    void update().then(restoreWidgets);
     if (!native) return;
     const remove = win!.onCloseRequested(async (ev) => {
       const quit = quitting.current;
@@ -801,7 +876,7 @@ function App() {
         return;
       }
       if (lock.current || boot) return;
-      if (!dialog && e.altKey && !e.ctrlKey && /^[1-5]$/.test(e.key)) {
+      if (!dialog && e.altKey && !e.ctrlKey && /^[1-7]$/.test(e.key)) {
         e.preventDefault();
         visit(destinations[Number(e.key) - 1][0]);
         return;
@@ -1228,7 +1303,19 @@ function App() {
               )}
               {!hub ? (
                 <div className="hubScroll">
-                  {route === "vm" ? (
+                  {route === "notes" ? (
+                    <Notebook visit={visit} />
+                  ) : route === "widgets" ? (
+                    <Widgets
+                      tray={toTray}
+                      enable={() => {
+                        localStorage.closeToTray = "yes";
+                        setTray(true);
+                        restoreWidgets();
+                      }}
+                      visit={visit}
+                    />
+                  ) : route === "vm" ? (
                     <Machines
                       action={vmAction}
                       tools={() => modal("Tool setup")}
@@ -1251,6 +1338,7 @@ function App() {
               ) : solo && !p ? (
                 <div className="hubScroll">
                   <EditorStart
+                    notes={() => visit("notes")}
                     recent={recent.map((x) => x.path)}
                     reopen={load}
                     file={() => load("", "single")}
@@ -1747,7 +1835,32 @@ function App() {
               )}
             </div>
             <Walkers key={route} reduce={reduce} pets={activePlugins} />
-            <footer inert={!!dialog || !!busy || !!setup}>
+            {extras &&
+              !dialog &&
+              !busy &&
+              !setup &&
+              !installing &&
+              !models.busy && (
+                <aside className="extras" role="status">
+                  Updates available ·{" "}
+                  {[
+                    ...extras.plugins.map((p) => p.name),
+                    ...extras.weights.map(
+                      (id) =>
+                        (
+                          ({
+                            gooya: "Gooya",
+                            speak: "Amir",
+                            chat: "Qwen",
+                          }) as Record<string, string>
+                        )[id],
+                    ),
+                  ].join(", ")}
+                  <button onClick={() => applyExtras(extras)}>Update</button>
+                  <button onClick={() => offerExtras(undefined)}>Later</button>
+                </aside>
+              )}
+            <footer>
               {hub && !solo && p?.branch ? (
                 <>
                   <GitBranch />
@@ -1828,15 +1941,21 @@ function App() {
                     models.busy.startsWith("install") ||
                     (models.transfer &&
                       models.transfer.at >= installStart &&
-                      models.transfer.file === "Python 3.12" &&
-                      models.transfer.done < models.transfer.total)
+                      installing)
                       ? models.transfer
                       : undefined
                   }
                 />
               )}
-              <div role="status" className="noticeText">
-                {notice}
+              <div
+                role="status"
+                className={
+                  "noticeText " +
+                  (result.text ? (result.error ? "failed" : "ok") : "")
+                }
+                title={result.text}
+              >
+                {result.text || notice}
               </div>
               {server && (
                 <button className="webStop" data-tip={server} onClick={stopWeb}>
@@ -1852,7 +1971,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.64.52
+              v1.70.58
             </footer>
             {busy && (
               <div className="loading" role="status">
@@ -1975,6 +2094,7 @@ function App() {
                     />
                   ) : dialog === "Plugins" ? (
                     <Plugins
+                      feedback={feedback}
                       status={installStatus}
                       tools={() => modal("PHP Tools")}
                       target={pluginPage}
@@ -2004,7 +2124,7 @@ function App() {
                     />
                   ) : dialog === "Shortcuts" ? (
                     [
-                      "Alt + 1–5    Home, Hub, Editor, Labs, VM",
+                      "Alt + 1–7    Home, Hub, Editor, Labs, VM, Notes, Widgets",
                       "Ctrl + O     Open project",
                       "Ctrl + N     New file or project",
                       "Ctrl + S     Save file",
@@ -2111,6 +2231,7 @@ function App() {
             }}
           />
         )}
+        <ContextMenu />
       </WorkspaceTheme>
     </Face.Provider>
   );
@@ -2133,4 +2254,9 @@ async function bootCharacter() {
   }
   createRoot(document.getElementById("root")!).render(<App />);
 }
-void bootCharacter();
+const noteId = win?.label?.startsWith("note-")
+  ? win.label.slice(5)
+  : new URLSearchParams(location.search).get("note");
+if (noteId && /^[0-9a-f-]{36}$/.test(noteId))
+  createRoot(document.getElementById("root")!).render(<Widget id={noteId} />);
+else void bootCharacter();

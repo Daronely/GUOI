@@ -1,0 +1,628 @@
+import { ContextMenu } from "./ContextMenu";
+import { useState, useEffect, useRef } from "react";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { marked } from "marked";
+import DOMPurify from "dompurify";
+import {
+  Plus,
+  NotebookPen,
+  Pin,
+  PinOff,
+  Eye,
+  PenLine,
+  Trash2,
+  Undo2,
+  Copy,
+  Search,
+  Clock3,
+  X,
+  PanelsTopLeft,
+  GripHorizontal,
+  Check,
+  CheckSquare,
+  Heading2,
+  Bold,
+  Italic,
+  ArrowUpRight,
+  StickyNote,
+} from "lucide-react";
+import "./notebook.css";
+
+const prefix = "guoi.note.",
+  widgets = "guoi.desktop.",
+  clock = "00000000-0000-0000-0000-000000000000";
+const shades = ["#b9a4ff", "#85dabb", "#ffbc90", "#f59ec7", "#97cbff"];
+type Note = {
+  id: string;
+  title: string;
+  text: string;
+  at: number;
+  tint: number;
+  star: boolean;
+  trash: boolean;
+};
+function read(id: string): Note | null {
+  try {
+    return JSON.parse(localStorage.getItem(prefix + id) || "null");
+  } catch {
+    return null;
+  }
+}
+function notes() {
+  return Object.keys(localStorage)
+    .filter((k) => k.startsWith(prefix))
+    .map((k) => read(k.slice(prefix.length)))
+    .filter((n): n is Note => !!n)
+    .sort((a, b) => Number(b.star) - Number(a.star) || b.at - a.at);
+}
+function save(n: Note) {
+  localStorage.setItem(prefix + n.id, JSON.stringify(n));
+  window.dispatchEvent(new Event("note-change"));
+}
+export function createNote(text = "", title = "") {
+  const n = {
+    text,
+    title,
+    id: crypto.randomUUID(),
+    at: Date.now(),
+    tint: 0,
+    star: false,
+    trash: false,
+  };
+  save(n);
+  localStorage.lastNote = n.id;
+  return n.id;
+}
+function desk(id: string, action = "open") {
+  return invoke("note_window", {
+    id,
+    action,
+    pinned: localStorage.getItem(widgets + id) === "pin",
+  });
+}
+export function restoreWidgets() {
+  if (!isTauri() || localStorage.closeToTray === "no") return;
+  for (const key of Object.keys(localStorage).filter((k) =>
+    k.startsWith(widgets),
+  )) {
+    const id = key.slice(widgets.length),
+      n = read(id);
+    if (id === clock || (n && !n.trash)) void desk(id).catch(() => {});
+  }
+}
+function useNotes() {
+  const [list, set] = useState(notes);
+  useEffect(() => {
+    const sync = () => set(notes());
+    window.addEventListener("note-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("note-change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  return list;
+}
+function Markup({ text }: { text: string }) {
+  const html = DOMPurify.sanitize(marked.parse(text, { async: false }), {
+    ALLOWED_TAGS: [
+      "p",
+      "ul",
+      "li",
+      "ol",
+      "em",
+      "strong",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "blockquote",
+      "br",
+      "code",
+      "pre",
+      "hr",
+      "del",
+      "table",
+      "tr",
+      "thead",
+      "tbody",
+      "th",
+      "td",
+      "input",
+    ],
+    ALLOWED_ATTR: ["type", "checked", "disabled"],
+  });
+  return (
+    <article
+      className="notePrint"
+      dir="auto"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+export function Notebook({ visit }: { visit: (v: string) => void }) {
+  const list = useNotes();
+  const [id, pick] = useState(localStorage.lastNote || ""),
+    [trash, bin] = useState(false),
+    [query, filter] = useState(""),
+    [preview, view] = useState(false),
+    [error, warn] = useState("");
+  const area = useRef<HTMLTextAreaElement>(null);
+  const filtered = list.filter(
+    (n) =>
+      n.trash === trash &&
+      (n.title + " " + n.text).toLowerCase().includes(query.toLowerCase()),
+  );
+  const n = filtered.find((x) => x.id === id) || filtered[0];
+  function select(v: string) {
+    pick(v);
+    localStorage.lastNote = v;
+    view(false);
+  }
+  function write(changes: Partial<Note>) {
+    if (!n) return;
+    try {
+      save({ ...n, ...changes, at: Date.now() });
+      warn("");
+      if (changes.trash) {
+        localStorage.removeItem(widgets + n.id);
+        void desk(n.id, "close").catch(() => {});
+      }
+    } catch {
+      warn("Device storage is full. Copy your draft before leaving.");
+    }
+  }
+  function add(copy = false) {
+    try {
+      bin(false);
+      filter("");
+      select(
+        createNote(
+          copy ? n?.text : "",
+          copy ? (n?.title || "Untitled") + " copy" : "",
+        ),
+      );
+    } catch {
+      warn("No space for a new note.");
+    }
+  }
+  function format(left: string, right = "") {
+    const e = area.current;
+    if (!e || !n) return;
+    const a = e.selectionStart,
+      b = e.selectionEnd;
+    e.setRangeText(left + e.value.slice(a, b) + right, a, b);
+    write({ text: e.value });
+    e.focus();
+    e.setSelectionRange(a + left.length, b + left.length);
+  }
+  return (
+    <main className="notebook">
+      <aside>
+        <div className="noteHead">
+          <NotebookPen />
+          <h2>Notes</h2>
+          <button
+            aria-label="New note"
+            className="primary"
+            onClick={() => add()}
+          >
+            <Plus />
+          </button>
+        </div>
+        <label className="noteFind">
+          <Search />
+          <input
+            aria-label="Search notes"
+            placeholder="Search notes"
+            value={query}
+            onChange={(e) => filter(e.target.value)}
+          />
+        </label>
+        <div className="noteHead">
+          <button aria-pressed={!trash} onClick={() => bin(false)}>
+            All notes
+          </button>
+          <button aria-pressed={trash} onClick={() => bin(true)}>
+            <Trash2 />
+            Trash
+          </button>
+        </div>
+        <section>
+          {filtered.map((x) => (
+            <button
+              key={x.id}
+              className="noteItem"
+              data-note={x.id}
+              aria-current={x.id === n?.id}
+              onClick={() => select(x.id)}
+            >
+              <strong dir="auto">
+                <i style={{ background: shades[x.tint] }} />
+                {x.star && <Pin />}
+                {x.title || "Untitled"}
+              </strong>
+              <small dir="auto">{x.text.slice(0, 85) || "Blank page"}</small>
+              <time>
+                {new Date(x.at).toLocaleDateString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                })}
+              </time>
+            </button>
+          ))}
+        </section>
+        <button onClick={() => visit("widgets")}>
+          <PanelsTopLeft />
+          Desktop widgets <ArrowUpRight />
+        </button>
+      </aside>
+      <section
+        className="paper"
+        style={{ "--ink": shades[n?.tint ?? 0] } as React.CSSProperties}
+      >
+        {error && <p role="alert">{error}</p>}
+        {!n ? (
+          <div className="noteEmpty">
+            <StickyNote />
+            <h2>
+              {query
+                ? "No matches"
+                : trash
+                  ? "Trash is empty"
+                  : "What’s on your mind?"}
+            </h2>
+            <p>Keep a thought, a checklist or a page of Markdown.</p>
+            <button className="primary" onClick={() => add()}>
+              <Plus />
+              Write a note
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="noteHead">
+              {trash ? (
+                <button onClick={() => write({ trash: false })}>
+                  <Undo2 />
+                  Restore note
+                </button>
+              ) : (
+                <>
+                  <button
+                    aria-label="Pin note"
+                    aria-pressed={n.star}
+                    onClick={() => write({ star: !n.star })}
+                  >
+                    <Pin />
+                  </button>
+                  <button aria-label="Duplicate note" onClick={() => add(true)}>
+                    <Copy />
+                  </button>
+                  <button
+                    aria-label="Move to trash"
+                    onClick={() => write({ trash: true })}
+                  >
+                    <Trash2 />
+                  </button>
+                  <button onClick={() => view(!preview)}>
+                    {preview ? (
+                      <>
+                        <PenLine />
+                        Edit
+                      </>
+                    ) : (
+                      <>
+                        <Eye />
+                        Preview
+                      </>
+                    )}
+                  </button>
+                  <div className="tints">
+                    {shades.map((s, i) => (
+                      <button
+                        key={s}
+                        style={{ background: s }}
+                        aria-label={"Note color " + (i + 1)}
+                        onClick={() => write({ tint: i })}
+                      >
+                        {i === n.tint && <Check />}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+            <input
+              dir="auto"
+              key={n.id}
+              className="noteTitle"
+              placeholder="Untitled"
+              maxLength={160}
+              aria-label="Note title"
+              readOnly={trash}
+              value={n.title}
+              onChange={(e) => write({ title: e.target.value })}
+            />
+            {trash || preview ? (
+              <Markup text={n.text} />
+            ) : (
+              <>
+                <div className="noteHead formats">
+                  {[
+                    [Heading2, "Heading", "## ", ""],
+                    [Bold, "Bold", "**", "**"],
+                    [Italic, "Italic", "_", "_"],
+                    [CheckSquare, "Checklist", "- [ ] ", ""],
+                  ].map(([Icon, name, l, r]: any) => (
+                    <button
+                      key={name}
+                      aria-label={name}
+                      data-tip={name}
+                      onClick={() => format(l, r)}
+                    >
+                      <Icon />
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  key={n.id}
+                  ref={area}
+                  dir="auto"
+                  aria-label="Note body"
+                  value={n.text}
+                  placeholder="Write here… Markdown works too."
+                  onChange={(e) => write({ text: e.target.value })}
+                />
+              </>
+            )}
+            <div className="noteHead">
+              <small>
+                {n.text.trim().split(/\s+/).filter(Boolean).length} words ·{" "}
+                {error ? "Unsaved" : "Saved locally"}
+              </small>
+              {!trash && (
+                <button
+                  onClick={() => {
+                    select(n.id);
+                    visit("widgets");
+                  }}
+                >
+                  <PanelsTopLeft />
+                  Make widget
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </section>
+    </main>
+  );
+}
+export function Widgets({
+  tray,
+  enable,
+  visit,
+}: {
+  tray: boolean;
+  enable: () => void;
+  visit: (s: string) => void;
+}) {
+  const list = useNotes().filter((n) => !n.trash);
+  const [consent, allow] = useState(false),
+    [msg, say] = useState("");
+  async function open(id: string) {
+    if (!tray) return;
+    try {
+      await desk(id);
+      if (!localStorage.getItem(widgets + id))
+        localStorage.setItem(widgets + id, "free");
+      say("Widget opened. Drag its handle to move it.");
+    } catch {
+      say("Open the Windows app to use desktop widgets.");
+    }
+  }
+  return (
+    <main className="widgetLibrary">
+      <small>GUOI　/　DESKTOP</small>
+      <h1>Widgets</h1>
+      <p>
+        Small windows that stay with you while GUOI runs in the system tray.
+      </p>
+      {!tray && (
+        <section className="trayAsk">
+          <strong>Close to system tray is off.</strong> Turn it on to keep
+          widgets open.
+          <button className="primary" onClick={enable}>
+            Enable tray
+          </button>
+        </section>
+      )}
+      <div className="widgetGrid">
+        <section>
+          <StickyNote />
+          <h2>Live note</h2>
+          <p>
+            Connect to Notes and choose a page. Only the selected note appears
+            on your desktop.
+          </p>
+          {!consent ? (
+            <button
+              disabled={!tray}
+              className="primary"
+              onClick={() => allow(true)}
+            >
+              Connect to Notes
+            </button>
+          ) : (
+            <>
+              <div className="widgetPicks">
+                {list.map((n) => (
+                  <button
+                    key={n.id}
+                    disabled={!tray}
+                    onClick={() => open(n.id)}
+                  >
+                    <i style={{ background: shades[n.tint] }} />
+                    <bdi>{n.title || "Untitled"}</bdi>
+                    <ArrowUpRight />
+                  </button>
+                ))}
+              </div>
+              <button onClick={() => visit("notes")}>
+                <NotebookPen />
+                {list.length ? "Manage notes" : "Create your first note"}
+              </button>
+            </>
+          )}
+        </section>
+        <section>
+          <Clock3 />
+          <h2>Desk clock</h2>
+          <Clock />
+          <button
+            className="primary"
+            disabled={!tray}
+            onClick={() => open(clock)}
+          >
+            Add clock
+          </button>
+        </section>
+      </div>
+      <p role="status">{msg}</p>
+    </main>
+  );
+}
+function Clock() {
+  const [time, set] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => set(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <div className="deskClock">
+      {time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+      <small>
+        {time.toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+        })}
+      </small>
+    </div>
+  );
+}
+export function Widget({ id }: { id: string }) {
+  const list = useNotes(),
+    n = list.find((x) => x.id === id && !x.trash),
+    key = widgets + id;
+  const [pinned, pin] = useState(localStorage.getItem(key) === "pin");
+  const win = getCurrentWindow();
+  useEffect(() => {
+    const on = (e: StorageEvent) => {
+      if (e.key === "closeToTray" && e.newValue === "no") void win.destroy();
+    };
+    window.addEventListener("storage", on);
+    return () => window.removeEventListener("storage", on);
+  }, []);
+  return (
+    <div
+      className={
+        "app widgetPane " + (localStorage.theme === "light" ? "light" : "")
+      }
+      style={{ "--ink": shades[n?.tint ?? 0] } as React.CSSProperties}
+      onContextMenu={(e) => {
+        if (!(e.target as HTMLElement).closest("article")) e.preventDefault();
+      }}
+    >
+      <ContextMenu />
+      <div className="noteHead">
+        <div
+          className="grab"
+          aria-label="Move widget"
+          onMouseDown={(e) => {
+            if (!e.button) void win.startDragging();
+          }}
+        >
+          <GripHorizontal />
+        </div>
+        {n && (
+          <button
+            aria-label="Edit source note"
+            onClick={() => desk(id, "edit")}
+          >
+            <PenLine />
+          </button>
+        )}
+        <button
+          aria-label="Pin widget"
+          aria-pressed={pinned}
+          onClick={async () => {
+            await win.setAlwaysOnTop(!pinned);
+            localStorage.setItem(key, pinned ? "free" : "pin");
+            pin(!pinned);
+          }}
+        >
+          {pinned ? <PinOff /> : <Pin />}
+        </button>
+        <button
+          aria-label="Close widget"
+          onClick={() => {
+            localStorage.removeItem(key);
+            void win.destroy();
+          }}
+        >
+          <X />
+        </button>
+      </div>
+      {id === clock ? (
+        <Clock />
+      ) : (
+        <>
+          <h2 dir="auto">{n?.title || "Untitled"}</h2>
+          <Markup text={n?.text || ""} />
+        </>
+      )}
+    </div>
+  );
+}
+export function QuickNote({ open }: { open: () => void }) {
+  const [text, set] = useState(""),
+    [msg, say] = useState("");
+  return (
+    <section className="quickNote">
+      <div className="noteHead">
+        <NotebookPen />
+        <b>Quick note</b>
+        <button onClick={open}>
+          All notes <ArrowUpRight />
+        </button>
+      </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!text.trim()) return;
+          try {
+            createNote(text, text.slice(0, 44));
+            say("Saved in Notes");
+            set("");
+          } catch {
+            say("Not enough local storage");
+          }
+        }}
+      >
+        <input
+          aria-label="Quick note"
+          dir="auto"
+          placeholder="Capture a thought before you start…"
+          value={text}
+          onChange={(e) => set(e.target.value)}
+        />
+        <button disabled={!text.trim()} className="primary">
+          Save note
+        </button>
+      </form>
+      <small role="status">{msg}</small>
+    </section>
+  );
+}

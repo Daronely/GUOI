@@ -70,24 +70,32 @@ export function MenuBar(p: Props) {
             : []),
           tools,
         ]
-      : p.route === "labs"
-        ? studio.map(([v, label]) => [label, () => p.lab(v)])
-        : p.route === "vm"
-          ? [
-              ["New machine", () => p.vm("new")],
-              ["Check QEMU", () => p.vm("probe")],
-              tools,
-            ]
-          : [
-              ["My character", () => p.dialog("My character")],
-              ["Switch theme", p.theme],
-              ["First steps", () => p.dialog("First steps")],
-              ["Shortcuts", () => p.dialog("Shortcuts")],
-              tools,
-            ];
+      : p.route === "notes" || p.route === "widgets"
+        ? [
+            ["Notes", () => p.visit("notes")],
+            ["Widgets", () => p.visit("widgets")],
+            ["Settings", () => p.dialog("Settings")],
+          ]
+        : p.route === "labs"
+          ? studio.map(([v, label]) => [label, () => p.lab(v)])
+          : p.route === "vm"
+            ? [
+                ["New machine", () => p.vm("new")],
+                ["Check QEMU", () => p.vm("probe")],
+                tools,
+              ]
+            : [
+                ["My character", () => p.dialog("My character")],
+                ["Switch theme", p.theme],
+                ["First steps", () => p.dialog("First steps")],
+                ["Shortcuts", () => p.dialog("Shortcuts")],
+                tools,
+              ];
   const label = (
     {
       home: "View",
+      notes: "Notes",
+      widgets: "Widgets",
       editor: "Editor",
       labs: "Labs",
       vm: "Machine",
@@ -235,6 +243,11 @@ export function MenuBar(p: Props) {
         ["Settings", () => p.dialog("Settings"), "Ctrl ,"],
         ["Switch theme", p.theme],
       ])}
+      {menu("Help", [
+        ["First steps", () => p.dialog("First steps")],
+        ["Keyboard shortcuts", () => p.dialog("Shortcuts")],
+        ["GUOI on GitHub", p.github],
+      ])}
       <button
         aria-label="Plugins"
         data-tip="Plugins"
@@ -247,11 +260,6 @@ export function MenuBar(p: Props) {
         <Puzzle />
         Plugins
       </button>
-      {menu("Help", [
-        ["First steps", () => p.dialog("First steps")],
-        ["Keyboard shortcuts", () => p.dialog("Shortcuts")],
-        ["GUOI on GitHub", p.github],
-      ])}
     </div>
   );
 }

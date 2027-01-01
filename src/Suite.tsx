@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { CodeMark } from "./Workbench";
 import { Sky } from "./Sky";
-import { Monitor, ChevronDown } from "lucide-react";
+import { Monitor, ChevronDown, NotebookPen, PanelsTopLeft } from "lucide-react";
 import { Face } from "./Welcome";
 import guide from "./companion.md?raw";
 type Message = { role: string; content: string };
@@ -43,49 +43,6 @@ type Transfer = {
   total: number;
   speed: number;
 };
-function Meter({ data }: { data: Transfer & { at: number } }) {
-  const [now, tick] = useState(Date.now);
-  useEffect(() => {
-    const id = setInterval(() => tick(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  const { stage, file, done, total, speed, at } = data;
-  const elapsed = Math.max(0, Math.floor((now - at) / 1000));
-  const downloading = stage === "Downloading";
-  const label = (n: number) =>
-    n < 1000000
-      ? (n / 1000).toFixed(1) + " KB"
-      : (n / 1000000).toFixed(1) + " MB";
-  return (
-    <section className="meter" role="status">
-      <div>
-        <b>{stage}</b> {file}
-        <i />
-        {downloading && total > 0
-          ? Math.floor((100 * done) / total) + "%"
-          : downloading
-            ? "Size unknown"
-            : elapsed + "s"}
-      </div>
-      {!downloading && <progress aria-label={stage} />}
-      {downloading && (
-        <>
-          <progress max={total || 1} value={total ? done : undefined} />
-          <div>
-            {label(done)}
-            {total > 0 ? " / " + label(total) : " received"}
-            <i />
-            {elapsed > 7
-              ? "Waiting for data · " + elapsed + "s"
-              : speed
-                ? label(speed) + "/s"
-                : "Measuring speed…"}
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
 export function useEngines() {
   const room = useRoom();
   const [text, setText] = useState(
@@ -220,6 +177,24 @@ export function Home({
           </button>
         ))}
       </div>
+      <section className="homeExtras">
+        <button onClick={() => go("notes")}>
+          <NotebookPen />
+          <span>
+            <strong>Notes</strong>
+            <small>Ideas, lists and Markdown</small>
+          </span>
+          <ArrowUpRight />
+        </button>
+        <button onClick={() => go("widgets")}>
+          <PanelsTopLeft />
+          <span>
+            <strong>Widgets</strong>
+            <small>Live notes and a desk clock</small>
+          </span>
+          <ArrowUpRight />
+        </button>
+      </section>{" "}
     </main>
   );
 }
@@ -287,7 +262,7 @@ export function Labs({
   chat: () => void;
 }) {
   const { text, write, voice, select } = state;
-  const { ready, busy, error, start, audio, transfer } = state;
+  const { ready, busy, error, start, audio } = state;
 
   const reader = useRef<HTMLTextAreaElement>(null);
   const player = useRef<HTMLAudioElement>(null);
@@ -338,20 +313,6 @@ export function Labs({
           ready={!!ready.chat}
           models={() => chooseTab("Models")}
           compare={tab === "Compare"}
-        />
-      )}
-      {busy && busy.startsWith("install") && (
-        <Meter
-          data={
-            transfer ?? {
-              stage: "Starting Python",
-              file: "",
-              done: 0,
-              total: 0,
-              speed: 0,
-              at: Date.now(),
-            }
-          }
         />
       )}
       <div

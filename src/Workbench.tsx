@@ -1,3 +1,4 @@
+import { QuickNote } from "./Notebook";
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -28,6 +29,7 @@ export function CodeMark() {
   return <SquareCode />;
 }
 export function EditorStart({
+  notes,
   open,
   file,
   folder,
@@ -36,6 +38,7 @@ export function EditorStart({
   tools,
   plugins,
 }: {
+  notes: () => void;
   file: () => void;
   folder: () => void;
   recent: string[];
@@ -58,22 +61,42 @@ export function EditorStart({
             <path d="M76 99V110M115 99V110M62 110H129" />
             <rect x="34" y="23" width="125" height="76" rx="8" fill="#211e39" />
             <path d="M34 39H159M50 30h2m5 0h2m5 0h2" />
-            <path
-              stroke="#72e6be"
-              d="M53 56h32m-23 10h39m-39 10h20m-29 10h15"
-              strokeLinecap="round"
-            />
-            <path
-              d="M91 56h17M88 76h35"
-              stroke="#fcbb8e"
-              strokeLinecap="round"
-            />
-            <path
-              d="M157 111v-11c-8-3-10-10-10-17V64l13 7h15l14-7v19c0 8-2 12-9 17v11z"
-              fill="#9482e1"
-            />
-            <path d="M156 85h4m15 0h4m-13 5h4" stroke="#211e39" />
-            <path d="M180 110c25 0 24-19 18-21m-32 21v-6m6 6v-6" />
+            <defs>
+              <clipPath id="lines">
+                <rect x="37" y="42" width="119" height="52" />
+              </clipPath>
+            </defs>
+            <g clipPath="url(#lines)">
+              <g className="codeDrift">
+                {[0, 52].map((y) => (
+                  <g
+                    key={y}
+                    transform={"translate(0 " + y + ")"}
+                    strokeLinecap="round"
+                  >
+                    <path
+                      stroke="#72e6be"
+                      d="M48 52h26m-16 11h35m-35 11h19m-29 11h15"
+                    />
+                    <path stroke="#fcbb8e" d="M80 52h16M84 74h28M69 85h17" />
+                    <path stroke="#9383fa" d="M102 52h27m-29 11h18" />
+                  </g>
+                ))}
+              </g>
+            </g>
+            <g className="deskKitten">
+              <path
+                d="M157 111v-11c-8-3-10-10-10-17V64l13 7h15l14-7v19c0 8-2 12-9 17v11z"
+                fill="#9482e1"
+              />
+              <path d="M156 85q2 3 5 0m14 0q2 3 5 0m-14 5h4" stroke="#211e39" />
+              <g className="kittenEyes" fill="#211e39" stroke="none">
+                <ellipse cx="158" cy="84" rx="2.6" ry="4" />
+                <ellipse cx="178" cy="84" rx="2.6" ry="4" />
+              </g>
+              <path d="M180 110c25 0 24-19 18-21m-32 21v-6m6 6v-6" />
+            </g>
+            <path className="snore" d="M197 62h7l-7 7h7m1-20h9l-9 9h9" />
             <path d="M183 20v16m-8-8h16M16 53v12m-6-6h12M124 6v9m-4-4h8" />
           </g>
         </svg>
@@ -136,6 +159,7 @@ export function EditorStart({
           </button>
         </div>
       </div>
+      <QuickNote open={notes} />
       <div className="codeHints">
         <span>
           Commands <kbd>Ctrl Shift P</kbd>
