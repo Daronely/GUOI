@@ -1,6 +1,6 @@
 {
   "productName": "GUOI",
-  "version": "1.61.44",
+  "version": "1.61.47",
   "identifier": "com.daronely.guoi",
   "build": {
     "beforeBuildCommand": "npm run build",

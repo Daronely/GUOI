@@ -193,6 +193,9 @@ pub(crate) async fn request(
     })?;
     if !response.status().is_success() {
         return Err(match response.status().as_u16() {
+            300..=399 => "Endpoint redirected. Enter the final chat completions URL.",
+            408 | 504 => "Connection timed out. Try again.",
+            413 => "Request too large. Shorten the conversation and try again.",
             401 => "API key rejected (401). Check the key and try again.",
             403 => "Access denied (403). Check provider permissions or region.",
             402 | 429 => "Quota, billing or rate limit reached. Check your provider.",
@@ -214,7 +217,21 @@ pub(crate) async fn request(
         data.extend_from_slice(&b)
     }
     let result: Value = serde_json::from_slice(&data).map_err(|_| "Expected a JSON response.")?;
-    result["choices"][0]["message"]["content"]
+    // A gateway may forward an upstream error in a successful HTTP envelope.
+    // Never persist a key on an error or an incomplete verification response.
+    if !result["error"].is_null() {
+        return Err("Provider returned an error. Check the model and provider status.".into());
+    }
+    let choice = &result["choices"][0];
+    match choice["finish_reason"].as_str() {
+        Some("length") if verifying => {
+            return Err("Verification reply was cut short. Check the model's output limit.".into());
+        }
+        Some("content_filter") => return Err("Provider filtered this response.".into()),
+        Some("error") => return Err("Provider could not complete this request.".into()),
+        _ => {}
+    }
+    choice["message"]["content"]
         .as_str()
         .filter(|s| !s.trim().is_empty())
         .map(String::from)

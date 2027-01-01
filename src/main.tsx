@@ -1784,7 +1784,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.61.44
+              v1.61.47
             </footer>
             {busy.startsWith("Downloading and verifying") && (
               <InstallStrip

@@ -114,7 +114,7 @@ with sync_playwright() as pw:
     btn("Cancel changes")
     wait("Saved in Windows")
     btn("Show key")
-    assert p.get_by_label("API key", exact=True).input_value() == key
+    p.wait_for_function("key => document.querySelector('.keyPanel input').value===key", arg=key)
     p.wait_for_function(
         "document.querySelector('.keyPanel input').type==='password'", timeout=18000
     )
@@ -145,6 +145,13 @@ with sync_playwright() as pw:
     fill("Endpoint 1", url)
     fill("Model ID 1", "guoi")
     cap("pair")
+    fill("API key B", "pending-draft")
+    btn("Retest")
+    wait("Connection verified")
+    p.wait_for_timeout(320)
+    assert p.get_by_label("API key B", exact=True).input_value() == "pending-draft", "Retesting A erased the draft in B"
+    btn("Cancel changes B")
+    p.get_by_role("button", name="Run benchmark").wait_for()
     btn("Run benchmark")
     cap("testing")
     wait("Benchmark complete")

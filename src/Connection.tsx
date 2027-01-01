@@ -57,11 +57,17 @@ export function useConnection(endpoint: string, model: string) {
         (e as CustomEvent).detail.id === id &&
         (e as CustomEvent).detail.owner !== serial
       )
-        refresh((v) => v + 1);
+      {
+        // Another panel changed this credential. Keep this panel's unsaved input.
+        if (state.dirty) {
+          const saved = (e as CustomEvent).detail.saved;
+          set((s) => ({ ...s, saved }));
+        } else if (!state.pending) refresh((v) => v + 1);
+      }
     };
     window.addEventListener("guoi-credential", changed);
     return () => window.removeEventListener("guoi-credential", changed);
-  }, [id]);
+  }, [id, state.dirty, state.pending]);
   useEffect(() => {
     const ticket = ++serial.current;
     type("");
@@ -104,7 +110,7 @@ export function useConnection(endpoint: string, model: string) {
       );
       if (action !== "reveal")
         window.dispatchEvent(
-          new CustomEvent("guoi-credential", { detail: { id, owner: serial } }),
+          new CustomEvent("guoi-credential", { detail: { id, owner: serial, saved: action === "verify" } }),
         );
       if (ticket !== serial.current) return;
       if (action === "reveal") {

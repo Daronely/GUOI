@@ -8,6 +8,15 @@
   "versioning": "Independent major.feature.fix counters. See AGENTS.md.",
   "releases": [
     {
+      "version": "1.61.47",
+      "title": "Keep benchmark drafts intact",
+      "changes": [
+        "Retesting one model no longer clears an unsaved API key in the other benchmark panel when both use the same endpoint and model.",
+        "Reject error envelopes, filtered replies and truncated verification responses before replacing a saved credential.",
+        "Explain redirects, request timeouts and oversized prompts separately. Redirects remain disabled."
+      ]
+    },
+    {
       "version": "1.61.44",
       "title": "A place to land",
       "changes": [

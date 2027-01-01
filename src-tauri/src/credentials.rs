@@ -153,6 +153,14 @@ fn only_successful_completions_replace_the_saved_key() {
             (200, "test-ok"),
             (401, "test-no"),
             (429, "test-limited"),
+            (302, "redirect"),
+            (408, "timeout"),
+            (413, "oversize"),
+            (200, "gateway"),
+            (200, "filtered"),
+            (200, "short"),
+            (200, "empty"),
+            (200, "invalid"),
             (200, "test-ok"),
         ] {
             let (mut socket, _) = listener.accept().unwrap();
@@ -166,7 +174,20 @@ fn only_successful_completions_replace_the_saved_key() {
                 buf.extend_from_slice(&bytes[..n]);
             }
             assert!(String::from_utf8_lossy(&buf).contains(&format!("Bearer {token}")));
-            let body = r#"{"choices":[{"message":{"content":"OK"}}]}"#;
+            let body = match token {
+                "gateway" => {
+                    r#"{"error":{"message":"private"},"choices":[{"message":{"content":"bad"}}]}"#
+                }
+                "filtered" => {
+                    r#"{"choices":[{"finish_reason":"content_filter","message":{"content":"bad"}}]}"#
+                }
+                "short" => {
+                    r#"{"choices":[{"finish_reason":"length","message":{"content":"partial"}}]}"#
+                }
+                "empty" => r#"{"choices":[{"message":{"content":"  "}}]}"#,
+                "invalid" => "<html>Not JSON</html>",
+                _ => r#"{"choices":[{"message":{"content":"OK"}}]}"#,
+            };
             write!(
                 socket,
                 "HTTP/1.1 {status} Test\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
@@ -187,6 +208,21 @@ fn only_successful_completions_replace_the_saved_key() {
         verify("test-ok").await.unwrap();
         assert!(verify("test-no").await.unwrap_err().contains("401"));
         assert!(verify("test-limited").await.unwrap_err().contains("Quota"));
+        for (token, expected) in [
+            ("redirect", "redirected"),
+            ("timeout", "timed out"),
+            ("oversize", "too large"),
+            ("gateway", "returned an error"),
+            ("filtered", "filtered"),
+            ("short", "cut short"),
+            ("empty", "OpenAI-compatible"),
+            ("invalid", "JSON"),
+        ] {
+            let error = verify(token).await.unwrap_err();
+            assert!(error.contains(expected));
+            assert!(!error.contains("private"));
+            assert_eq!(saved(&endpoint, "sample").unwrap(), "test-ok");
+        }
         assert_eq!(
             crate::tools::ask(endpoint.clone(), "sample".into(), json!([]))
                 .await

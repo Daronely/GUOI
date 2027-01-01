@@ -184,7 +184,9 @@ Open **Plugins** from the shared header. Install **Pets** to meet Miso and tap t
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
-## Version 1.61.44 · A place to land
+## Version 1.61.47 · Keep benchmark drafts intact
+
+Retesting one model no longer clears an unsaved API key in the other benchmark panel when both use the same endpoint and model.
 
 Use **File** to open a file or folder. Editor adds **Save** and **Run** when a file is open. The adjacent menu changes with your workspace. Use the wrench, GitHub, book and theme buttons in the status bar. When a model is downloading, you can leave Labs and still see its progress.
 
@@ -192,7 +194,7 @@ Search **Plugins** for **PHP** to install **Web Lens**. Its setup link takes you
 
 <table><tr><td width="50%"><img src="assets/screenshots/file-menu.png" alt="File menu in Editor"><br><strong>Editor commands</strong></td><td><img src="assets/screenshots/pip.png" alt="Pip sitting on a status message"><br><strong>Pip on a perch</strong></td></tr></table>
 
-This release includes the previously unpublished connection changes from 1.58.36.
+On a provider error, GUOI keeps the last verified credential. Use Cancel changes to return to it.
 
 
 

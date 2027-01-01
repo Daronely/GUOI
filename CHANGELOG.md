@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.61.47 — Keep benchmark drafts intact
+
+- Retesting one model no longer clears an unsaved API key in the other benchmark panel when both use the same endpoint and model.
+- Reject error envelopes, filtered replies and truncated verification responses before replacing a saved credential.
+- Explain redirects, request timeouts and oversized prompts separately. Redirects remain disabled.
+
 ## 1.61.44 — A place to land
 
 Includes the verified connections work described below.
