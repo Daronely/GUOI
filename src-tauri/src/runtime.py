@@ -38,6 +38,9 @@ def fetch(url,target,digest):
     else:offset=0
     size=int(r.headers.get('Content-Length',0))
     total=offset+size if size else 0
+    if not total and '/' in r.headers.get('Content-Range',''):
+     length=r.headers['Content-Range'].split('/')[-1]
+     if length.isdigit():total=int(length)
     done=last=offset
     start=time.monotonic()
     report('Downloading',target.name,done,total)
@@ -50,6 +53,7 @@ def fetch(url,target,digest):
        report('Downloading',target.name,done,total,int((done-last)/max(elapsed,.01)))
        start=time.monotonic()
        last=done
+    if last!=done:report('Downloading',target.name,done,total or done,int((done-last)/max(time.monotonic()-start,.01)))
     if total and done!=total:raise ConnectionError('Incomplete download')
    if not valid(part):
     part.unlink()

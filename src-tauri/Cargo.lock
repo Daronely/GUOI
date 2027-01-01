@@ -1339,6 +1339,7 @@ dependencies = [
 name = "guoi"
 version = "1.45.25"
 dependencies = [
+ "base64 0.21.7",
  "portable-pty",
  "reqwest",
  "serde",

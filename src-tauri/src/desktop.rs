@@ -128,3 +128,135 @@ fn startup_sync(enabled: Option<bool>) -> Result<bool, String> {
         Ok(active)
     }
 }
+
+#[tauri::command]
+pub async fn export_wave(app: AppHandle, audio: String) -> Result<bool, String> {
+    use base64::{engine::general_purpose::STANDARD, Engine};
+    use tauri_plugin_dialog::DialogExt;
+    tauri::async_runtime::spawn_blocking(move || {
+        let bytes = STANDARD.decode(audio).map_err(|_| "Invalid audio")?;
+        if bytes.get(..4) != Some(b"RIFF") || bytes.get(8..12) != Some(b"WAVE") {
+            return Err("Expected a WAV recording".to_string());
+        }
+        let Some(file) = app
+            .dialog()
+            .file()
+            .set_file_name("GUOI-voice.wav")
+            .add_filter("WAV audio", &["wav"])
+            .blocking_save_file()
+        else {
+            return Ok(false);
+        };
+        let path = file.into_path().map_err(|e| e.to_string())?;
+        if !path
+            .extension()
+            .is_some_and(|s| s.eq_ignore_ascii_case("wav"))
+        {
+            return Err("Use the .wav extension".into());
+        }
+        std::fs::write(path, bytes).map_err(|e| e.to_string())?;
+        Ok(true)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+// Windows ICO with a bottom-up 32-bit DIB, alpha and AND mask.
+fn portrait_ico(pixels: &[u8]) -> Vec<u8> {
+    let mut bytes = vec![0, 0, 1, 0, 1, 0, 64, 64, 0, 0, 1, 0, 32, 0];
+    for v in [
+        40u32 + 16384 + 512,
+        22,
+        40,
+        64,
+        128,
+        0x200001,
+        0,
+        16384,
+        0,
+        0,
+        0,
+        0,
+    ] {
+        bytes.extend(v.to_le_bytes())
+    }
+    for row in pixels.chunks_exact(256).rev() {
+        for p in row.chunks_exact(4) {
+            bytes.extend([p[2], p[1], p[0], p[3]])
+        }
+    }
+    for row in pixels.chunks_exact(256).rev() {
+        for block in row.chunks_exact(32) {
+            bytes.push(
+                block
+                    .chunks_exact(4)
+                    .fold(0u8, |mask, p| (mask << 1) | u8::from(p[3] == 0)),
+            )
+        }
+    }
+    bytes
+}
+#[tauri::command]
+pub async fn shortcut_portrait(app: AppHandle, pixels: Vec<u8>) -> Result<(), String> {
+    use sha2::{Digest, Sha256};
+    if pixels.len() != 16384 {
+        return Err("Invalid portrait".into());
+    }
+    if !cfg!(windows) {
+        return Ok(());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = app
+            .path()
+            .app_local_data_dir()
+            .map_err(|e| e.to_string())?
+            .join("portraits");
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let hash = Sha256::digest(&pixels)
+            .iter()
+            .take(12)
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>();
+        let ico = dir.join(format!("{hash}.ico"));
+        if !ico.exists() {
+            std::fs::write(&ico, portrait_ico(&pixels)).map_err(|e| e.to_string())?
+        }
+        let mut cmd = std::process::Command::new("powershell.exe");
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x08000000);
+        }
+        let state = cmd
+            .env(
+                "GUOI_EXE",
+                std::env::current_exe().map_err(|e| e.to_string())?,
+            )
+            .env("GUOI_ICON", ico)
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                include_str!("portrait.ps1"),
+            ])
+            .status()
+            .map_err(|e| e.to_string())?;
+        if state.success() {
+            Ok(())
+        } else {
+            Err(String::from("Windows shortcut unavailable"))
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+#[cfg(test)]
+#[test]
+fn icon_format() {
+    let mut pixels = vec![0; 16384];
+    pixels[0..4].copy_from_slice(&[11, 22, 33, 255]);
+    let ico = portrait_ico(&pixels);
+    assert_eq!(ico.len(), 16958);
+    assert_eq!(&ico[62 + 63 * 256..66 + 63 * 256], &[33, 22, 11, 255]);
+    assert_eq!(ico[ico.len() - 8], 127)
+}

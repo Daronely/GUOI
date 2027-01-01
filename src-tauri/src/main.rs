@@ -191,6 +191,8 @@ fn main() {
             patch,
             sync_taskbar,
             desktop::tray_icon,
+            desktop::export_wave,
+            desktop::shortcut_portrait,
             desktop::character_file,
             desktop::startup,
             session::terminal,

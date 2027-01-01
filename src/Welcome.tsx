@@ -218,6 +218,7 @@ export function useIcon(win: AppWindow | null, url: string) {
   useEffect(() => {
     if (!win) return;
     let stale = false;
+    let linked=false;
     const img = new Image();
     img.src = url;
     const apply = () =>
@@ -241,6 +242,10 @@ export function useIcon(win: AppWindow | null, url: string) {
                 pixels: Array.from(ctx.getImageData(0, 0, 64, 64).data),
               }).catch(() => {});
               await invoke("sync_taskbar");
+              if(!stale&&!linked){
+                linked=true;
+                void invoke("shortcut_portrait",{pixels:Array.from(ctx.getImageData(0,0,64,64).data)}).catch(()=>{linked=false})
+              }
             }
           } finally {
             await icon.close();

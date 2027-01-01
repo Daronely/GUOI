@@ -192,7 +192,7 @@ fn execute(root: &Path, rel: &str) -> Result<String, String> {
         return Err("Save the file first.".into());
     }
     python(
-        concat!(include_str!("paths.py"),"\n",include_str!("run.py")),
+        concat!(include_str!("paths.py"), "\n", include_str!("run.py")),
         json!({"root":root,"file":file}),
         None,
     )
@@ -254,7 +254,20 @@ pub(crate) async fn prepare(app: &tauri::AppHandle) -> Result<(), String> {
     let exe = dest.join("python.exe");
     if !exe.exists() {
         let _=app.emit("engine-progress",json!({"stage":"Preparing private Python 3.12","file":"22 MB","done":0,"total":0,"speed":0}));
-        let data=reqwest::Client::new().get("https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz").timeout(Duration::from_secs(180)).send().await.and_then(|r|r.error_for_status()).map_err(|e|format!("Python download failed: {e}"))?.bytes().await.map_err(|e|e.to_string())?;
+        let mut response=reqwest::Client::new().get("https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz").timeout(Duration::from_secs(180)).send().await.and_then(|r|r.error_for_status()).map_err(|e|format!("Python download failed: {e}"))?;
+        let total = response.content_length().unwrap_or(0);
+        let mut data = Vec::new();
+        let start = std::time::Instant::now();
+        let mut last = 0;
+        while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
+            data.extend_from_slice(&chunk);
+            let elapsed = start.elapsed().as_millis() as u64;
+            let done = data.len() as u64;
+            if elapsed >= last + 180 || done == total {
+                let _=app.emit("engine-progress",json!({"stage":"Downloading","file":"Python 3.12","done":done,"total":total,"speed":1000*done/elapsed.max(1)}));
+                last = elapsed;
+            }
+        }
         if Sha256::digest(&data)
             .iter()
             .map(|b| format!("{b:02x}"))
@@ -297,9 +310,9 @@ pub async fn utility(
     let root = active.lock().unwrap().clone();
     let storage = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
     let script = match kind.as_str() {
-        "setup" => concat!(include_str!("paths.py"),"\n",include_str!("setup.py")),
-        "vm" => concat!(include_str!("paths.py"),"\n",include_str!("vm.py")),
-        "workspace" => concat!(include_str!("paths.py"),"\n",include_str!("workspace.py")),
+        "setup" => concat!(include_str!("paths.py"), "\n", include_str!("setup.py")),
+        "vm" => concat!(include_str!("paths.py"), "\n", include_str!("vm.py")),
+        "workspace" => concat!(include_str!("paths.py"), "\n", include_str!("workspace.py")),
         _ => return Err("Unknown tool".into()),
     };
     prepare(&app).await?;
