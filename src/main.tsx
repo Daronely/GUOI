@@ -357,6 +357,7 @@ function App() {
     lock.current = true;
     reportUpdate("");
     show("");
+    feedback("");
     warn("");
     const msg = await launch(
       check,
@@ -1338,6 +1339,7 @@ function App() {
               ) : solo && !p ? (
                 <div className="hubScroll">
                   <EditorStart
+                    shortcuts={() => modal("Shortcuts")}
                     notes={() => visit("notes")}
                     recent={recent.map((x) => x.path)}
                     reopen={load}

@@ -105,34 +105,42 @@ function useNotes() {
   return list;
 }
 function Markup({ text }: { text: string }) {
-  const html = DOMPurify.sanitize(marked.parse(text, { async: false }), {
-    ALLOWED_TAGS: [
-      "p",
-      "ul",
-      "li",
-      "ol",
-      "em",
-      "strong",
-      "h1",
-      "h2",
-      "h3",
-      "h4",
-      "blockquote",
-      "br",
-      "code",
-      "pre",
-      "hr",
-      "del",
-      "table",
-      "tr",
-      "thead",
-      "tbody",
-      "th",
-      "td",
-      "input",
-    ],
-    ALLOWED_ATTR: ["type", "checked", "disabled"],
-  });
+  const html = DOMPurify.sanitize(
+    marked.parse(
+      text.replace(
+        /^(\s*[-*+] )\[([ xX])\] /gm,
+        (_, bullet, box) => bullet + (box === " " ? "☐ " : "☑ "),
+      ),
+      { async: false },
+    ),
+    {
+      ALLOWED_TAGS: [
+        "p",
+        "ul",
+        "li",
+        "ol",
+        "em",
+        "strong",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "blockquote",
+        "br",
+        "code",
+        "pre",
+        "hr",
+        "del",
+        "table",
+        "tr",
+        "thead",
+        "tbody",
+        "th",
+        "td",
+      ],
+      ALLOWED_ATTR: ["type", "checked", "disabled"],
+    },
+  );
   return (
     <article
       className="notePrint"
@@ -618,7 +626,7 @@ export function QuickNote({ open }: { open: () => void }) {
           value={text}
           onChange={(e) => set(e.target.value)}
         />
-        <button disabled={!text.trim()} className="primary">
+        <button disabled={!text.trim()} className="saveIdea">
           Save note
         </button>
       </form>

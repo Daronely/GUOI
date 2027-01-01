@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
+  Keyboard,
+  NotebookPen,
   FolderOpen,
   FolderPlus,
   SquareCode,
@@ -29,6 +31,7 @@ export function CodeMark() {
   return <SquareCode />;
 }
 export function EditorStart({
+  shortcuts,
   notes,
   open,
   file,
@@ -38,6 +41,7 @@ export function EditorStart({
   tools,
   plugins,
 }: {
+  shortcuts: () => void;
   notes: () => void;
   file: () => void;
   folder: () => void;
@@ -161,12 +165,18 @@ export function EditorStart({
       </div>
       <QuickNote open={notes} />
       <div className="codeHints">
-        <span>
-          Commands <kbd>Ctrl Shift P</kbd>
-        </span>
-        <span>
-          Terminal <kbd>Ctrl `</kbd>
-        </span>
+        <button onClick={shortcuts}>
+          <Keyboard />
+          Keyboard shortcuts
+        </button>
+        <button onClick={notes}>
+          <NotebookPen />
+          Notes <kbd>Alt 6</kbd>
+        </button>
+        <button onClick={open}>
+          <TerminalSquare />
+          Open a workspace <kbd>Ctrl O</kbd>
+        </button>
       </div>
     </main>
   );

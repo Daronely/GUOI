@@ -238,3 +238,72 @@
     padding: 9px 13px;
   }
 }
+.app .settingsLinks {
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.app.widgetPane {
+  opacity: 1;
+}
+.app.widgetPane .deskClock {
+  margin: auto;
+  text-align: center;
+}
+.app .notePrint :is(h1, h2, h3, h4) {
+  padding: 0;
+  margin: 0 0 8px;
+  height: auto;
+  display: block;
+  background: none;
+  border: 0;
+  line-height: 1.3;
+  color: var(--text);
+  white-space: normal;
+}
+.app .notePrint :is(ul, ol) {
+  padding-inline-start: 22px;
+}
+.app .notePrint li {
+  display: list-item;
+  margin: 4px 0;
+}
+.app .notePrint input {
+  display: inline-block;
+  vertical-align: middle;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 6px;
+}
+.app .codeHints {
+  gap: 10px;
+  opacity: 1;
+  margin-top: 12px;
+}
+.app .codeHints button {
+  flex: 1;
+  display: flex;
+  gap: 9px;
+  justify-content: center;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--muted);
+}
+.app .codeHints button:hover {
+  background: var(--accent);
+  color: var(--text);
+}
+.app .codeHints svg {
+  color: var(--violet);
+}
+.app .quickNote .saveIdea {
+  background: var(--mint);
+  color: #151624;
+}
+.app .quickNote .saveIdea:disabled {
+  opacity: 0.5;
+}

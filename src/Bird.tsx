@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 const supports =
-  ".sessionTime,.meter,.codeStart .recentDesk,.labTabs button,.shelf button,.codeCards button,.deskActions button,.hero .primary,.labs fieldset,.modelRoom section,.listen,.editor>.bar,.welcome button,.recentDesk,.machines .tools button,.hubScroll .recent button,.hero button,.editor .output,.waveTrack,.labs .model,.labs textarea,.workspace aside .tree button";
+  ".sessionTime,.installStrip,.codeStart .recentDesk,.labTabs button,.shelf button,.codeCards button,.deskActions button,.hero .primary,.labs fieldset,.modelRoom section,.listen,.editor>.bar,.welcome button,.recentDesk,.machines .tools button,.hubScroll .recent button,.hero button,.editor .output,.waveTrack,.labs .model,.labs textarea,.workspace aside .tree button";
 type Point = { x: number; y: number };
 export function Bird({ still, pace }: { still: boolean; pace: number }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -47,7 +47,7 @@ export function Bird({ still, pace }: { still: boolean; pace: number }) {
     function tick(t: number) {
       const urgent =
         document.querySelector<HTMLElement>(".sessionTime") ||
-        document.querySelector<HTMLElement>(".meter");
+        document.querySelector<HTMLElement>(".installStrip");
       const priority = urgent && point(urgent);
       const force = priority && urgent !== target;
       let dest = target?.isConnected ? point(target) : null;
@@ -63,6 +63,12 @@ export function Bird({ still, pace }: { still: boolean; pace: number }) {
           ? urgent
           : (!target &&
               nodes.find((n) => n.matches('.labTabs [aria-label="AI"]'))) ||
+            nodes.find(
+              (n) =>
+                n.matches(".labTabs button") &&
+                n.getAttribute("aria-pressed") === "true",
+            ) ||
+            nodes.find((n) => n.matches(".labTabs button")) ||
             nodes[index++ % nodes.length] ||
             (dest ? target : null);
         if (pick !== target || !start) {
