@@ -1,3 +1,4 @@
+import { chooseLine, titles, questions } from "./greetings";
 import { Connection, Thinking, useConnection } from "./Connection";
 import { Listening } from "./Listening";
 import { ModelRoom, useRoom, hosts } from "./ModelRoom";
@@ -123,14 +124,8 @@ export function Home({
   name: string;
 }) {
   const face = useContext(Face);
-  const [title] = useState(() => {
-    const lines =
-      "Starlight clearing|Moonlit meadow|A quiet orbit|Where stars rest|The blue hour|Meet the moon|A sky of sparks|Small wonders|Hello, firefly|Cloud nine|A little light|Into the pines|A gentle start|Your secret lake|A softer day|Quiet currents|Wander awhile|Find your rhythm|Lantern hour|Night garden|Beyond the hills|One small step|Take your time|Make a wish|Room to dream|The next page|Stay curious|An open sky|A fresh chapter|Lilac skies|Just breathe|After the rain|Make a little magic|A slow sunrise|Begin again|Under the stars|Drift a little|By the water|A new adventure|This moment"
-        .split("|")
-        .filter((x) => x !== sessionStorage.lastTitle);
-    return (sessionStorage.lastTitle =
-      lines[Math.floor(Math.random() * lines.length)]);
-  });
+  const [title] = useState(() => chooseLine(titles, "lastTitle"));
+  const [question] = useState(() => chooseLine(questions, "lastQuestion"));
   return (
     <main className="suite">
       <section className="hero">
@@ -141,7 +136,7 @@ export function Home({
             GUOI　 /　 HOME
           </div>
           <h1>{title}</h1>
-          <p>What would you like to explore?</p>
+          <p>{question}</p>
           <button className="primary" onClick={chat}>
             <MessageCircle />
             <span>

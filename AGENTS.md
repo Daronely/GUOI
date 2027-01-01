@@ -38,3 +38,11 @@ On every release, review the first-launch walkthrough against all changed screen
 - Require a catalog icon for every plugin. Keep packages optional, searchable, independently downloadable, disableable and updateable. Test pet idle poses and grounded roll sprites, plot bounds, meadow, fruit and Quiet mode.
 - Check language recognition, completion, diagnostics and explicit Run. Never run generated commands. Preview companion file changes, require confirmation and restrict writes to new items inside the active project. Only persist a verified key on explicit Test & save, in Windows Credential Manager scoped to the current user, endpoint and model. Never log prompts or keys or put keys in browser storage. Test failed replacement, visibility timeout, deletion, restart and the masked field at both sizes.
 - Test Persian reading and local chat against downloaded weights. Check source, digest, license, size and offline inference. Do not redistribute third-party weights without permission. Keep online provider configuration explicit.
+
+## Desktop design and interaction rules
+
+- Keep one visual language across Notes, Widgets, Editor, Labs, VM and future workspaces. Use shared GUOI CSS variables for surfaces, borders, focus, typography and spacing. Use SVG icons with accessible names. Use the main application rail and a contextual tool rail, and keep the centered caption clear at 840×540.
+- Use rounded panels and raised primary actions. Match the lower edge to the face color in both themes. Keep the button stationary on hover, compress the shadow on press, respect reduced motion and preserve keyboard focus. Icon tools and text tabs stay flat.
+- Reserve the footer for installation progress. Show transfer speed in the manual update message. Only show percentages for measured totals. Check themed scrollbars, nested lists, mixed Persian and English content, pointer targets and clipping in compact and large windows.
+- Widget size belongs in Widget settings. Keep window edge resizing disabled. Treat each note and clock independently. Verify theme sync, schedules, pinning, tray behavior and persistence across restarts.
+- Review screenshots in both themes at 840×540 and 1300×820 with real pointer and keyboard interactions. Keep the same rules in mind when adding new workspaces.

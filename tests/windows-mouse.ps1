@@ -110,6 +110,11 @@ Hit 'Note body'
 [System.Windows.Forms.SendKeys]::SendWait("Water the herbs")
 Capture 'notes'
 Hit 'Make widget'
+Hit 'Widget settings'
+Hit 'Lagoon theme'
+Hit 'Large'
+Capture 'widgetSettings'
+Hit 'Library'
 Hit 'Connect to Notes'
 Capture 'widgets'
 Hit 'Meadow note'
@@ -124,6 +129,9 @@ for ($i=0;$i -lt 30;$i++) {
 if(!$frame){throw 'No independent widget'}
 $window=$frame
 $null=Locate 'Water the herbs'
+if($frame.Current.BoundingRectangle.Width -lt 430){throw 'Large widget preference ignored'}
+if($frame.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Current.CanResize){throw 'Widget allows edge resizing'}
+Write-Host 'PASS widget theme, fixed size and native large window'
 Hit 'Pin widget'
 if (!$frame.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Current.IsTopmost){throw 'Widget pin failed'}
 Capture 'widget'

@@ -228,7 +228,7 @@ export function Guide({
         Capture a thought from Editor or open Notes with Alt+6. Choose Make
         widget, connect to Notes and select one page. Keep Close to system tray
         enabled. Drag the dotted handle and use the pin to keep a widget above
-        other apps.
+        other apps. Choose Widget settings to change size, color or the opening schedule.
       </p>
       <h3>Plugins &amp; updates</h3>
       <p>

@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         p.wait_for_timeout(450)
         if os.getenv('GUOI_CAPTURE_DIR'):p.screenshot(path=os.environ['GUOI_CAPTURE_DIR']+'/'+name+'.png')
     def click(name):p.get_by_role('button',name=name,exact=True).first.click()
-    p.goto('http://localhost:5173')
+    p.goto(os.getenv('GUOI_URL','http://localhost:5173'))
     click('Skip tour')
     click('Save character')
     P('.extras').wait_for()
@@ -89,5 +89,5 @@ with sync_playwright() as pw:
     p.wait_for_function("window.updated==='chat'")
     assert not P('.extras').count()
     pet=p.evaluate("JSON.parse(localStorage['guoi.plugins.v1'])[0]")
-    assert pet['version']=='1.5.0' and pet['disabled'] and pet['seconds']==40
+    assert pet['version']=='1.6.0' and pet['disabled'] and pet['seconds']==40
     print('PASS notes, widgets, context menu, fixed footer, optional and upgrade flows')

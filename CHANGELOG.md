@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.74.71 — A desktop of your own
+
+- Choose one of 16 themes for each note and clock, with a live preview.
+- Set Compact, Standard or Large in Widget settings. Edge resizing is disabled.
+- Open manually, restore open widgets, launch with GUOI or choose a local daily time while the tray app runs.
+- Explore 100 home titles and 50 prompts. Pets 1.6.0 adds a tail wave and more places for Pip to land.
+- Align the tool rails in Notes and Widgets with Editor, Labs and VM.
+- Restore the raised edge and pressed state of primary buttons in both themes.
+- Style nested scrollbars and improve contrast in lists and editors.
+- Reduce unnecessary scrolling on the home screen.
+
 ## 1.70.67 — Safer note editing
 
 - Show average download speed in the manual update message and keep percentage in the footer.

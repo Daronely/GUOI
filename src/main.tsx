@@ -1,4 +1,10 @@
-import { Notebook, Widgets, Widget, restoreWidgets } from "./Notebook";
+import {
+  Notebook,
+  Widgets,
+  Widget,
+  checkSchedule,
+  restoreWidgets,
+} from "./Notebook";
 import { Rails, destinations } from "./Rails";
 import "@fontsource-variable/nunito";
 import { Settings as Preferences, Guide } from "./Preferences";
@@ -424,6 +430,11 @@ function App() {
     return () => {
       void sub.then((off) => off());
     };
+  }, []);
+  useEffect(() => {
+    if (!native) return;
+    const timer = setInterval(() => checkSchedule(), 15000);
+    return () => clearInterval(timer);
   }, []);
   useEffect(() => {
     void update().then(restoreWidgets);
@@ -1305,21 +1316,21 @@ function App() {
                   ) : null}
                 </nav>
               )}
-              {!hub ? (
+              {route === "notes" ? (
+                <Notebook key={noteRequest} visit={visit} />
+              ) : route === "widgets" ? (
+                <Widgets
+                  tray={toTray}
+                  enable={() => {
+                    localStorage.closeToTray = "yes";
+                    setTray(true);
+                    restoreWidgets();
+                  }}
+                  visit={visit}
+                />
+              ) : !hub ? (
                 <div className="hubScroll">
-                  {route === "notes" ? (
-                    <Notebook key={noteRequest} visit={visit} />
-                  ) : route === "widgets" ? (
-                    <Widgets
-                      tray={toTray}
-                      enable={() => {
-                        localStorage.closeToTray = "yes";
-                        setTray(true);
-                        restoreWidgets();
-                      }}
-                      visit={visit}
-                    />
-                  ) : route === "vm" ? (
+                  {route === "vm" ? (
                     <Machines
                       action={vmAction}
                       tools={() => modal("Tool setup")}
@@ -1976,7 +1987,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.70.67
+              v1.74.71
             </footer>
             {busy && (
               <div className="loading" role="status">

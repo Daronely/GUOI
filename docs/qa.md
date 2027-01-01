@@ -116,3 +116,6 @@ Check the desktop clock and note window again after disabling Close to system tr
 ## 1.70.63 · Widget regression checks
 
 Run tests/widgets-layout.py against Vite at 840×540 and 1300×820 in both themes. Check the 12px action gap, hover shadows, empty state, direct first-note creation and scrolling with 35 mixed-direction titles. Run tests/widget-source.py to check a source request during a filtered preview. On Windows the pointer test pins a real widget, filters Notes to zero matches and reopens the source using the widget's pencil. Check for the editor after the filter clears.
+
+### Notebook and desktop widgets
+Run tests/note-edit.py for filtered renaming, bidirectional Markdown and quota recovery. Use tests/widget-preferences.py for all 16 theme swatches, sizes, per-window preferences, resuming the clock and a simulated daily trigger. tests/widgets-layout.py checks raised buttons in both themes and scrolls a 35-note picker. Windows checks must exercise a separate native widget and its source link.

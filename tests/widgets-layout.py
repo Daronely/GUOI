@@ -30,7 +30,7 @@ with sync_playwright() as pw:
             assert abs(buttons.first.bounding_box()["y"] - buttons.last.bounding_box()["y"]) < 1
             capture(f"widgets-{theme}-{width}")
             for button in buttons.all():
-                check = """el => getComputedStyle(el).boxShadow === 'none'
+                check = """el => getComputedStyle(el).boxShadow !== 'none'
                     && Math.abs(el.getBoundingClientRect().top -
                     el.previousElementSibling.getBoundingClientRect().bottom - 12) < 1"""
                 assert button.evaluate(check)

@@ -1,12 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 
 const supports =
-  ".sessionTime,.installStrip,.codeStart .recentDesk,.labTabs button,.shelf button,.codeCards button,.deskActions button,.hero .primary,.labs fieldset,.modelRoom section,.listen,.editor>.bar,.welcome button,.recentDesk,.machines .tools button,.hubScroll .recent button,.hero button,.editor .output,.waveTrack,.labs .model,.labs textarea,.workspace aside .tree button";
+  ".widgetGrid>section,.widgetSkin,.paper,.notebook .noteItem,.quickNote,.sessionTime,.installStrip,.codeStart .recentDesk,.labTabs button,.shelf button,.codeCards button,.deskActions button,.hero .primary,.labs fieldset,.modelRoom section,.listen,.editor>.bar,.welcome button,.recentDesk,.machines .tools button,.hubScroll .recent button,.hero button,.editor .output,.waveTrack,.labs .model,.labs textarea,.workspace aside .tree button";
 type Point = { x: number; y: number };
 export function Bird({ still, pace }: { still: boolean; pace: number }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [heart, love] = useState(0);
   const touched = useRef(0);
+  useEffect(() => {
+    const greet = (e: Event) => {
+      if (
+        ["Commit", "Success", "Focus complete"].includes(
+          (e as CustomEvent).detail,
+        )
+      )
+        love((n) => n + 1);
+    };
+    window.addEventListener("activity", greet);
+    return () => window.removeEventListener("activity", greet);
+  }, []);
   useEffect(() => {
     if (!heart) return;
     const id = setTimeout(() => love(0), 1300);

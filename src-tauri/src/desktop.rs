@@ -267,16 +267,27 @@ pub async fn note_window(
     id: String,
     action: String,
     pinned: bool,
+    size: Option<u8>,
 ) -> Result<(), String> {
     if id.len() != 36 || !id.bytes().all(|c| c.is_ascii_hexdigit() || c == b'-') {
         return Err("Invalid note".into());
     }
+    let (width, height) = match size {
+        Some(0) => (270., 210.),
+        Some(2) => (440., 380.),
+        _ => (330., 300.),
+    };
     let label = format!("note-{id}");
     if action == "edit" {
         show(&app, &format!("note:{id}"));
         return Ok(());
     }
     if let Some(w) = app.get_webview_window(&label) {
+        if action == "resize" {
+            return w
+                .set_size(tauri::LogicalSize::new(width, height))
+                .map_err(|e| e.to_string());
+        }
         if action == "close" {
             return w.destroy().map_err(|e| e.to_string());
         }
@@ -294,7 +305,9 @@ pub async fn note_window(
         tauri::WebviewUrl::App(format!("index.html?note={id}").into()),
     )
     .title("GUOI · Note")
-    .inner_size(330., 300.)
+    .inner_size(width, height)
+    .resizable(false)
+    .maximizable(false)
     .min_inner_size(240., 150.)
     .position(86. + offset, 84. + offset)
     .decorations(false)

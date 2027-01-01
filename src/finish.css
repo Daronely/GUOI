@@ -315,3 +315,185 @@
 .app .quickNote .saveIdea:disabled {
   opacity: 0.5;
 }
+/* Shared controls. Depth follows the fill in both themes. */
+.app
+  :is(
+    .notebook,
+    .widgetLibrary,
+    .deskActions,
+    .labs,
+    .editor,
+    .quickNote,
+    .workspace,
+    .codeStart
+  )
+  :is(button.primary, button.saveIdea, button.runFile):enabled {
+  --face: var(--violet);
+  background: var(--face);
+  color: #251849;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--face), #271846 40%);
+  transition:
+    box-shadow 0.13s,
+    translate 0.13s,
+    background 0.13s;
+}
+.app.light
+  :is(
+    .notebook,
+    .widgetLibrary,
+    .deskActions,
+    .labs,
+    .editor,
+    .quickNote,
+    .workspace,
+    .codeStart
+  )
+  :is(button.primary, button.saveIdea, button.runFile):enabled {
+  --face: #6044c4;
+  color: white;
+}
+.app
+  :is(
+    .notebook,
+    .widgetLibrary,
+    .deskActions,
+    .labs,
+    .editor,
+    .quickNote,
+    .workspace,
+    .codeStart
+  )
+  :is(button.primary, button.saveIdea, button.runFile):enabled:hover {
+  background: color-mix(in srgb, var(--face) 93%, white);
+  filter: none;
+  transform: none;
+}
+.app
+  :is(
+    .notebook,
+    .widgetLibrary,
+    .deskActions,
+    .labs,
+    .editor,
+    .quickNote,
+    .workspace,
+    .codeStart
+  )
+  :is(button.primary, button.saveIdea, button.runFile):enabled:active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--face), #271846 40%);
+  transform: none;
+}
+.app :is(.studioRail, .editorRail) {
+  overflow-y: auto;
+  gap: 7px;
+}
+.app :is(.studioRail, .editorRail) button {
+  border-radius: 12px;
+}
+.app .widgetGrid .deskClock small {
+  font-variant-numeric: tabular-nums;
+}
+.app .notePrint :is(p, li) {
+  unicode-bidi: plaintext;
+}
+.app .widgetLibrary:has(.widgetPrefs) .deskIntro {
+  display: none;
+}
+.app .widgetLibrary:has(.widgetPrefs) {
+  padding-top: 14px;
+}
+.app .widgetLibrary .widgetTabs {
+  margin-top: 0;
+}
+.app .prefSample:has(small:empty) small[role="status"] {
+  display: none;
+}
+.app .widgetGrid h2 {
+  min-height: 30px;
+}
+.app .widgetGrid p {
+  min-height: 2.9em;
+}
+.app .widgetGrid .widgetPicks {
+  scrollbar-gutter: stable;
+}
+.app .hubScroll .suite .intro h1 {
+  font-size: clamp(22px, 3vw, 46px);
+}
+.app .hubScroll .suite .intro p {
+  max-width: 100%;
+}
+@media (max-height: 660px) {
+  .app .widgetPrefs {
+    margin-top: 8px;
+    padding: 11px;
+  }
+  .app .widgetPrefs .prefControls {
+    gap: 6px;
+  }
+  .app .widgetPrefs .prefControls :is(select, input) {
+    padding: 6px 8px;
+  }
+  .app .widgetGrid p {
+    min-height: 1.45em;
+  }
+  .app .widgetLibrary .widgetGrid > section {
+    gap: 12px;
+    padding: 12px;
+  }
+  .app .widgetLibrary .widgetGrid :is(.deskClock, .widgetSample, .widgetPicks) {
+    height: 77px;
+  }
+  .app .widgetLibrary .deskIntro {
+    padding: 12px 18px;
+  }
+  .app .widgetLibrary .deskIntro p {
+    margin-top: 4px;
+  }
+  .app .hubScroll .suite .shelf button {
+    min-height: 114px;
+  }
+  .app .homeExtras button {
+    padding: 7px 12px;
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  .app * {
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--violet) transparent !important;
+  }
+}
+.app
+  :is(
+    .cm-scroller,
+    .xterm-viewport,
+    .notePrint,
+    .widgetPicks,
+    textarea
+  )::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--violet) 70%, transparent) padding-box !important;
+}
+.app
+  :is(
+    .cm-scroller,
+    .xterm-viewport,
+    .notePrint,
+    .widgetPicks,
+    textarea
+  )::-webkit-scrollbar-corner {
+  background: transparent;
+}
+.app .widgetLibrary .deskIntro + .widgetTabs {margin-top:12px}
+@media(min-height:661px) {
+ .app .hubScroll .suite{padding-block:clamp(12px,2.2vh,32px)}
+ .app .hubScroll .suite .hero {height:clamp(216px,39vh,405px);min-height:216px}
+}
+@media(min-height:661px) and (max-height:760px) {
+ .app .hubScroll .suite .shelf button {min-height:145px;grid-template-rows:43px 23px auto;padding:10px}
+ .app .hubScroll .suite .hero{height:35vh}
+ .app .homeExtras button{padding:9px 14px}
+}

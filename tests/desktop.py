@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     for w,h in ((840,540),(960,630),(1300,820)):
         p.set_viewport_size({"width":w,"height":h})
         p.wait_for_timeout(450)
-        for view in ["GUOI home","Editor","Project Hub","VM","Labs"]:
+        for view in ["GUOI home","Editor","Project Hub","VM","Labs","Notes","Widgets"]:
             btn(view)
             p.wait_for_timeout(240)
             assert p.evaluate("""()=>document.querySelector('.menuBar').getBoundingClientRect().right <
