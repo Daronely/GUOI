@@ -21,6 +21,12 @@ Install [GUOI for Windows x64](https://github.com/Daronely/GUOI/releases/latest)
 
 **Installation.** Use a connection to GitHub, PyPI, npm and the package publishers on first use. Check the publishers' terms before choosing Install. GUOI requests silent installation and accepts the selected package and source agreements. Windows may still require an administrator to approve changes. Update Microsoft's [App Installer](https://learn.microsoft.com/windows/package-manager/winget/) if WinGet is missing. WinGet IDs are Git.Git, Microsoft.DotNet.SDK.10, OpenJS.NodeJS.LTS, EclipseAdoptium.Temurin.21.JDK, BrechtSanders.WinLibs.POSIX.UCRT and SoftwareFreedomConservancy.QEMU. PHP uses a verified local 8.4.29 NTS x64 ZIP and can fall back to PHP.PHP.NTS.8.4 for missing dependencies. With no WinGet, QEMU uses a SHA-256 checked [Windows installer](https://qemu.weilnetz.de/w64/) in silent mode. If detection fails, restart GUOI and check again. For a VM, supply licensed boot media. The guest has a separate window. Power it off before restoring a snapshot.
 
+## Find Web Lens
+
+Choose **Plugins** from the top menu and type **PHP** or **CSS**. **Web Lens** provides the Editor actions for both. Install it, then use **PHP 8.4 · Open Tool setup** and install PHP. The wrench beside Local workspace also opens this panel. Running a PHP file without the plugin opens the right catalog entry.
+
+![Web Lens before installation](../assets/screenshots/web-lens.png)
+
 ## Run a web page
 
 Open a trusted folder. Create `index.html` and `style.css` beside each other and save both.

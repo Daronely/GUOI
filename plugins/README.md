@@ -4,6 +4,10 @@
 
 Open **Editor → Editor plugins** for the filtered catalog. See [Web Lens](web-lens/plugin.json) for the declarative runner format. The app maps reviewed IDs to built-in actions. A manifest cannot supply shell commands. To add a runner, propose its ID, file types, icon, tests and execution boundaries alongside its host implementation. Install PHP from Tool setup for PHP previews. HTML works independently.
 
+## Pets and perches
+
+The main Plugins button shows the full catalog, including Pets. Choose Pets settings → Bird. GUOI renders Pip as an SVG and follows the positions of visible workspace controls. The package sets the patrol pace. Flight and idle behaviors live in the reviewed desktop code. There is no script execution in the package. Five active minutes still grow the garden silently.
+
 ## Build a GUOI companion
 
 We’d love to meet your creature. Try a moth with glowing wings, a sleepy turtle or a walking teapot. Draw a few frames, test them on your machine and send a pull request.

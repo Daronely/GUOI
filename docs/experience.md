@@ -1,3 +1,11 @@
+# GUOI 1.61.44 · Workspace and plugin review
+
+The initial Editor catalog had no explanation below Web Lens. Running index.php now opens that package, and the link to PHP setup leads back to the installer. The global Plugins button retains the complete catalog. In compact mode the four pet choices share a row with equal spacing.
+
+The original bird repeated a fixed flight with a continuously animated wing. The current SVG lands on measured controls and can follow the session notice. At rest the wing animation is disabled. A tap draws a heart. Reduced motion keeps relocation instant.
+
+Browser tests use simulated Tauri calls and disposable projects. They check the file menu, saved text, plugin lookup, the timer, playback, measured transfer progress, credential rejection and replacement, automatic masking, restored connections and removal. The connection suite includes 840×540, 1060×690 and 1536×940. The separate tour suite uses 840×540 and 1300×820 in both themes. Paid providers were not exercised.
+
 # GUOI 1.58.36 · Verified connections
 
 In the previous build, the first message doubled as a connection test. A rejected key looked much like a disconnected server. In the new build the user chooses when to test, sees the specific failure and can keep the last working key. Chat history is excluded from the check. The eye button auto-hides after 15 seconds or when focus leaves the window.

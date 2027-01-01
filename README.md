@@ -184,7 +184,17 @@ Open **Plugins** from the shared header. Install **Pets** to meet Miso and tap t
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
-## Version 1.58.36 · Verified connections
+## Version 1.61.44 · A place to land
+
+Use **File** to open a file or folder. Editor adds **Save** and **Run** when a file is open. The adjacent menu changes with your workspace. Use the wrench, GitHub, book and theme buttons in the status bar. When a model is downloading, you can leave Labs and still see its progress.
+
+Search **Plugins** for **PHP** to install **Web Lens**. Its setup link takes you to PHP 8.4. The Editor plugin view starts with coding tools. The global Plugins button always includes Pets.
+
+<table><tr><td width="50%"><img src="assets/screenshots/file-menu.png" alt="File menu in Editor"><br><strong>Editor commands</strong></td><td><img src="assets/screenshots/pip.png" alt="Pip sitting on a status message"><br><strong>Pip on a perch</strong></td></tr></table>
+
+This release includes the previously unpublished connection changes from 1.58.36.
+
+
 
 ### Saved connections
 
@@ -197,7 +207,7 @@ If the provider returns 401, check the key. For 403 check access to the model or
 
 **Alt+1** opens Home. Use **Alt+2** for Project Hub, **Alt+3** for Editor, **Alt+4** for Labs and **Alt+5** for VM. The narrow rail stays beside your tools.
 
-Install **Pets** from Plugins. Pick a kitten, cat, big cat or bird in its settings. The character you design also becomes the portrait for matching GUOI shortcuts in the current user's Desktop, Start menu and pinned taskbar folder. Windows can cache pinned images. The installer and executable keep the GUOI mark.
+Install **Pets** from Plugins. Pick a kitten, cat, big cat or Pip in its settings. Pip lands on controls and folds its wing. Tap for a heart. Choose Check for updates for Pets 1.4.0 and Web Lens 1.0.1. The character you design also becomes the portrait for matching GUOI shortcuts in the current user's Desktop, Start menu and pinned taskbar folder. Windows can cache pinned images. The installer and executable keep the GUOI mark.
 
 See the [release checklist](docs/qa.md) for what was tested on Windows, in a browser and with actual guest media.
 

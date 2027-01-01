@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.61.44 — A place to land
+
+Includes the verified connections work described below.
+
+- Workspace menus offer contextual file and view actions, with GitHub, Tool setup, First steps and theme in the footer.
+- A status strip shows installation activity across workspaces and a percentage for measured downloads.
+- Pip now lands on visible controls, preens when resting and responds to taps with a heart.
+- Explain Web Lens before installation, find it by PHP or CSS and link Tool setup with the required plugin.
+- Keep the global plugin catalog available in Editor and align the pet choices.
+- Apply the app scrollbar treatment across scrolling panels.
+- Keep five-minute activity in the garden journal without an unsolicited timer toast.
+- Prevent wall-bound flights, hover backgrounds and continuous wingbeats while Pip rests.
+- Move the benchmark model labels inside their panels.
+- Clarify playback with a circular Voice control.
+- Make the character connection toggle show its expanded state.
+
 ## 1.58.36 — Verified connections
 
 - Test & save sends a small chat request before saving a connection in Windows Credential Manager. Saved keys are shared only by matching endpoint and model ID.

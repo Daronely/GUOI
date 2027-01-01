@@ -92,3 +92,11 @@ Start Vite, install the Python Playwright package and point GUOI_URL at Vite. Ru
 Run `python tests/connections.py` against Vite. GUOI_CAPTURE_DIR is optional. This test uses a simulated bridge, a disposable fixture key and no account. Verify the eye toggle, auto-hide after 15 seconds, rejected replacements, masked screenshots and removal. Check the composer during validation at 840×540. Revisit the launcher, Hub, Editor, VM and four Labs tabs at 840×540, 1060×690 and 1536×940.
 
 The independent loopback run used the real 1.5B Qwen GGUF from Labs behind a temporary, authenticated llama.cpp server. A Chromium bridge passed requests through the project's Rust request function. Storage in that run was an in-memory stand-in. Test the Windows store separately with Cargo and the installed application. Do not enter a paid key in automation.
+
+## 1.61.44 desktop review
+
+- Open File from Home and select a loose file. In Editor, change a file and use File → Save. Run PHP without Web Lens and follow the link to Tool setup. Return to the global Plugins menu and search for Pip and Kittens.
+- Keep the pointer still over Pip, then tap for hearts. Watch the folded wing while resting, and change workspaces to remove the current perch. Check the five-minute garden milestone stays silent outside an explicit focus session.
+- In Labs, verify the player and both model labels in the compact window. Change workspaces mid-download and compare the footer with the Models panel. A transfer without a known length must not invent a percentage.
+- Browser regression runs used simulated desktop commands for storage, audio and downloads. Connection layouts passed at 840×540, 1060×690 and 1536×940. Review the installed Windows results separately in history.json.
+- Windows workflows [53134824004](https://github.com/Daronely/GUOI/actions/runs/53134824004) and [53134829222](https://github.com/Daronely/GUOI/actions/runs/53134829222) exercised guest restore and local engines respectively. External paid AI accounts were not used.

@@ -8,6 +8,28 @@
   "versioning": "Independent major.feature.fix counters. See AGENTS.md.",
   "releases": [
     {
+      "version": "1.61.44",
+      "title": "A place to land",
+      "changes": [
+        "Workspace menus offer contextual file and view actions, with GitHub, Tool setup, First steps and theme in the footer.",
+        "A status strip shows installation activity across workspaces and a percentage for measured downloads.",
+        "Pip now lands on visible controls, preens when resting and responds to taps with a heart.",
+        "Explain Web Lens before installation, find it by PHP or CSS and link Tool setup with the required plugin.",
+        "Keep the global plugin catalog available in Editor and align the pet choices.",
+        "Apply the app scrollbar treatment across scrolling panels.",
+        "Keep five-minute activity in the garden journal without an unsolicited timer toast.",
+        "Prevent wall-bound flights, hover backgrounds and continuous wingbeats while Pip rests.",
+        "Move the benchmark model labels inside their panels.",
+        "Clarify playback with a circular Voice control.",
+        "Make the character connection toggle show its expanded state."
+      ],
+      "versioning": "1.58.36 + 3 features + 8 fixes. Includes the unpublished verified connection work after 1.55.33.",
+      "plugins": {
+        "pets": "1.4.0",
+        "web-lens": "1.0.1"
+      }
+    },
+    {
       "version": "1.58.36",
       "title": "Verified connections",
       "changes": [
