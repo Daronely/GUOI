@@ -446,3 +446,16 @@
 .app .statusActions button {
   padding: 4px;
 }
+
+.app footer .branchStatus {
+  max-width: min(17vw, 200px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app:has(.installStrip) footer .branchStatus {
+  max-width: 10vw;
+}
+.app header:has(.menuList) {
+  z-index: 30;
+}

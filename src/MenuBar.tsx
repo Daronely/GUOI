@@ -44,7 +44,12 @@ export function MenuBar(p: Props) {
           ["Run file", () => p.save(true), "", !p.runnable],
           ["Refresh", p.refresh, "F5", !p.project],
         ]
-      : sections;
+      : [
+          ["Open file", () => p.load(true)],
+          ["Open folder", () => p.load()],
+          ["New project", () => p.dialog("New project")],
+          ...sections,
+        ];
   const local: Entry[] =
     hub || editor
       ? [

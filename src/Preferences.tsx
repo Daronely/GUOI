@@ -227,8 +227,9 @@ export function Guide({
       </p>
       <h3>Plugins &amp; updates</h3>
       <p>
-        Enable the matching language runner before using Run. Use the puzzle
-        button to install optional packages from GitHub. They stay on this
+        Open Plugins in the menu bar to install packages from GitHub. Search for
+        PHP to find Web Lens, then choose PHP in Tool setup. The wrench, GitHub,
+        guide and theme controls sit beside Local workspace. They stay on this
         device until removed. Use Update to fetch a new package. The launcher
         checks signed app releases separately at startup.
       </p>

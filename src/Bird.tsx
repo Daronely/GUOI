@@ -48,12 +48,13 @@ export function Bird({ still, pace }: { still: boolean; pace: number }) {
       const urgent =
         document.querySelector<HTMLElement>(".sessionTime") ||
         document.querySelector<HTMLElement>(".meter");
-      const force = urgent && urgent !== target && point(urgent);
+      const priority = urgent && point(urgent);
+      const force = priority && urgent !== target;
       let dest = target?.isConnected ? point(target) : null;
       if (
         force ||
         !dest ||
-        (!still && t > next && t > touched.current && !from)
+        (!still && !priority && t > next && t > touched.current && !from)
       ) {
         const nodes = Array.from(
           document.querySelectorAll<HTMLElement>(supports),
@@ -78,7 +79,7 @@ export function Bird({ still, pace }: { still: boolean; pace: number }) {
       }
       let { x, y } = dest || perch();
       if (from) {
-        const u = Math.min(1, (t - start) / (force ? 500 : 980 + pace * 6));
+        const u = Math.min(1, (t - start) / (priority ? 600 : 980 + pace * 6));
         const f = u * u * (3 - 2 * u);
         el.dataset.left = String(x < from.x);
         x = from.x + (x - from.x) * f;

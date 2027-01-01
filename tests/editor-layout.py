@@ -18,9 +18,12 @@ with sync_playwright() as pw:
             if (cmd === "plugin:dialog|open") return "C:/Garden";
             if (cmd === "inspect") return {path:"C:/Garden", repo:false, changes:[], history:[], branches:[]};
             if (cmd === "terminal" && a.op === "start") window.starts++;
+            if (cmd === "plugin_fetch")
+              return (await fetch("/plugins/"+(a.id?a.id+"/plugin.json":"index.json"))).text();
             if (cmd === "engine") return "{}";
             if (cmd === "disk") {
               if (a.op === "list") return Object.keys(files).map(name=>[name,false]);
+              if (a.op === "save") files[a.relative]=a.text;
               if (a.op === "file") files[a.relative]="";
               if (a.op === "read") return files[a.relative];
             }
@@ -73,4 +76,55 @@ with sync_playwright() as pw:
     tabs.last.click()
     assert tabs.first.get_attribute("data-tip").endswith(".html")
     print("PASS long filenames, unsaved markers and tab switching")
+    def capture(name):
+        if os.getenv("GUOI_CAPTURE_DIR"):
+            page.mouse.move(40,430)
+            page.wait_for_timeout(360)
+            page.screenshot(path=os.path.join(os.environ["GUOI_CAPTURE_DIR"],name+".png"))
+
+    click("File menu")
+    capture("menu")
+    page.get_by_role("menuitem", name="Save", exact=False).click()
+    expect(page.locator(".bar .dot")).to_have_count(0)
+    click("Editor menu")
+    page.keyboard.press("Escape")
+    expect(page.locator(".menuList")).to_have_count(0)
+    create("index.php", "<?php echo 42; ?>")
+    click("Run file")
+    expect(page.locator(".package")).to_have_count(1)
+    expect(page.locator(".package")).to_contain_text("Web Lens")
+    capture("php")
+    click("PHP 8.4 · Open Tool setup")
+    capture("tools")
+    click("PHP & CSS → Web Lens")
+    click("Install Web Lens")
+    expect(page.get_by_label("Remove Web Lens")).to_be_visible()
+    click("Close dialog")
+    click("Plugins")
+    expect(page.get_by_label("Install Pets")).to_be_visible()
+    page.get_by_label("Search plugins").fill("php")
+    expect(page.get_by_label("Remove Web Lens")).to_be_visible()
+    page.get_by_label("Search plugins").fill("Pip")
+    click("Install Pets")
+    page.locator(".package summary").click()
+    capture("pets")
+    click("Bird")
+    click("Close dialog")
+    page.evaluate("window.dispatchEvent(new CustomEvent('activity',{detail:'Five active minutes'}))")
+    expect(page.locator(".sessionTime")).to_have_count(0)
+    page.evaluate("window.dispatchEvent(new CustomEvent('activity',{detail:'Success'}))")
+    page.wait_for_function("""()=>{const e=document.querySelector('.sessionTime'),bird=document.querySelector('.bird');
+      if(!e || !bird)return false;
+      const a=e.getBoundingClientRect(),b=bird.getBoundingClientRect();
+      return Math.abs(a.top-b.bottom)<4 && b.left>a.left-12 && b.right<a.right+12}""", timeout=5000)
+    capture("perch")
+    click("Settings (Ctrl + ,)")
+    capture("settings")
+    click("Close dialog")
+    click("Labs")
+    click("Labs menu")
+    page.get_by_role("menuitem",name="Benchmark").click()
+    capture("benchmark")
+    expect(page.locator(".modelRoom .setups fieldset")).to_have_count(2)
+    print("PASS menu save, PHP discovery, global Pets, perch and benchmark")
     browser.close()

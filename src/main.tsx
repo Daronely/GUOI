@@ -172,7 +172,12 @@ function InstallStrip({
 function App() {
   useRestore(win);
   const [pluginPage, pluginScope] = useState("");
-  const [installing, installStatus] = useState("");
+  const [installing, recordInstall] = useState("");
+  const [installStart, markInstall] = useState(0);
+  function installStatus(label: string) {
+    markInstall(Date.now());
+    recordInstall(label);
+  }
   const [pinned, pin] = useState(false),
     [startup, setStartup] = useState<boolean>(),
     [toTray, setTray] = useState(localStorage.closeToTray !== "no");
@@ -272,8 +277,10 @@ function App() {
       return;
     }
     if (lock.current || pending.current) return;
-    if (models.busy) {
-      warn("Finish the current model operation before updating.");
+    if (models.busy || installing) {
+      warn(
+        "Finish the current installation or model operation before updating.",
+      );
       return;
     }
     if (!manual && localStorage.installingFrom === appVersion) {
@@ -381,6 +388,9 @@ function App() {
     remember(r);
     localStorage.recent = JSON.stringify(r);
   }
+  useEffect(() => {
+    if (dialog !== "Plugins") pluginScope("");
+  }, [dialog]);
   function modal(s: string) {
     if (s === "Plugins") pluginScope("");
     if (s === "Terminal" && solo && p) {
@@ -427,6 +437,8 @@ function App() {
     await run("Opening project", async () => {
       if (!native) throw "Open the desktop app to work with local files.";
       const fileMode = action === "single";
+      const useEditor = solo || fileMode || action === "editorFolder";
+      if (action === "editorFolder") action = "open";
       const chosen =
         path ||
         (await open({
@@ -451,7 +463,7 @@ function App() {
       try {
         project = await invoke<Project>("inspect", {
           path: selected,
-          action: solo && action === "open" ? "browse" : action,
+          action: useEditor && action === "open" ? "browse" : action,
           name,
         });
       } catch (e) {
@@ -466,7 +478,7 @@ function App() {
           name,
         });
       }
-      move(solo ? "editor" : "hub");
+      move(useEditor ? "editor" : "hub");
       await desk.restore(project.path);
       setProject(project);
       go(0);
@@ -954,7 +966,9 @@ function App() {
               dialog={modal}
               lab={setLab}
               vm={(type) => setVM({ type, n: Date.now() })}
-              load={(file) => void load("", file ? "single" : "open")}
+              load={(file) =>
+                void load("", file ? "single" : hub ? "open" : "editorFolder")
+              }
               save={save}
               refresh={refresh}
               focus={focusMode}
@@ -1696,7 +1710,9 @@ function App() {
               {hub && !solo && p?.branch ? (
                 <>
                   <GitBranch />
-                  {p.branch} {p.tracking && " ↑ " + p.tracking}
+                  <bdi className="branchStatus" data-tip={p.branch}>
+                    {p.branch} {p.tracking && " ↑ " + p.tracking}
+                  </bdi>
                 </>
               ) : (
                 <>
@@ -1705,7 +1721,6 @@ function App() {
                 </>
               )}
               <div className="statusActions">
-                {" "}
                 <button
                   aria-label="Tool setup"
                   data-tip="Tool setup"
@@ -1771,13 +1786,28 @@ function App() {
               </button>
               v1.61.44
             </footer>
+            {busy.startsWith("Downloading and verifying") && (
+              <InstallStrip
+                task="GUOI"
+                data={{
+                  stage: "Downloading",
+                  file: "Update",
+                  done: pct || 0,
+                  total: pct == null ? 0 : 100,
+                }}
+              />
+            )}
             {(models.busy.startsWith("install") || installing) && (
               <InstallStrip
                 task={
                   models.busy.startsWith("install") ? models.busy : installing
                 }
                 data={
-                  models.busy.startsWith("install")
+                  models.busy.startsWith("install") ||
+                  (models.transfer &&
+                    models.transfer.at >= installStart &&
+                    models.transfer.file === "Python 3.12" &&
+                    models.transfer.done < models.transfer.total)
                     ? models.transfer
                     : undefined
                 }
