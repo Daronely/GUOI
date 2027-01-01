@@ -132,19 +132,27 @@
   scrollbar-color: auto !important;
 }
 .app *::-webkit-scrollbar {
-  height: 11px !important;
-  width: 11px !important;
+  height: 12px !important;
+  width: 12px !important;
 }
 .app *::-webkit-scrollbar-track,
 .app *::-webkit-scrollbar-corner {
   background: transparent;
 }
 .app *::-webkit-scrollbar-thumb {
+  min-height: 34px;
+  min-width: 34px;
   border: 3px solid transparent !important;
   border-radius: 20px !important;
-  background: color-mix(in srgb, var(--violet) 60%, transparent) padding-box !important;
+  background: color-mix(in srgb, var(--violet) 53%, transparent) padding-box !important;
 }
-.app *::-webkit-scrollbar-thumb:hover {
+.app *::-webkit-scrollbar-track {
+  margin-block: 6px;
+  margin-inline: 6px;
+}
+.app *::-webkit-scrollbar-thumb:hover,
+.app *::-webkit-scrollbar-thumb:active {
+  border-width: 2px !important;
   background: var(--violet) padding-box !important;
 }
 .app .quickNote {

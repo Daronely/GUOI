@@ -263,6 +263,7 @@ header button svg,
   border-radius: 13px;
   gap: 7px;
 }
+.app :is(.widgetLibrary,.notebook) button.primary,
 .deskActions button.primary,
 .listen button:first-of-type {
   background: var(--violet);
@@ -596,6 +597,7 @@ header button svg,
   transform: none;
   translate: none;
 }
+.app.light :is(.widgetLibrary,.notebook) button.primary,
 .app.light .deskActions button.primary,
 .app.light .listen button:first-of-type {
   background: #5940bd;

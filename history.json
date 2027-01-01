@@ -8,6 +8,15 @@
   "versioning": "Independent major.feature.fix counters. See AGENTS.md.",
   "releases": [
     {
+      "version": "1.70.61",
+      "title": "Widget layout and scrolling",
+      "changes": [
+        "Match the Editor button palette in both themes and remove the green edge on hover.",
+        "Align the widget previews and primary actions with consistent spacing, including the empty picker.",
+        "Keep long note lists inside the card and improve scrollbar contrast and row alignment."
+      ]
+    },
+    {
       "version": "1.70.58",
       "title": "A notebook on your desktop",
       "changes": [

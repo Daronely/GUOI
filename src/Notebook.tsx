@@ -432,15 +432,57 @@ export function Widgets({
   }
   return (
     <main className="widgetLibrary">
-      <small>GUOI　/　DESKTOP</small>
-      <h1>Widgets</h1>
-      <p>
-        Small windows that stay with you while GUOI runs in the system tray.
-      </p>
+      <section className="deskIntro">
+        <svg
+          className="codeArt"
+          aria-hidden="true"
+          viewBox="0 0 238 118"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <g stroke="var(--violet)">
+            <rect
+              x="40"
+              y="29"
+              width="102"
+              height="75"
+              rx="12"
+              fill="var(--top)"
+            />
+            <path d="M41 47h99M52 38h1m6 0h1m6 0h1M78 63h29M78 84h42" />
+            <rect x="56" y="78" width="11" height="11" rx="3" />
+            <path d="m56 63 4 4 9-10" stroke="var(--mint)" />
+            <rect
+              x="121"
+              y="10"
+              width="78"
+              height="70"
+              rx="14"
+              fill="var(--accent)"
+            />
+            <circle cx="160" cy="45" r="23" fill="var(--panel)" />
+            <path d="M160 31v14l10 6M20 64v14m-7-7h14m184-46v10m-5-5h10" />
+          </g>
+          <path stroke="var(--mint)" d="M185 94v12m-6-6h12M86 5v10m-5-5h10" />
+        </svg>
+        <div className="codeIntro">
+          <PanelsTopLeft />
+          <div>
+            <small>GUOI / DESKTOP</small>
+            <h1>Widgets</h1>
+          </div>
+        </div>
+        <p>Keep a note or clock on your desktop while GUOI runs in the tray.</p>
+      </section>
       {!tray && (
         <section className="trayAsk">
-          <strong>Close to system tray is off.</strong> Turn it on to keep
-          widgets open.
+          <span>
+            <strong>Close to system tray is off.</strong> Turn it on to keep
+            widgets open.
+          </span>
           <button className="primary" onClick={enable}>
             Enable tray
           </button>
@@ -448,11 +490,40 @@ export function Widgets({
       )}
       <div className="widgetGrid">
         <section>
-          <StickyNote />
-          <h2>Live note</h2>
+          <h2>
+            <StickyNote />
+            Live note
+          </h2>
+          {consent && list.length > 0 ? (
+            <div
+              className="widgetPicks"
+              role="group"
+              aria-label="Choose a note"
+            >
+              {list.map((n) => (
+                <button key={n.id} disabled={!tray} onClick={() => open(n.id)}>
+                  <i style={{ background: shades[n.tint] }} />
+                  <bdi>{n.title || "Untitled"}</bdi>
+                  <ArrowUpRight />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="widgetSample" aria-hidden="true">
+              <div>
+                <CheckSquare /> Water the plants
+              </div>
+              <div>
+                <span /> Sketch the garden
+              </div>
+            </div>
+          )}
           <p>
-            Connect to Notes and choose a page. Only the selected note appears
-            on your desktop.
+            {consent
+              ? list.length
+                ? "Choose a note for your desktop."
+                : "Create a note to get started."
+              : "Show one note and keep your edits in sync."}
           </p>
           {!consent ? (
             <button
@@ -460,39 +531,32 @@ export function Widgets({
               className="primary"
               onClick={() => allow(true)}
             >
+              <NotebookPen />
               Connect to Notes
             </button>
           ) : (
-            <>
-              <div className="widgetPicks">
-                {list.map((n) => (
-                  <button
-                    key={n.id}
-                    disabled={!tray}
-                    onClick={() => open(n.id)}
-                  >
-                    <i style={{ background: shades[n.tint] }} />
-                    <bdi>{n.title || "Untitled"}</bdi>
-                    <ArrowUpRight />
-                  </button>
-                ))}
-              </div>
-              <button onClick={() => visit("notes")}>
-                <NotebookPen />
-                {list.length ? "Manage notes" : "Create your first note"}
-              </button>
-            </>
+            <button
+              className={list.length ? "manageNotes" : "primary"}
+              onClick={() => visit("notes")}
+            >
+              <NotebookPen />
+              {list.length ? "Manage notes" : "Create your first note"}
+            </button>
           )}
         </section>
         <section>
-          <Clock3 />
-          <h2>Desk clock</h2>
+          <h2>
+            <Clock3 />
+            Desk clock
+          </h2>
           <Clock />
+          <p>See your local time and date at a glance.</p>
           <button
             className="primary"
             disabled={!tray}
             onClick={() => open(clock)}
           >
+            <Plus />
             Add clock
           </button>
         </section>

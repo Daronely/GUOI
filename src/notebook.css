@@ -1,5 +1,4 @@
-.app .notebook,
-.app .widgetLibrary {
+.app .notebook {
   width: min(1200px, 94%);
   margin: clamp(14px, 3vh, 32px) auto;
 }
@@ -68,7 +67,11 @@
 }
 .app
   :is(.notebook, .widgetLibrary, .quickNote, .widgetPane)
-  button:is(:hover:enabled, [aria-pressed="true"], [aria-current="true"]) {
+  button:not(.primary):is(
+    :hover:enabled,
+    [aria-pressed="true"],
+    [aria-current="true"]
+  ) {
   background: var(--accent);
   color: var(--violet);
 }
@@ -170,8 +173,7 @@
   margin: auto;
   text-align: center;
 }
-.noteEmpty > svg,
-.widgetGrid > section > svg {
+.noteEmpty > svg {
   width: 38px;
   height: 38px;
   color: var(--violet);
@@ -179,35 +181,180 @@
 .noteEmpty button {
   margin: 12px auto;
 }
-.widgetLibrary h1 {
-  font-size: 38px;
-  margin: 8px 0;
+.app .widgetLibrary {
+  width: min(1160px, 94%);
+  margin: auto;
+  padding: clamp(16px, 4vh, 48px) 0;
 }
-.widgetLibrary p {
-  font-size: 15px;
-  line-height: 1.65;
-}
-.widgetLibrary h2,
-.widgetLibrary p {
-  margin: 0 0 12px;
+.widgetLibrary .deskIntro p {
+  line-height: 1.5;
+  margin: 12px 0 0;
+  color: var(--muted);
 }
 .widgetGrid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 18px;
-  margin: 18px 0;
+  margin-top: 18px;
 }
 .widgetGrid > section {
-  padding: clamp(22px, 3vw, 42px);
+  padding: clamp(18px, 2.3vw, 32px);
   align-items: flex-start;
-  background:
-    radial-gradient(ellipse at 95% 5%, var(--accent), transparent 60%),
-    var(--panel);
+  gap: 12px;
+}
+.widgetLibrary :is(h2, p) {
+  margin: 0;
+}
+.widgetGrid h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.widgetGrid h2 svg {
+  width: 22px;
+  height: 22px;
+  color: var(--violet);
+}
+.widgetGrid p,
+.widgetLibrary p[role="status"],
+.trayAsk {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.widgetLibrary p[role="status"]:not(:empty) {
+  margin-top: 12px;
+}
+.widgetGrid :is(.deskClock, .widgetSample) {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  width: 100%;
+  height: 123px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  gap: 5px;
+}
+.widgetGrid .deskClock {
+  font-size: clamp(28px, 3.1vw, 44px);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.widgetSample {
+  font-size: 14px;
+  font-weight: 650;
+}
+.widgetSample div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 168px;
+}
+.widgetSample div:first-child {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.widgetSample svg,
+.widgetSample span {
+  width: 17px;
+  height: 17px;
+  color: var(--mint);
+}
+.widgetSample span {
+  border: 2px solid var(--edge);
+  border-radius: 5px;
+}
+.widgetLibrary .trayAsk {
+  margin-top: 14px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-radius: 15px;
+}
+.trayAsk button {
+  flex: none;
 }
 .widgetPicks {
   width: 100%;
+  overflow: auto;
+  height: 123px;
+  padding-right: 4px;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  align-content: safe center;
+  scrollbar-gutter: stable;
+}
+.widgetPicks button:last-child {
+  margin: 0;
+}
+.app .widgetLibrary button.primary {
+  padding: 10px 14px;
+  border-radius: 13px;
+  font-size: 14px;
+  border: 1px solid transparent;
+}
+.app :is(.widgetLibrary, .notebook) button.primary:hover:enabled {
+  background: color-mix(in srgb, var(--violet) 87%, var(--text));
+}
+.app .widgetLibrary .manageNotes {
+  color: var(--violet);
+  padding: 10px 14px;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.app .widgetLibrary button:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+@media (max-height: 660px), (max-width: 950px) {
+  .app .widgetLibrary {
+    padding: 13px 0;
+  }
+  .widgetLibrary .deskIntro {
+    padding: 16px 20px;
+  }
+  .widgetLibrary .codeIntro h1 {
+    font-size: 32px;
+  }
+  .widgetLibrary .deskIntro .codeIntro svg {
+    width: 40px;
+    height: 40px;
+  }
+  .widgetLibrary .deskIntro p {
+    margin-top: 7px;
+    font-size: 13px;
+    max-width: 69%;
+  }
+  .widgetGrid {
+    margin-top: 12px;
+    gap: 12px;
+  }
+  .widgetGrid > section {
+    padding: 16px;
+  }
+  .widgetGrid p {
+    font-size: 13px;
+  }
+  .widgetGrid :is(.deskClock, .widgetSample, .widgetPicks) {
+    height: 80px;
+  }
+}
+@media (max-width: 700px) {
+  .widgetGrid {
+    grid-template-columns: 1fr;
+  }
 }
 .widgetPicks button {
+  height: 37px;
+  scroll-snap-align: start;
   width: 100%;
   justify-content: start;
   background: var(--bg);

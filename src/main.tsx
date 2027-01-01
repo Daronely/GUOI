@@ -1973,7 +1973,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.70.58
+              v1.70.61
             </footer>
             {busy && (
               <div className="loading" role="status">

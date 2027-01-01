@@ -349,27 +349,6 @@
     translate: 0 -18px;
   }
 }
-.app * {
-  scrollbar-width: auto;
-  scrollbar-color: auto;
-}
-.app *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-.app *::-webkit-scrollbar-track,
-.app *::-webkit-scrollbar-corner {
-  background: transparent;
-}
-.app *::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--violet) 42%, transparent);
-  border-radius: 12px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-.app *::-webkit-scrollbar-thumb:hover {
-  background-color: var(--violet);
-}
 .app *::-webkit-scrollbar-button {
   display: none;
 }

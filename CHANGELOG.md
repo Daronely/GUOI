@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.70.61 — Widget layout and scrolling
+
+- Match the Editor button palette in both themes and remove the green edge on hover.
+- Align the widget previews and primary actions with consistent spacing, including the empty picker.
+- Keep long note lists inside the card and improve scrollbar contrast and row alignment.
+
 ## 1.70.58 — A notebook on your desktop
 
 - Write local Markdown notes with search, pinning, checklists, color, duplicate and trash recovery. Use Alt+6.
