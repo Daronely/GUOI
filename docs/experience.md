@@ -110,3 +110,7 @@ A simulated WAV produced two play events from a single Read aloud click after a 
 ## Starlight clearing
 
 The previous landing and project pages felt almost identical. A separate swing scene and a persistent Labs shortcut made it easier to tell where I was. Isolating Models let me return to the Persian draft without hunting for it. The library needs scrolling, so I kept the modal heading visible. The second editor can be narrow at minimum window size. Select its tab to work at full width.
+
+### Published Windows check for 1.61.44
+
+The public installer matched latest.json and passed independent updater signature verification. [Windows installation and 35 screenshots](https://github.com/Daronely/GUOI/actions/runs/53136494721) cover 28 passing checks, including startup registration, tray restore, both icon sizes, plugin reinstall, file conflicts, interactive terminal input, Persian speech export and two Qwen benchmark runs. A local authenticated Qwen server rejected a bad credential and accepted the valid one. After relaunch, GUOI restored the saved key and removed it on request. No paid provider accounts were exercised. See docs/qa.md for browser fixtures and history.json for the installer digest.

@@ -27,6 +27,18 @@
       "plugins": {
         "pets": "1.4.0",
         "web-lens": "1.0.1"
+      },
+      "verification": {
+        "sha256": "254584e1ffcb37755ee4ba1d84d967e9a16291e9d9d73e33a0d012063a10aca9",
+        "signature": "Downloaded latest.json and public installer. Verified version and GUOI updater signature. No Authenticode certificate.",
+        "checks": "19 JS tests and 9 Windows Rust tests passed. 28 installed Windows checks passed, including authenticated local Qwen and credential restore/removal on restart, Gooya and WAV export, plugins, interactive terminal, tray and startup. Browser-only compact layout tests simulated desktop commands. Paid providers were not tested.",
+        "runs": {
+          "candidate": 53135296436,
+          "release": 53136096906,
+          "installed": 53136494721,
+          "guest": 53134824004,
+          "models": 53134829222
+        }
       }
     },
     {
