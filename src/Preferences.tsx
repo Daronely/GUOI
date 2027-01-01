@@ -230,6 +230,8 @@ export function Guide({
         enabled. Drag the dotted handle and use the pin to keep a widget above
         other apps. Choose Widget settings to change size, color or the opening schedule.
       </p>
+      <h3>Music</h3>
+      <p>Use Alt+8 and Add music to play local files. Space plays or pauses and the arrow keys seek five seconds when the player background has focus. Music continues across workspaces. The queue and favorites clear when you quit.</p>
       <h3>Plugins &amp; updates</h3>
       <p>
         Open Plugins in the menu bar to install packages from GitHub. Search for

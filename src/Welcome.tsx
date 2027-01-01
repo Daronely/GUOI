@@ -15,7 +15,7 @@ const pages = [
   [
     home,
     "Your own corner",
-    "Open Editor for code, Project Hub for Git, Labs for AI or VM for a guest. Notes and Widgets live below those cards.",
+    "Open Editor for code, Project Hub for Git, Labs for AI or VM for a guest. Find Notes, Widgets and Music below those cards.",
   ],
   [
     hub,

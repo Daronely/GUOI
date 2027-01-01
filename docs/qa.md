@@ -119,3 +119,6 @@ Run tests/widgets-layout.py against Vite at 840×540 and 1300×820 in both theme
 
 ### Notebook and desktop widgets
 Run tests/note-edit.py for filtered renaming, bidirectional Markdown and quota recovery. Use tests/widget-preferences.py for all 16 theme swatches, sizes, per-window preferences, resuming the clock and a simulated daily trigger. tests/widgets-layout.py checks raised buttons in both themes and scrolls a 35-note picker. Windows checks must exercise a separate native widget and its source link.
+
+### Local audio
+Run tests/music.py against Vite to exercise the file chooser, multiple silent WAVs, search, favorites, queue edits, workspace continuity, footer controls, mute, speed, repeat, seeking and an invalid file. Test desktop WebView2 separately with the Windows mouse workflow. Never redistribute user tracks in the repository or screenshots.

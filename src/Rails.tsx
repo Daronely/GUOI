@@ -1,5 +1,6 @@
 import {
   Grid2x2,
+  Disc3,
   NotebookPen,
   PanelsTopLeft,
   FolderOpen,
@@ -19,6 +20,7 @@ export const destinations = [
   ["vm", "VM", Monitor],
   ["notes", "Notes", NotebookPen],
   ["widgets", "Widgets", PanelsTopLeft],
+  ["music", "Music", Disc3],
 ] as const;
 export const studio = [
   ["AI", "Voice", AudioLines],

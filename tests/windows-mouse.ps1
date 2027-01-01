@@ -102,6 +102,38 @@ if($testLink){
  Write-Host 'PASS custom desktop shortcut'
 }
 Capture 'home'
+Hit 'Music'
+$clip = Join-Path $env:RUNNER_TEMP 'GUOI-listening.wav'
+$size = 16000 * 45
+$pcm = [IO.BinaryWriter]::new([IO.File]::Create($clip))
+try {
+    $pcm.Write([Text.Encoding]::ASCII.GetBytes("RIFF"))
+    $pcm.Write([int]($size+36))
+    $pcm.Write([Text.Encoding]::ASCII.GetBytes("WAVEfmt "))
+    $pcm.Write([int]16)
+    $pcm.Write([int16]1)
+    $pcm.Write([int16]1)
+    $pcm.Write([int]8000)
+    $pcm.Write([int]16000)
+    $pcm.Write([int16]2)
+    $pcm.Write([int16]16)
+    $pcm.Write([Text.Encoding]::ASCII.GetBytes("data"))
+    $pcm.Write([int]$size)
+    $pcm.Write([byte[]]::new($size))
+} finally { $pcm.Dispose() }
+Hit 'Add music'
+Start-Sleep -Milliseconds 950
+[System.Windows.Forms.SendKeys]::SendWait($clip)
+[System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+$null=Locate 'Play GUOI-listening' 45
+Hit 'Play track'
+$null=Locate 'Pause track'
+Hit 'Favorite GUOI-listening'
+Capture 'music'
+Hit 'Pause track'
+Hit 'Remove GUOI-listening'
+$null=Locate 'Add music'
+Write-Host 'PASS Windows music file picker, silent WAV, play, favorite, pause and remove'
 Hit 'Notes'
 Hit 'New note'
 Hit 'Note title'

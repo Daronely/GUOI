@@ -185,6 +185,12 @@ Open **Plugins** from the shared header. Install **Pets** to meet Miso and tap t
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
+## Music
+
+Use **Alt+8** or the Music card, then **Add music** to select local audio. Hit Play to start. Use Space on the player background to pause or resume and the arrow keys to seek five seconds. The footer offers playback controls in other workspaces. Reordering switches off shuffle. The queue and favorites clear when GUOI quits. WebView2 determines codec support. No music files are bundled or uploaded.
+
+![Music queue with local test files](assets/screenshots/music.png)
+
 ## Notes and Widgets
 
 Write an idea in **Editor → Quick note**. Press **Alt+6** to open Notes, add a checklist, then choose **Preview**. Pinning a note sorts it first in your notebook. **Move to trash** keeps a recoverable copy.

@@ -94,6 +94,7 @@ export function MenuBar(p: Props) {
   const label = (
     {
       home: "View",
+      music: "View",
       notes: "Notes",
       widgets: "Widgets",
       editor: "Editor",

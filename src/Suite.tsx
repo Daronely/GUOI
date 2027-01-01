@@ -8,6 +8,7 @@ import { useState, useEffect, useContext, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   ArrowUpRight,
+  Disc3,
   FolderOpen,
   FlaskConical,
   Send,
@@ -186,6 +187,14 @@ export function Home({
           <span>
             <strong>Widgets</strong>
             <small>Live notes and a desk clock</small>
+          </span>
+          <ArrowUpRight />
+        </button>
+        <button className="musicCard" onClick={() => go("music")}>
+          <Disc3 />
+          <span>
+            <strong>Music</strong>
+            <small>Play local audio</small>
           </span>
           <ArrowUpRight />
         </button>

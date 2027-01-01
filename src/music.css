@@ -1,0 +1,335 @@
+.app .soundRoom[hidden] {
+  display: none !important;
+}
+.app .deck {
+  width: min(1110px, 94%);
+  margin: clamp(12px, 3vh, 32px) auto;
+}
+.deckTop,
+.deck :is(h1, strong, label, .timeline, .transport, .mixRow, .song, button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.deckTop {
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+.deck h1 {
+  margin: 0;
+  font-size: 30px;
+}
+.deck h1 svg {
+  width: 31px;
+  height: 31px;
+  color: var(--violet);
+}
+.deckGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.deckGrid > section {
+  background: var(--panel);
+  border-radius: 23px;
+  border: 1px solid var(--line);
+  min-width: 0;
+  padding: clamp(13px, 1.7vw, 22px);
+}
+.deck .now {
+  text-align: center;
+}
+.jacket {
+  width: 100%;
+  border-radius: 16px;
+  display: block;
+  max-height: 32vh;
+  background: #211735;
+}
+.jacket .spinning {
+  transform-origin: 204px 115px;
+  animation: discSpin 12s linear infinite;
+}
+@keyframes discSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jacket .spinning {
+    animation: none;
+  }
+}
+.deck .now h2 {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 0;
+  margin: 14px auto 2px;
+  line-height: 1.3;
+  font-size: 21px;
+}
+.deck small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.deck .timeline {
+  font: 12px var(--mono);
+  color: var(--muted);
+  margin: 15px auto 8px;
+}
+.deck input[type="range"] {
+  width: 0;
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--violet);
+  padding: 0;
+  cursor: pointer;
+}
+.deck .transport,
+.deck .mixRow {
+  justify-content: center;
+  gap: 8px;
+}
+.deck .mixRow {
+  max-width: 310px;
+  margin: 9px auto 0;
+}
+.deck .mixRow select {
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 6px 9px;
+  border-radius: 10px;
+}
+.deck button {
+  border-radius: 12px;
+  padding: 9px;
+  justify-content: center;
+}
+.deck button.primary {
+  padding: 11px 16px;
+  background: var(--violet);
+  color: #211735;
+  box-shadow: 0 3px #7550aa;
+}
+.app.light .deck button.primary,
+.app.light .deck .discPlay {
+  background: #6344c3;
+  color: white;
+  box-shadow: 0 3px #412c82;
+}
+.deck button.primary:active,
+.deck button.discPlay:active {
+  translate: 0 2px;
+  box-shadow: none;
+}
+.deck button[aria-pressed="true"] {
+  color: var(--violet);
+  background: var(--accent);
+}
+.deck button[aria-pressed="true"] .lucide-heart {
+  fill: currentColor;
+}
+.deck button.discPlay {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  color: #241a40;
+  background: var(--violet);
+  box-shadow: 0 3px #7550aa;
+}
+.deck .queuePanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.deck .queuePanel label {
+  background: var(--bg);
+  padding: 0 12px;
+  border-radius: 13px;
+  color: var(--muted);
+}
+.deck .queuePanel input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 11px 0;
+  min-width: 0;
+}
+.deck .tracks {
+  flex: auto;
+  height: 0;
+  min-height: 160px;
+  overflow: auto;
+  margin: 12px 0;
+}
+.deck .song {
+  gap: 1px;
+  padding: 5px;
+  border-radius: 13px;
+}
+.song[aria-current="true"] {
+  background: var(--accent);
+  color: var(--violet);
+}
+.deck .song button {
+  padding: 7px;
+}
+.deck .song button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.deck .song span {
+  width: 19px;
+  color: var(--muted);
+  font-size: 12px;
+  flex: none;
+}
+.deck .song bdi {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.deck .song svg {
+  width: 15px;
+  height: 15px;
+}
+.quietQueue {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-direction: column;
+  text-align: center;
+}
+.quietQueue svg {
+  height: 46px;
+  width: 46px;
+  border-radius: 15px;
+  padding: 10px;
+  background: var(--accent);
+  color: var(--violet);
+}
+.deck .trackError {
+  color: var(--error);
+}
+.app .homeExtras:has(.musicCard) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.app .homeExtras:has(.musicCard) button {
+  min-width: 0;
+  gap: 10px;
+  padding-inline: 14px;
+}
+.app .homeExtras:has(.musicCard) span {
+  min-width: 0;
+}
+.app .homeExtras:has(.musicCard) small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+@media (max-height: 670px) {
+  .app .deck {
+    margin: 9px auto;
+  }
+  .deck .deckTop {
+    margin-bottom: 10px;
+  }
+  .deck .deckTop h1 {
+    font-size: 24px;
+  }
+  .deck .jacket {
+    height: clamp(119px, 26vh, 165px);
+  }
+  .deck .now h2 {
+    margin-top: 8px;
+    font-size: 18px;
+  }
+  .deck .timeline {
+    margin: 7px auto;
+  }
+  .deck .mixRow {
+    margin-top: 6px;
+  }
+  .deck .transport .discPlay {
+    height: 41px;
+    width: 41px;
+  }
+  .deck .deckGrid > section {
+    padding: 12px;
+  }
+}
+@media (max-width: 950px) {
+  .deck .song button {
+    padding: 5px;
+  }
+  .app .homeExtras:has(.musicCard) button {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .app .homeExtras:has(.musicCard) button > svg:last-child {
+    display: none;
+  }
+}
+.app .soundRoom {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+.app .soundRoom input[hidden] {
+  display: none;
+}
+.app .deck svg.jacket {
+  height: clamp(175px, 29vh, 254px);
+  width: 100%;
+}
+@media (max-height: 670px) {
+  .app .deck svg.jacket {
+    height: clamp(119px, 26vh, 165px);
+  }
+}
+.deck button:hover:enabled:not(.discPlay):not(.primary) {
+  background: var(--accent);
+  color: var(--violet);
+}
+.app .deck .song {
+  scroll-snap-align: start;
+}
+.app .deck .tracks {
+  scroll-snap-type: y proximity;
+  scrollbar-gutter: stable;
+}
+.app footer .miniPlayer {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+  color: var(--violet);
+}
+.app footer .miniPlayer button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--violet);
+  min-width: 0;
+}
+.app .miniPlayer bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 12vw;
+}
+.app footer .miniPlayer:empty,
+.app footer:has(.installStrip) .miniPlayer {
+  display: none;
+}
+@media (max-width: 1150px) {
+  .app .miniPlayer bdi {
+    display: none;
+  }
+}

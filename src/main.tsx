@@ -5,6 +5,7 @@ import {
   checkSchedule,
   restoreWidgets,
 } from "./Notebook";
+import { Music } from "./Music";
 import { Rails, destinations } from "./Rails";
 import "@fontsource-variable/nunito";
 import { Settings as Preferences, Guide } from "./Preferences";
@@ -197,6 +198,7 @@ function InstallStrip({
 }
 function App() {
   useRestore(win);
+  const [musicBar, setMusicBar] = useState<HTMLDivElement | null>(null);
   const [phpSetup, focusPHP] = useState(false);
   const [pluginPage, pluginScope] = useState("");
   const [installing, recordInstall] = useState("");
@@ -292,13 +294,15 @@ function App() {
         : "  /  Project Hub"
       : route === "notes"
         ? " / Notes"
-        : route === "widgets"
-          ? " / Widgets"
-          : route === "labs"
-            ? "  /  Labs"
-            : route === "vm"
-              ? "  /  VM"
-              : "") +
+        : route === "music"
+          ? " / Music"
+          : route === "widgets"
+            ? " / Widgets"
+            : route === "labs"
+              ? "  /  Labs"
+              : route === "vm"
+                ? "  /  VM"
+                : "") +
     (hub && p ? "  /  " + base(p.path) : "");
   useEffect(() => {
     document.title = label;
@@ -891,7 +895,7 @@ function App() {
         return;
       }
       if (lock.current || boot) return;
-      if (!dialog && e.altKey && !e.ctrlKey && /^[1-7]$/.test(e.key)) {
+      if (!dialog && e.altKey && !e.ctrlKey && /^[1-8]$/.test(e.key)) {
         e.preventDefault();
         visit(destinations[Number(e.key) - 1][0]);
         return;
@@ -1316,7 +1320,12 @@ function App() {
                   ) : null}
                 </nav>
               )}
-              {route === "notes" ? (
+              <Music
+                active={route === "music"}
+                bar={musicBar}
+                open={() => visit("music")}
+              />
+              {route === "music" ? null : route === "notes" ? (
                 <Notebook key={noteRequest} visit={visit} />
               ) : route === "widgets" ? (
                 <Widgets
@@ -1890,6 +1899,11 @@ function App() {
                   Local workspace
                 </>
               )}
+              <div
+                ref={setMusicBar}
+                className="miniPlayer"
+                inert={!!busy || !!dialog || !!setup}
+              />
               <div className="statusActions">
                 <button
                   aria-label="Tool setup"
@@ -1987,7 +2001,7 @@ function App() {
               >
                 <Keyboard />
               </button>
-              v1.74.71
+              v1.75.71
             </footer>
             {busy && (
               <div className="loading" role="status">
@@ -2140,7 +2154,7 @@ function App() {
                     />
                   ) : dialog === "Shortcuts" ? (
                     [
-                      "Alt + 1–7    Home, Hub, Editor, Labs, VM, Notes, Widgets",
+                      "Alt + 1–8    Home, Hub, Editor, Labs, VM, Notes, Widgets, Music",
                       "Ctrl + O     Open project",
                       "Ctrl + N     New file or project",
                       "Ctrl + S     Save file",
