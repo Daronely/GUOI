@@ -21,3 +21,6 @@ base64 = "0.21.7"
 debug=0
 [features]
 custom-protocol = ["tauri/custom-protocol"]
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version="0.61.2", features=["Win32_Security_Credentials","Win32_Foundation"] }

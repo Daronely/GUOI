@@ -134,13 +134,25 @@ pub async fn engine(
     tauri::async_runtime::spawn_blocking(move||python(include_str!("runtime.py"),json!({"root":root,"op":op,"text":text,"messages":messages,"gooya":include_str!("gooya.py"),"progress":install}),install.then_some(app))).await.map_err(|e|e.to_string())?
 }
 #[tauri::command]
-pub async fn ask(
+pub async fn ask(endpoint: String, model: String, messages: Value) -> Result<String, String> {
+    let key = crate::credentials::saved(&endpoint, &model)?;
+    request(endpoint, key, model, messages, false).await
+}
+pub(crate) async fn request(
     endpoint: String,
     key: String,
     model: String,
     messages: Value,
+    verifying: bool,
 ) -> Result<String, String> {
     let url = reqwest::Url::parse(&endpoint).map_err(|_| "Enter the full chat completions URL.")?;
+    if !url.username().is_empty()
+        || url.password().is_some()
+        || url.query().is_some()
+        || url.fragment().is_some()
+    {
+        return Err("Use a plain endpoint URL without credentials, query or fragment.".into());
+    }
     if url.scheme() != "https"
         && !(url.scheme() == "http"
             && matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]")))
@@ -149,25 +161,42 @@ pub async fn ask(
     }
     let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
-        .timeout(Duration::from_secs(90))
+        .timeout(Duration::from_secs(if verifying { 30 } else { 90 }))
         .build()
         .map_err(|_| "Could not start client.")?;
+    let mut body = json!({"model":model,"messages":messages,"stream":false});
+    if verifying {
+        let field = if url.host_str() == Some("api.openai.com") {
+            "max_completion_tokens"
+        } else {
+            "max_tokens"
+        };
+        body[field] = json!(16);
+    }
     let mut post = client
         .post(url)
         .header("Content-Type", "application/json")
-        .body(json!({"model":model,"messages":messages,"stream":false}).to_string());
-    if !key.trim().is_empty() {
-        post = post.bearer_auth(key.trim())
+        .body(body.to_string());
+    if !key.is_empty() {
+        post = post.bearer_auth(&key)
     }
-    let mut response = post
-        .send()
-        .await
-        .map_err(|_| "Provider unreachable. Check the endpoint and network.")?;
+    let mut response = post.send().await.map_err(|e| {
+        if e.is_timeout() {
+            "Connection timed out. Try again."
+        } else {
+            "Cannot reach provider. Check your internet connection, server and URL."
+        }
+    })?;
     if !response.status().is_success() {
-        return Err(format!(
-            "Provider returned {}. Check the model, key and quota.",
-            response.status()
-        ));
+        return Err(match response.status().as_u16() {
+            401 => "API key rejected (401). Check the key and try again.",
+            403 => "Access denied (403). Check provider permissions or region.",
+            402 | 429 => "Quota, billing or rate limit reached. Check your provider.",
+            400 | 404 | 422 => "Check the model ID, endpoint and request format.",
+            500..=599 => "Provider temporarily unavailable. Try again later.",
+            _ => "Provider rejected the request. Check the endpoint.",
+        }
+        .into());
     }
     let mut data = vec![];
     while let Some(b) = response
@@ -183,6 +212,7 @@ pub async fn ask(
     let result: Value = serde_json::from_slice(&data).map_err(|_| "Expected a JSON response.")?;
     result["choices"][0]["message"]["content"]
         .as_str()
+        .filter(|s| !s.trim().is_empty())
         .map(String::from)
         .ok_or("Expected OpenAI-compatible chat completions.".into())
 }

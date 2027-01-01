@@ -1,4 +1,5 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
+mod credentials;
 mod desktop;
 mod files;
 mod git;
@@ -201,6 +202,7 @@ fn main() {
             tools::engine,
             tools::utility,
             tools::ask,
+            credentials::connection,
             tools::run_file,
             tools::github,
             tools::releases,
