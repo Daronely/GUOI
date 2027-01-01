@@ -23,6 +23,11 @@ with sync_playwright() as pw, TemporaryDirectory() as root:
  if(args.op==='installVoice')return await new Promise(r=>window.endInstall=r)
  if(args.op==='chat')return 'Project Hub → Open project.'
  return window.wave}
+ if(cmd==='connection'){
+  if(args.action==='status')return !!window.savedConnection
+  if(args.action==='delete')return window.savedConnection=false
+  if(args.action==='verify')return window.savedConnection=true
+ }
  if(cmd==='ask')return 'Select Open project from Project Hub.'
  if(cmd==='export_wave'){window.saved=args.audio;return true}return 1}}""")
     page.goto("http://localhost:5173/")
@@ -112,6 +117,7 @@ with sync_playwright() as pw, TemporaryDirectory() as root:
     cap("response")
     btn("Compare")
     L('[aria-label="Model ID 1"]').fill("local-demo")
+    btn("Test & save")
     btn("Run benchmark")
     cap("bench")
     assert L(".modelRoom section").count() == 2

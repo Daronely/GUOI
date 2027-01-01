@@ -1,8 +1,9 @@
+import { Connection, Thinking, useConnection } from "./Connection";
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Timer, Send, Play, Trash2 } from "lucide-react";
 type Message = { role: string; content: string };
-type Setup = { provider: number; endpoint: string; model: string; key: string };
+type Setup = { provider: number; endpoint: string; model: string };
 type Result = { name: string; reply: string; ms: number; error?: boolean };
 export const hosts = [
   ["On device", "", "Qwen 2.5 1.5B"],
@@ -24,11 +25,10 @@ const setup = (provider: number) => ({
   provider,
   endpoint: hosts[provider][1],
   model: hosts[provider][2],
-  key: "",
 });
-const ask = ({ provider, key, endpoint, model }: Setup, messages: Message[]) =>
+const ask = ({ provider, endpoint, model }: Setup, messages: Message[]) =>
   provider
-    ? invoke<string>("ask", { key, endpoint, model, messages })
+    ? invoke<string>("ask", { endpoint, model, messages })
     : invoke<string>("engine", { op: "chat", text: "", messages });
 export function useRoom() {
   const [pair, set] = useState([setup(0), setup(5)]),
@@ -122,15 +122,19 @@ export function ModelRoom({
     error,
   } = room;
   const active = pair.slice(0, compare ? 2 : 1);
-  const valid = active.every((p) =>
-    p.provider ? p.model.trim() && p.endpoint.trim() : ready,
+  const links = [
+    useConnection(pair[0].endpoint, pair[0].model),
+    useConnection(pair[1].endpoint, pair[1].model),
+  ];
+  const valid = active.every((p, i) =>
+    p.provider ? links[i].available : ready,
   );
   const value = compare ? prompt : draft;
   return (
     <div className="modelRoom">
       <div className="setups">
         {active.map((p, i) => (
-          <fieldset key={i} disabled={!!busy}>
+          <fieldset key={i} disabled={!!busy || links[i].pending}>
             <legend>
               {compare ? "Model " + (i ? "B" : "A") : "Chat model"}
             </legend>
@@ -170,14 +174,7 @@ export function ModelRoom({
                   value={p.model}
                   onChange={(e) => update(i, { ...p, model: e.target.value })}
                 />
-                <input
-                  type="password"
-                  autoComplete="off"
-                  aria-label={"API key " + i}
-                  placeholder="API key · session only"
-                  value={p.key}
-                  onChange={(e) => update(i, { ...p, key: e.target.value })}
-                />
+                <Connection link={links[i]} label={" " + (i ? "B" : "A")} />
               </>
             ) : !ready ? (
               <button onClick={models}>Get Qwen in Models</button>
@@ -223,9 +220,10 @@ export function ModelRoom({
           onClick={() => run(compare)}
         >
           {compare ? <Play /> : <Send />}
-          {busy || (compare ? "Run benchmark" : "Send message")}
+          {compare ? "Run benchmark" : "Send message"}
         </button>
       </div>
+      {busy && <Thinking label={busy} />}
       {error && <p role="alert">{error}</p>}
       {compare && (
         <>

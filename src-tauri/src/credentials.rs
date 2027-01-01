@@ -4,7 +4,11 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 fn target(endpoint: &str, model: &str) -> Vec<u16> {
     let digest = Sha256::digest(format!("{endpoint}\0{model}"));
-    format!("GUOI:chat:{digest:x}\0").encode_utf16().collect()
+    let hex = digest
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
+    format!("GUOI:chat:{hex}\0").encode_utf16().collect()
 }
 #[cfg(windows)]
 mod vault {
@@ -130,4 +134,66 @@ fn credential_lifecycle() {
     assert_ne!(id, target("https://example.org", "sample"));
     vault::remove(&id).unwrap();
     assert!(saved(&url, "sample").is_err());
+}
+
+#[cfg(all(test, windows))]
+#[test]
+fn only_successful_completions_replace_the_saved_key() {
+    use std::{
+        io::{Read, Write},
+        net::TcpListener,
+    };
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = format!(
+        "http://{}/v1/chat/completions",
+        listener.local_addr().unwrap()
+    );
+    let server = std::thread::spawn(move || {
+        for (status, token) in [
+            (200, "test-ok"),
+            (401, "test-no"),
+            (429, "test-limited"),
+            (200, "test-ok"),
+        ] {
+            let (mut socket, _) = listener.accept().unwrap();
+            let mut buf = Vec::new();
+            let mut bytes = [0; 2048];
+            while !buf.ends_with(b"}") {
+                let n = socket.read(&mut bytes).unwrap();
+                if n == 0 {
+                    break;
+                }
+                buf.extend_from_slice(&bytes[..n]);
+            }
+            assert!(String::from_utf8_lossy(&buf).contains(&format!("Bearer {token}")));
+            let body = r#"{"choices":[{"message":{"content":"OK"}}]}"#;
+            write!(
+                socket,
+                "HTTP/1.1 {status} Test\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            )
+            .unwrap();
+        }
+    });
+    tauri::async_runtime::block_on(async {
+        let verify = |k: &str| {
+            connection(
+                "verify".into(),
+                endpoint.clone(),
+                "sample".into(),
+                Some(k.into()),
+            )
+        };
+        verify("test-ok").await.unwrap();
+        assert!(verify("test-no").await.unwrap_err().contains("401"));
+        assert!(verify("test-limited").await.unwrap_err().contains("Quota"));
+        assert_eq!(
+            crate::tools::ask(endpoint.clone(), "sample".into(), json!([]))
+                .await
+                .unwrap(),
+            "OK"
+        );
+        vault::remove(&target(&endpoint, "sample")).unwrap();
+    });
+    server.join().unwrap();
 }

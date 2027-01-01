@@ -1,3 +1,4 @@
+import { Connection, Thinking, useConnection } from "./Connection";
 import { Listening } from "./Listening";
 import { ModelRoom, useRoom, hosts } from "./ModelRoom";
 import { studio } from "./Rails";
@@ -452,21 +453,19 @@ export function Labs({
 }
 export function useChat() {
   const [source, pick] = useState(0),
-    [key, token] = useState(""),
     [model, choose] = useState(providers[0][2]),
     [endpoint, url] = useState(""),
     [history, record] = useState<Message[]>([]);
   function change(i: number) {
     pick(i);
-    token("");
+
     choose(providers[i][2]);
     url(providers[i][1]);
     record([]);
   }
   return {
     source,
-    key,
-    token,
+
     model,
     choose,
     endpoint,
@@ -496,8 +495,7 @@ export function Chat({
   const face = useContext(Face),
     {
       source,
-      key,
-      token,
+
       model,
       choose,
       endpoint,
@@ -506,6 +504,7 @@ export function Chat({
       record,
       change,
     } = state;
+  const link = useConnection(endpoint, model);
   const [draft, write] = useState(""),
     [busy, wait] = useState(false),
     [error, warn] = useState(""),
@@ -514,9 +513,9 @@ export function Chat({
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
-  }, [history, plan]);
+  }, [history, plan, busy]);
   async function send() {
-    if (!draft.trim() || busy) return;
+    if (!draft.trim() || busy || (source && !link.available)) return;
     const next = [...history, { role: "user", content: draft.trim() }];
     const messages = [
       {
@@ -539,7 +538,7 @@ export function Chat({
     config(false);
     try {
       const answer = source
-        ? await invoke<string>("ask", { endpoint, key, model, messages })
+        ? await invoke<string>("ask", { endpoint, model, messages })
         : await engine("chat", "", messages);
       let reply = answer;
       try {
@@ -587,7 +586,7 @@ export function Chat({
         </button>
         <button
           aria-label="Connection"
-          disabled={busy}
+          disabled={busy || link.pending}
           onClick={() => config(!options)}
         >
           <Settings2 />
@@ -617,22 +616,12 @@ export function Chat({
                   aria-label="Endpoint"
                   value={endpoint}
                   onChange={(e) => {
-                    token("");
                     url(e.target.value);
                   }}
                 />
               )}
-              <input
-                type="password"
-                autoComplete="off"
-                placeholder="API key · session only"
-                value={key}
-                onChange={(e) => token(e.target.value)}
-              />
-              <small>
-                Messages and character name go to the selected provider. Use a
-                trusted OpenAI-compatible endpoint. Keys stay in memory.
-              </small>
+              <Connection link={link} />
+              <small>Messages and character name go to this provider.</small>
             </>
           ) : !ready ? (
             <button onClick={labs}>Get Qwen in Labs</button>
@@ -697,7 +686,7 @@ export function Chat({
             <button onClick={() => preview([])}>Discard</button>
           </div>
         )}
-        {busy && <progress />}
+        {busy && <Thinking label={name + " is thinking"} />}
         <div ref={end} />
       </div>
       {error && <p role="alert">{error}</p>}
@@ -720,7 +709,9 @@ export function Chat({
         <button
           className="primary"
           aria-label="Send"
-          disabled={busy || (!source && !ready) || !draft.trim()}
+          disabled={
+            busy || (source ? !link.available : !ready) || !draft.trim()
+          }
         >
           <Send />
         </button>
