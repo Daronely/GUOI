@@ -19,7 +19,17 @@
         "Keep Pip’s body under its head when preening.",
         "Clear stale benchmark results when the question changes.",
         "Keep chat errors out of Compare and clear them when clearing chat."
-      ]
+      ],
+      "verification": {
+        "sha256": "ea8c7eb55f8dd1349a4411c0fd83c7b58d69fd842bc2fc32596f0d0fe418846a",
+        "signature": "Public updater signature and signed version verified. No Authenticode certificate.",
+        "checks": "20 JS tests, 9 Windows Rust tests and 28 checks against the downloaded installer passed. Authenticated Qwen tested on loopback. No paid accounts used.",
+        "runs": {
+          "candidate": 53138599020,
+          "release": 53139530996,
+          "installed": 53139988654
+        }
+      }
     },
     {
       "version": "1.61.47",
@@ -28,7 +38,17 @@
         "Retesting one model no longer clears an unsaved API key in the other benchmark panel when both use the same endpoint and model.",
         "Reject error envelopes, filtered replies and truncated verification responses before replacing a saved credential.",
         "Explain redirects, request timeouts and oversized prompts separately. Redirects remain disabled."
-      ]
+      ],
+      "verification": {
+        "sha256": "833fc69b9bb79ae4be1b6efd0c94555e57594837795d91e5b8c1c6c2a347f4a5",
+        "signature": "Public updater signature and signed version verified. No Authenticode certificate.",
+        "checks": "19 JS tests, 9 Windows Rust tests and 28 checks against the downloaded installer passed. Authenticated Qwen tested on loopback. No paid accounts used.",
+        "runs": {
+          "candidate": 53137756381,
+          "release": 53138522091,
+          "installed": 53138985819
+        }
+      }
     },
     {
       "version": "1.61.44",
