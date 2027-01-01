@@ -147,8 +147,8 @@ export function Settings({
         <div>
           <b>GUOI · by Daronely</b>
           <p>
-            A quiet place for local projects, playful companions and Persian
-            voice experiments.
+            A quiet place for local projects, playful companions, model
+            comparisons and Persian voice experiments.
           </p>
         </div>
         <button
@@ -185,8 +185,8 @@ export function Guide({
         <Scene />
         <strong>GUOI field guide</strong>
         <p>
-          Project Hub for making things. Labs for voices and local AI. VM for a
-          separate virtual computer.
+          Alt+1–5 opens Home, Project Hub, Editor, Labs or VM. Try Voice, Chat
+          and Benchmark in Labs. Open VM for a separate virtual computer.
         </p>
       </div>
       <button

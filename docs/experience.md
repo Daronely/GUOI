@@ -1,3 +1,11 @@
+# GUOI 1.55.33 · Lakeside studio
+
+The original launcher lost the Editor shortcut inside other workspaces. A narrow launcher now stays beside the current tools. Pointer captures showed that hovering over Labs still lifted its icon by four pixels. The final style uses a border and fill. The regression test measures the card tops at both window sizes with the pointer still on the page.
+
+Three defects were only visible in captures. The old loading bar clipped the new waveform to a line because both used the same CSS class. The bird was visible but stayed in a corner because its animation had numeric coordinates without units. The light Editor button inherited dark lettering on purple. The player now owns its styles, the bird flies with pixel translations and the button has white lettering in the light theme.
+
+A progress indicator with a known total reports the current file. During package setup the elapsed time gives feedback without implying a completion percentage. The pet moves above the indicator. With reduced motion enabled the pet stays still. The voice counter measures characters because synthesis accepts 600 characters.
+
 # GUOI 1.45.25 · Character colors and focused editing
 
 The first compact capture showed a stray orange square at the top left. The character picker inherited absolute positioning and disabled pointer events from the timer overlay. Separate selectors restored all three controls. A second visual pass showed a green swatch for a gold crown. The picker now uses the item color and respects saved custom values.

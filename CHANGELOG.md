@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.55.33 — Lakeside studio
+
+- Use Alt+1 through Alt+5 to switch between Home, Project Hub, Editor, Labs and VM. The narrow launcher stays next to each workspace’s tools.
+- Return to a lakeside swing and one of forty greetings. Consecutive visits use different titles.
+- Open a single file in Editor with its parent folder, create a new folder without initializing Git, or reopen a recent workspace.
+- Play, pause, seek or mute a recording on its waveform. Save the original WAV with the native file dialog. The counter measures characters, up to 600.
+- Try local Qwen or a configured chat provider in Labs. Benchmark sends the same prompt to A and B in sequence and keeps the replies beside their elapsed times.
+- Choose a kitten, cat, big cat or flying bird in Pets. Keep companions above download and setup notices.
+- Show received bytes, transfer rate and percentage when the size is available. Show elapsed time during setup. Stream the managed Python download.
+- Keep home cards aligned even on hover, unify the Editor icon, give Editor more space, stabilize hover targets and keep the blue pin visible through its burst.
+- Apply the saved portrait to matching Windows shortcuts as well as the running window and tray. Keep the executable unchanged.
+
 ## 1.45.25 — Character colors and focused editing
 
 - Restore separate, clickable hair, headwear and outfit color controls. The focus timer overlay had covered all three inputs.

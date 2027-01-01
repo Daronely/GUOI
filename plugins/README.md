@@ -55,7 +55,7 @@ For the main application's evaluation terms see [LICENSE](../LICENSE). Please di
 
 Install packages from the GitHub catalogue. No package is included with the executable. The host only accepts validated data. Specify a required icon from cat, prism, code, leaf, moon or spark. Check for updates compares versions before installation.
 
-Walkers can add an optional actions object with sit, look, scratch, lick, stand and roll frame arrays. Match the dimensions and palette of the walking animation. See Pets 1.1.0. Omit actions when building a simple walker.
+Walkers can add an optional actions object with sit, look, scratch, lick, stand and roll frame arrays. Match the dimensions and palette of the walking animation. See Pets 1.3.0. The GUOI host offers kitten, cat, big cat and bird choices for Pets. It stores the choice locally. Omit actions when building a simple walker.
 
 For an editor theme, copy prism/plugin.json and change the ID, metadata and languages. The highlight kind uses six hex colors for keywords, strings, numbers, tags and functions, properties, and types. Bracket pairs cycle through that same palette. Test with Python and HTML before submitting.
 

@@ -1843,6 +1843,7 @@ function App() {
                     />
                   ) : dialog === "Shortcuts" ? (
                     [
+                      "Alt + 1–5    Home, Hub, Editor, Labs, VM",
                       "Ctrl + O     Open project",
                       "Ctrl + N     New file or project",
                       "Ctrl + S     Save file",

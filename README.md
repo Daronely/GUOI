@@ -3,7 +3,7 @@
   <h1>GUOI</h1>
   <p>Write a file, make a commit, grow a garden. A quiet desktop for Windows.</p>
   <p><strong><a href="https://github.com/Daronely/GUOI/releases/latest">Download for Windows x64</a></strong> · <a href="#start-here">Quick start</a> · <a href="#virtual-machines">Virtual machines</a> · <a href="#labs">Labs</a> · <a href="plugins/README.md">Build a plugin</a> · <a href="CHANGELOG.md">Changelog</a></p>
-  <img src="assets/screenshots/home.png" alt="Starlight clearing with a swing and five places to visit">
+  <img src="assets/screenshots/home.png" alt="A lakeside sunset with a swing and five places to visit">
 </div>
 
 [![Windows](https://github.com/Daronely/GUOI/actions/workflows/windows-check.yml/badge.svg)](https://github.com/Daronely/GUOI/actions/workflows/windows-check.yml) [![Guest boot](https://github.com/Daronely/GUOI/actions/workflows/machine.yml/badge.svg)](https://github.com/Daronely/GUOI/actions/workflows/machine.yml)
@@ -14,7 +14,7 @@
 | --- | --- |
 | [Editor](#editor) | Open a folder, preview a page or type in the terminal. |
 | [Project Hub](#project-hub) | Open two files, compare a change with HEAD or save a snapshot in Git. |
-| [Labs](#labs) | Listen to a Persian paragraph with Gooya or Amir. |
+| [Labs](#labs) | Save Persian narration, chat with a model or compare two replies. |
 | [VM](#virtual-machines) | Boot FreeDOS from a floppy image and restore a clean disk. |
 | [My character](#make-it-yours) | Design a companion, then chat locally or connect a provider. |
 
@@ -45,6 +45,8 @@ Run the [latest installer](https://github.com/Daronely/GUOI/releases/latest) for
 </table>
 
 ## Editor
+
+Start with **Open file** to bring the file and its folder into the workspace. **New folder** creates a plain directory in a location you pick. Use **Recent folders** to continue where you left off.
 
 Open a folder without Git. Use **Ctrl+Space** for completion and **Ctrl + backtick** for the terminal. **Tool setup** installs a private Python even if you have another version. See the [first project guide](docs/tool-setup.md) for SDKs, commands and a working web example.
 
@@ -116,10 +118,15 @@ Choose **VM → Tool setup → QEMU → Install** or install [QEMU for Windows](
 2. Open **Labs → Models**. Choose Gooya or Amir for Persian speech, or Qwen for local chat. You can retry interrupted downloads.
 3. Select **Use** beside a voice to return to the reader. Type Persian text and choose **Read aloud**. The draft stays in memory as you move between screens.
 
+4. Use the waveform to seek or pause. Choose **WAV** to keep the recording. The counter measures characters. A download with a known total shows its percentage and speed. Python setup shows elapsed time.
+5. Choose **Chat** for local Qwen or select Groq, OpenAI, Gemini, OpenRouter or a compatible chat completions endpoint. Model settings and keys stay in memory for the session. Remote providers receive your messages and may charge for usage.
+6. Choose **Benchmark**, configure both slots, and run one prompt. Runs are sequential. Each time includes startup and network delays. Compare the answers yourself. A single trial cannot establish accuracy or sustained throughput.
+
 Local models are optional. Allow at least 3 GB of free space for all engines.
 
 <table>
 <tr><td width="50%"><img src="assets/screenshots/labs.png" alt="Voice studio"><br><strong>Voice studio</strong></td><td width="50%"><img src="assets/screenshots/chat.png" alt="Companion chat"><br><strong>Companion chat</strong></td></tr>
+<tr><td><img src="assets/screenshots/modelchat.png" alt="Chat settings"><br><strong>Model chat</strong></td><td><img src="assets/screenshots/compare.png" alt="Two model slots for one prompt"><br><strong>Benchmark</strong></td></tr>
 </table>
 
 <details>
@@ -166,9 +173,11 @@ Open **Plugins** from the shared header. Install **Pets** to meet Miso and tap t
 
 We’d love to see what you make. The [plugin guide](plugins/README.md) includes a working firefly, the animation format and steps to test a contribution. For a product demo or a collaboration proposal, [open a discussion in an issue](https://github.com/Daronely/GUOI/issues/new) without sharing personal details or private code.
 
-## Version 1.45.25 · Character colors and focused editing
+## Version 1.55.33 · Lakeside studio
 
-Pick hair, headwear and outfit colors beside each item. Quiet mode hides the terminal and preview until you leave. **Commands → Terminal** focuses the same running Editor session.
+**Alt+1** opens Home. Use **Alt+2** for Project Hub, **Alt+3** for Editor, **Alt+4** for Labs and **Alt+5** for VM. The narrow rail stays beside your tools.
+
+Install **Pets** from Plugins. Pick a kitten, cat, big cat or bird in its settings. The character you design also becomes the portrait for matching GUOI shortcuts in the current user's Desktop, Start menu and pinned taskbar folder. Windows can cache pinned images. The installer and executable keep the GUOI mark.
 
 See the [release checklist](docs/qa.md) for what was tested on Windows, in a browser and with actual guest media.
 

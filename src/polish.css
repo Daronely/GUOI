@@ -596,3 +596,8 @@ header button svg,
   transform: none;
   translate: none;
 }
+.app.light .deskActions button.primary,
+.app.light .listen button:first-of-type {
+  background: #5940bd;
+  color: #fff;
+}

@@ -6,24 +6,26 @@ export function Bird({ still }: { still: boolean }) {
     const el = ref.current!;
     let animation: Animation | undefined;
     function fly() {
-      const target =
-        document.querySelector('[data-perch="AI"]') ||
-        document.querySelector('[data-tip="First steps"]');
+      const target = document.querySelector('.labTabs [aria-label="AI"]');
       const rect = target?.getBoundingClientRect();
-      const x = (rect?.left ?? 60) + (rect?.width ?? 32) / 2 - 16,
-        y = rect ? Math.max(40, rect.y - 24) : innerHeight - 68;
+      const x = (rect?.left ?? 106) + (rect?.width ?? 32) / 2 - 16,
+        y = rect ? Math.max(38, rect.y - 26) : innerHeight - 68;
       animation?.cancel();
       if (still) return;
+      const frame = (left: number, top: number, offset: number) => ({
+        transform: `translate3d(${left - el.offsetLeft}px,${top - el.offsetTop}px,0)`,
+        offset,
+      });
       animation = el.animate(
         [
-          { left: x, top: y, offset: 0 },
-          { left: x, top: y, offset: 0.26 },
-          { left: innerWidth * 0.34, top: innerHeight * 0.23, offset: 0.39 },
-          { left: innerWidth - 110, top: innerHeight * 0.54, offset: 0.55 },
-          { left: innerWidth - 110, top: innerHeight - 72, offset: 0.62 },
-          { left: innerWidth - 110, top: innerHeight - 72, offset: 0.79 },
-          { left: innerWidth * 0.48, top: innerHeight * 0.29, offset: 0.91 },
-          { left: x, top: y },
+          frame(x, y, 0),
+          frame(x, y, 0.24),
+          frame(innerWidth * 0.34, innerHeight * 0.23, 0.39),
+          frame(innerWidth - 110, innerHeight * 0.54, 0.55),
+          frame(innerWidth - 110, innerHeight - 72, 0.62),
+          frame(innerWidth - 110, innerHeight - 72, 0.79),
+          frame(innerWidth * 0.48, innerHeight * 0.29, 0.91),
+          frame(x, y, 1),
         ],
         { duration: 19500, iterations: Infinity, easing: "ease-in-out" },
       );

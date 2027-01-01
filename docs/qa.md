@@ -74,3 +74,11 @@ Start Vite, install the Python Playwright package and point GUOI_URL at Vite. Ru
 - `python tests/interface.py` checks color input hit targets and row bounds at both window sizes, default shades, generated coat colors, recoloring, persistence, Labs and reduced motion.
 - `python tests/editor-layout.py` checks the compact editor, long unsaved names, preview restoration, terminal focus and the number of shell starts.
 - For manual verification on Windows, type a value at a prompt in the dock. Toggle Quiet mode, open Commands → Terminal, then check the same shell still has that value.
+
+## 1.55.33 · Lakeside studio
+
+- Run Vite on port 5173 and execute each Python script with Playwright Chromium. The tests use a simulated Tauri bridge.
+- `tests/studio.py` checks card alignment at 840×540 and 1300×820, pin state, keyboard navigation, editor actions, VM and Labs, synthetic WAV seeking and export payload, two simulated model replies, transfer feedback, companion position and actual bird movement. Set GUOI_CAPTURE_DIR to save images.
+- `tests/editor-entry.py` verifies picker arguments and the selected file contents. `tests/editor-layout.py` covers terminal reuse, tab markers, preview and Quiet mode. `tests/interface.py` covers appearance, pointer tracking, reduced motion and voice state.
+- Run `python tests/downloads.py` for interrupted transfers. In a disposable workspace the pointer walkthrough exercised search, split, Markdown preview, Memory Lane and draft recovery. Refresh all six tour images at 3×.
+- [Windows guest check](https://github.com/Daronely/GUOI/actions/runs/53129427493) booted FreeDOS and verified offline disk snapshot restore.
